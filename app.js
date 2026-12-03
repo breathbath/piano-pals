@@ -550,7 +550,8 @@ function runConcert(song) {
       }
       if (!demo) setTargets(soon);
       const k = demo ? notes.findIndex((n) => now >= n.t && now < n.t + n.d) : notes.findIndex((n) => !n.st && !n.played);
-      if (k !== lastK && !(demo && k < 0)) { lastK = k; setHand(k < 0 ? null : handFor(song, midis, k)); }
+      if (k !== lastK && !(demo && k < 0)) { lastK = k; const hs = k < 0 ? null : handFor(song, midis, k);
+        setHand(hs && !demo ? Object.assign(hs, { active: null }) : hs); }   // demo = teaching: show the finger to use; real play: only the finger you pressed lights up
       ctx.fillStyle = staffMode ? '#333' : '#fff'; ctx.textAlign = 'center';
       if (now < 0) { ctx.font = '700 64px system-ui'; ctx.fillText(Math.ceil(-now / beat), W / 2, H / 2); }
       else if (msg && now - msgT < 0.8) { ctx.font = '700 28px system-ui'; ctx.fillText(msg, W / 2, 40); }
