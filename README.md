@@ -1,0 +1,33 @@
+# Piano Pals (proof of concept)
+
+Piano trainer for kids (~10). Static site, no build step. Open on Android Chrome, **landscape**.
+
+## Input modes
+- **Keyboard (MIDI)**: USB keyboard via OTG cable, Web MIDI (Chrome Android). Tick "Play sound here" if the keyboard has no speaker.
+- **Piano sound (mic)**: listens to an acoustic piano and detects one note at a time (pitchy). Octave errors are forgiven, since the mic often confuses octaves.
+- **Screen keys**: tap the on-screen keyboard (also for testing without a piano).
+
+## Content
+- **Learn**: 2 guided lessons (explain, play-along that waits for the right note, then a no-help check, then a song).
+- **Exercises**: note finder quiz, scale, jumps.
+- **Concert**: falling notes (Ode to Joy, Twinkle) with timing score; "Listen" plays a demo.
+- Stars are saved in the browser (localStorage).
+
+## Libraries (loaded from esm.sh)
+- [smplr](https://github.com/danigb/smplr) for sampled grand piano (falls back to a simple synth if it can't load)
+- [pitchy](https://github.com/ianprime0509/pitchy) for microphone pitch detection
+
+## Host on GitHub Pages
+Web MIDI and the microphone require HTTPS, which Pages provides.
+1. Push this folder to a GitHub repo.
+2. Settings → Pages → Deploy from branch → `main` / root.
+3. Open `https://<user>.github.io/<repo>/` on the phone.
+
+## Test locally
+```
+python3 -m http.server 8077
+```
+On the phone, `chrome://inspect` → port forward 8077 → open `http://localhost:8077` (localhost counts as secure).
+
+## Next ideas
+Sheet-music staff display, left hand, more lessons/songs (MIDI file import), note-length checking, chords.
