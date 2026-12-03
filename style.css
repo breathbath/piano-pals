@@ -40,7 +40,6 @@ body[data-view=concert] #panel{flex:none;max-height:34%}
 #fall{position:absolute;inset:0;width:100%;height:100%}
 
 #kb{position:relative;height:34vh;min-height:110px;flex:none;margin:0 6px calc(6px + env(safe-area-inset-bottom));touch-action:none}
-body[data-view=home] #kb{display:none}
 .key{position:absolute;top:0;touch-action:none}
 .key.white{height:100%;background:#fafafa;border:1px solid #999;border-radius:0 0 8px 8px;color:#555;
   display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:13px;font-weight:700}

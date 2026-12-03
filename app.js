@@ -114,6 +114,7 @@ function addKeyHints() {
 
 /* ---------- note input (screen / MIDI / microphone) ---------- */
 function noteOn(m, source) {
+  if (ac && ac.state !== 'running') ac.resume().then(updateBadge);
   if (source === 'screen') tone(m);
   else if (source === 'midi' && state.midiSound) tone(m);
   if (source !== 'screen') flash(m, 'down', 220);
@@ -181,6 +182,7 @@ function updateBadge() {
   const bits = [];
   bits.push(state.input === 'midi' ? `🎹 ${midiCount} device${midiCount === 1 ? '' : 's'}`
     : state.input === 'mic' ? (micOn ? '🎤 listening' : '🎤 off') : '👆 screen');
+  bits.push(ac ? `audio: ${ac.state}` : 'audio: not started');
   bits.push(pianoStatus === 'ready' ? '🔊 piano' : pianoStatus === 'loading' ? '⏳ loading sound' : '🔊 synth');
   $('#badge').textContent = bits.join('  ·  ');
 }
@@ -232,6 +234,7 @@ function renderHome() {
     <h3>How will you play?</h3>
     <div class="setup">
       ${inputBtn('midi', '🎹 Keyboard (MIDI)')}${inputBtn('mic', '🎤 Piano sound (mic)')}${inputBtn('screen', '👆 Screen keys')}
+      <button class="alt" id="testsnd">🔊 Test sound</button>
       <button class="alt" id="lbl">Note names: ${state.labels ? 'on' : 'off'}</button>
       ${state.input === 'midi' ? `<button class="alt" id="msnd">Play sound here: ${state.midiSound ? 'on' : 'off'}</button>` : ''}
     </div>
@@ -246,6 +249,7 @@ $('#panel').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b || document.body.dataset.view !== 'home') return;
   audio(); // unlock audio on first tap
   if (b.dataset.input) return setInput(b.dataset.input);
+  if (b.id === 'testsnd') { tone(60, 1); setTimeout(() => tone(64, 1), 350); setTimeout(() => tone(67, 1.5), 700); return updateBadge(); }
   if (b.id === 'lbl') { state.labels = !state.labels; persist(); return renderHome(); }
   if (b.id === 'msnd') { state.midiSound = !state.midiSound; persist(); return renderHome(); }
   const { kind, id } = b.dataset;
@@ -414,3 +418,5 @@ if (state.input === 'midi') initMidi();
 // the sound library needs a user gesture to start audio; load samples on first tap
 const kickoff = () => { if (!loadPiano.started) { loadPiano.started = true; loadPiano(); } };
 addEventListener('pointerdown', kickoff); addEventListener('keydown', kickoff);
+
+setInterval(updateBadge, 1000);
