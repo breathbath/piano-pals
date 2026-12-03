@@ -191,8 +191,8 @@ function handRest(opts, notes) {
 const HAND_IMG = { w: 431, h: 551, x0: 125, per: 88.3, top: 10,                       // x0 = centre of the index finger, per = pixels per key
   fing: { 1: { x: 45, y: 185, rx: 32, ry: 62 }, 2: { x: 122, y: 120, rx: 42, ry: 80 }, 3: { x: 215, y: 95, rx: 44, ry: 88 }, 4: { x: 310, y: 110, rx: 38, ry: 70 }, 5: { x: 392, y: 195, rx: 32, ry: 65 } } };
 function setHand(spec) { state.handSpec = spec || null; applyHand(); }
-function applyHand() {
-  const spec = state.handSpec, on = !!(state.hands && spec), kb = $('#kb'), el = $('#hand');
+function applyHand(over) {
+  const spec = over || state.handSpec, on = !!(state.hands && spec), kb = $('#kb'), el = $('#hand');
   kb.classList.toggle('handon', on);
   const tip = $('#handtip'); if (tip) tip.textContent = on ? spec.tip : '';
   el.innerHTML = '';
@@ -226,7 +226,16 @@ function noteOn(m, source) {
   else if (source === 'midi' && state.midiSound) tone(m);
   if (source !== 'screen') flash(m, 'down', 220);
   if (state.ignore) return;
+  const before = state.handSpec;
   state.handler && state.handler(m, source);
+  pressHand(m, before);
+}
+// While the player plays, the finger over the key just pressed lights up (briefly); then the hand shows the next key to play.
+function pressHand(m, sp) {
+  if (!state.hands || !sp || isBlack(m)) return;
+  const col = wIdx(m) - sp.wpos; if (col < 0 || col > 4) return;
+  clearTimeout(pressHand.t); applyHand(Object.assign({}, sp, { active: sp.side === 'right' ? col + 1 : 5 - col }));
+  pressHand.t = setTimeout(() => applyHand(), 450);
 }
 const sameNote = (a, b) => a === b || (state.input === 'mic' && a % 12 === b % 12); // mic: forgive octave errors
 
@@ -370,10 +379,10 @@ $('#homeBtn').onclick = goHome;
 function goHome() { setView('home'); renderHome(); }
 
 /* ---------- guided steps: info / play (wait mode) / quiz (check) ---------- */
-function listen(notes, step = 0.55) {
+function listen(notes, step = 0.55, handOf, restore) {   // handOf(i) -> hand spec of the i-th note; restore() puts the hand back afterwards
   const a = audio(); state.ignore = true;
-  notes.forEach((m, i) => { tone(m, step * 0.9, a.currentTime + 0.05 + i * step); setTimeout(() => flash(m, 'good', 350), 50 + i * step * 1000); });
-  setTimeout(() => (state.ignore = false), notes.length * step * 1000 + 300);
+  notes.forEach((m, i) => { tone(m, step * 0.9, a.currentTime + 0.05 + i * step); setTimeout(() => { flash(m, 'good', 350); if (handOf) setHand(handOf(i)); }, 50 + i * step * 1000); });
+  setTimeout(() => { state.ignore = false; if (restore) restore(); }, notes.length * step * 1000 + 300);
 }
 function runSteps(def) {
   const run = { def, i: 0, mistakes: 0 };
@@ -398,7 +407,7 @@ function runSteps(def) {
       panel(`<div class="row"><div class="grow"><h2>${s.title || 'Your turn!'}</h2><p>${s.text}</p><p class="handtip" id="handtip"></p><div id="fb"></div></div>
         <div class="side"><button id="listen" class="alt">🔊 Listen</button></div></div>
         <div class="staff" id="staff"></div>${dots()}`);
-      $('#listen').onclick = () => listen(s.notes);
+      $('#listen').onclick = () => listen(s.notes, 0.55, (i) => handFor(s, s.notes, i), () => setHand(handFor(s, s.notes, idx)));
       mountStaff($('#staff'), s.notes, 0, 0);
       setTargets([s.notes[0]]); setHand(handFor(s, s.notes, 0));
       state.handler = (m) => {
@@ -540,7 +549,8 @@ function runConcert(song) {
         ctx.fillStyle = '#ffd23faa'; ctx.fillRect(hitX - 2, 0, 4, H);
       }
       if (!demo) setTargets(soon);
-      const k = notes.findIndex((n) => !n.st && !n.played); if (k !== lastK) { lastK = k; setHand(k < 0 ? null : handFor(song, midis, k)); }
+      const k = demo ? notes.findIndex((n) => now >= n.t && now < n.t + n.d) : notes.findIndex((n) => !n.st && !n.played);
+      if (k !== lastK && !(demo && k < 0)) { lastK = k; setHand(k < 0 ? null : handFor(song, midis, k)); }
       ctx.fillStyle = staffMode ? '#333' : '#fff'; ctx.textAlign = 'center';
       if (now < 0) { ctx.font = '700 64px system-ui'; ctx.fillText(Math.ceil(-now / beat), W / 2, H / 2); }
       else if (msg && now - msgT < 0.8) { ctx.font = '700 28px system-ui'; ctx.fillText(msg, W / 2, 40); }
