@@ -500,10 +500,17 @@ function runConcert(song) {
           for (let q = 10; q <= p; q += 2) { ctx.beginPath(); ctx.moveTo(x - gap, yP(q)); ctx.lineTo(x + gap, yP(q)); ctx.stroke(); }
           const hot = demo ? (now >= n.t && now < n.t + n.d) : n === nextN; // the note that is sounding now / the one to play next
           if (hot) { ctx.fillStyle = '#ffd23f99'; ctx.beginPath(); ctx.arc(x, y, gap * 1.7, 0, 7); ctx.fill(); }
-          ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, gap * 0.78, gap * 0.54, -0.35, 0, 7); ctx.fill();
-          ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.beginPath();
-          if (p >= 4) { ctx.moveTo(x - gap * 0.74, y); ctx.lineTo(x - gap * 0.74, y + gap * 3); } else { ctx.moveTo(x + gap * 0.74, y); ctx.lineTo(x + gap * 0.74, y - gap * 3); }
-          ctx.stroke();
+          // note shape shows the length: whole (hollow, no stem), half (hollow + stem), quarter (filled + stem), eighth (+ flag), dot = +50%
+          const db = n.d / beat, whole = db >= 3.9, hollow = db >= 1.9, dotted = (db >= 2.9 && db < 3.9) || (db >= 1.4 && db < 1.9) || (db >= 0.7 && db < 0.9);
+          const flags = db >= 0.9 ? 0 : db >= 0.45 ? 1 : 2, stemUp = p < 4;
+          ctx.lineWidth = 1.8; ctx.strokeStyle = col; ctx.beginPath(); ctx.ellipse(x, y, gap * 0.78, gap * 0.54, whole ? 0 : -0.35, 0, 7);
+          if (hollow) { ctx.fillStyle = n.st === 1 ? '#d6f5e5' : '#fffdf5'; ctx.fill(); ctx.lineWidth = 2.2; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); }
+          if (!whole) {
+            const sxp = x + (stemUp ? 1 : -1) * gap * 0.74, ye = y + (stemUp ? -3 : 3) * gap;
+            ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(sxp, y); ctx.lineTo(sxp, ye); ctx.stroke();
+            for (let f = 0; f < flags; f++) { const o = f * gap * 0.7 * (stemUp ? 1 : -1); ctx.beginPath(); ctx.moveTo(sxp, ye + o); ctx.quadraticCurveTo(sxp + gap * 0.9, ye + o + (stemUp ? 1 : -1) * gap * 0.6, sxp + gap * 0.7, ye + o + (stemUp ? 1 : -1) * gap * 1.4); ctx.stroke(); }
+          }
+          if (dotted) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x + gap * 1.25, y + (p % 2 === 0 ? -gap * 0.5 : 0), gap * 0.18, 0, 7); ctx.fill(); }
           ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.font = `700 ${Math.max(11, gap * 0.9)}px system-ui`;
           if (SHARPS.includes(n.m % 12)) ctx.fillText('♯', x - gap * 1.6, y + gap * 0.4);
           ctx.fillText(noteName(n.m), x, H - 4);
