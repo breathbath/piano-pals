@@ -294,7 +294,7 @@ function runSteps(def) {
       $('#go').onclick = next;
     } else if (s.type === 'play') {
       let idx = 0;
-      const chips = () => s.notes.map((m, k) => `<span class="chip ${k < idx ? 'done' : k === idx ? 'cur' : ''}">${noteName(m)}</span>`).join('');
+      const chips = () => s.notes.map((m, k) => `<span class="chip ${k < idx ? 'done' : k === idx ? 'cur' : ''}">${noteName(m)}${m >= 72 ? '′' : ''}</span>`).join('');
       panel(`<div class="row"><div class="grow"><h2>${s.title || 'Your turn!'}</h2><p>${s.text}</p>
         <div class="chips" id="chips">${chips()}</div><div id="fb"></div></div>
         <div class="side"><button id="listen" class="alt">🔊 Listen</button></div></div>${dots()}`);
@@ -320,8 +320,8 @@ function runSteps(def) {
       $('#kb').classList.add('nolabels');
       ask();
       state.handler = (m) => {
-        if (sameNote(m, cur)) { flash(cur, 'good'); fb('Yes! ✓', 'good'); n++; state.handler = null; setTimeout(() => { state.handler = arguments_h; ask(); }, 600); }
-        else { run.mistakes++; wrong++; flash(m, 'bad'); fb(`That was ${noteName(m)}, try again.`, 'bad'); if (wrong >= 2) setTargets([cur]); }
+        if (m % 12 === cur % 12) { flash(m, 'good'); fb('Yes! ✓', 'good'); n++; state.handler = null; setTimeout(() => { state.handler = arguments_h; ask(); }, 600); }
+        else { run.mistakes++; wrong++; flash(m, 'bad'); fb(`That was ${noteName(m)}, try again.`, 'bad'); if (wrong >= 2) setTargets(Object.keys(keyEls).map(Number).filter((k) => k % 12 === cur % 12)); }
       };
       const arguments_h = state.handler;
     }
