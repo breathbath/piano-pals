@@ -226,16 +226,7 @@ function noteOn(m, source) {
   else if (source === 'midi' && state.midiSound) tone(m);
   if (source !== 'screen') flash(m, 'down', 220);
   if (state.ignore) return;
-  const before = state.handSpec;
   state.handler && state.handler(m, source);
-  pressHand(m, before);
-}
-// While the player plays, the finger over the key just pressed lights up (briefly); then the hand shows the next key to play.
-function pressHand(m, sp) {
-  if (!state.hands || !sp || isBlack(m)) return;
-  const col = wIdx(m) - sp.wpos; if (col < 0 || col > 4) return;
-  clearTimeout(pressHand.t); applyHand(Object.assign({}, sp, { active: sp.side === 'right' ? col + 1 : 5 - col }));
-  pressHand.t = setTimeout(() => applyHand(), 450);
 }
 const sameNote = (a, b) => a === b || (state.input === 'mic' && a % 12 === b % 12); // mic: forgive octave errors
 
@@ -551,7 +542,7 @@ function runConcert(song) {
       if (!demo) setTargets(soon);
       const k = demo ? notes.findIndex((n) => now >= n.t && now < n.t + n.d) : notes.findIndex((n) => !n.st && !n.played);
       if (k !== lastK && !(demo && k < 0)) { lastK = k; const hs = k < 0 ? null : handFor(song, midis, k);
-        setHand(hs && !demo ? Object.assign(hs, { active: null }) : hs); }   // demo = teaching: show the finger to use; real play: only the finger you pressed lights up
+        setHand(hs); }   // the hand always shows the finger to use for the next note; the keyboard shows what was pressed
       ctx.fillStyle = staffMode ? '#333' : '#fff'; ctx.textAlign = 'center';
       if (now < 0) { ctx.font = '700 64px system-ui'; ctx.fillText(Math.ceil(-now / beat), W / 2, H / 2); }
       else if (msg && now - msgT < 0.8) { ctx.font = '700 28px system-ui'; ctx.fillText(msg, W / 2, 40); }
