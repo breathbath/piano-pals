@@ -4,7 +4,7 @@ exercise e1 "Note finder"
   quiz "Find the note as fast as you can." pool="C4 D4 E4 F4 G4 A4 B4 C5" count=10
 
 exercise e2 "Up and down"
-  play "A whole scale, up and back." notes="C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4"
+  play "A whole scale, up and back." notes="C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4" hand="right" fingers="1 2 3 1 2 3 4 5 4 3 2 1 3 2 1"
 
 exercise e3 "Jumps"
   play "Skip a key each time: C E G." notes="C4 E4 G4 E4 C4 G4 E4 C4"
@@ -25,7 +25,7 @@ exercise e8 "Chords as arpeggios"
   play "C chord, F chord, G chord, one note at a time." notes="C4 E4 G4 C5 G4 E4 C4 F4 A4 C5 A4 F4 G4 B4 D5 B4 G4"
 
 exercise e9 "G major scale"
-  play "Watch out: this scale has an F♯ (black key)!" notes="G4 A4 B4 C5 D5 E5 F#5 G5 F#5 E5 D5 C5 B4 A4 G4"
+  play "Watch out: this scale has an F♯ (black key)!" notes="G4 A4 B4 C5 D5 E5 F#5 G5 F#5 E5 D5 C5 B4 A4 G4" hand="right" fingers="1 2 3 1 2 3 4 5 4 3 2 1 3 2 1"
 
 exercise e10 "Mixed quiz"
   quiz "All 12 notes! White and black keys." pool="C4 C#4 D4 D#4 E4 F4 F#4 G4 G#4 A4 A#4 B4" count=12

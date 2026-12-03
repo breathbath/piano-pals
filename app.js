@@ -11,13 +11,13 @@ const LOW = WIDE ? 36 : 48, HIGH = WIDE ? 96 : 84;
 const saved = JSON.parse(localStorage.getItem('pianoPals') || '{}');
 const state = {
   input: saved.input || 'screen',
-  midiSound: saved.midiSound ?? false, concertView: saved.concertView || 'drops',
+  midiSound: saved.midiSound ?? false, concertView: saved.concertView || 'drops', hands: saved.hands ?? true,
   labels: saved.labels ?? true,
   stars: saved.stars || {},
   handler: null, cleanup: null, ignore: false,
 };
 const persist = () => localStorage.setItem('pianoPals', JSON.stringify(
-  { input: state.input, midiSound: state.midiSound, concertView: state.concertView, labels: state.labels, stars: state.stars }));
+  { input: state.input, midiSound: state.midiSound, concertView: state.concertView, hands: state.hands, labels: state.labels, stars: state.stars }));
 
 /* ---------- audio: smplr piano with synth fallback ---------- */
 let ac, piano = null, pianoStatus = 'loading';
@@ -93,9 +93,11 @@ function mountStaff(el, notes, cur, done) {
 
 /* ---------- keyboard ---------- */
 const keyEls = {};
+let WHITES = [];
 function buildKeyboard() {
   const kb = $('#kb'); kb.innerHTML = '';
   const whites = []; for (let m = LOW; m <= HIGH; m++) if (!isBlack(m)) whites.push(m);
+  WHITES = whites;
   const w = 100 / whites.length;
   whites.forEach((m, i) => mk(m, 'white', i * w, w));
   whites.forEach((m, i) => { if (isBlack(m + 1) && m + 1 <= HIGH) mk(m + 1, 'black', (i + 1) * w - w * 0.3, w * 0.6); });
@@ -107,6 +109,7 @@ function buildKeyboard() {
     el.innerHTML = `<span>${noteName(m)}${m % 12 === 0 ? `<small>${oct}</small>` : ''}${m === 60 ? '<br>★' : ''}</span>`;
     kb.appendChild(el); keyEls[m] = el;
   }
+  const hand = document.createElement('div'); hand.id = 'hand'; kb.appendChild(hand);
   kb.classList.toggle('nolabels', !state.labels); kb.classList.toggle('many', whites.length > 22);
 }
 function flash(m, cls, ms = 300) {
@@ -155,6 +158,55 @@ function addKeyHints() {
     i.textContent = KEYLABEL[code] || code.replace('Key', '').replace('Digit', ''); keyEls[m].appendChild(i);
   }
 }
+
+/* ---------- drawn hands above the keyboard ---------- */
+const FINGER = ['', 'thumb', 'index', 'middle', 'ring', 'little'];
+const wIdx = (m) => WHITES.indexOf(isBlack(m) ? m - 1 : m);
+const sideName = (x) => (x === 'left' ? 'Left' : 'Right');
+// Which finger plays notes[i], and where the hand sits. opts = { hand:{side,pos}, fingers:[...] } (both optional).
+function handFor(opts, notes, i) {
+  const side = (opts.hand && opts.hand.side) || 'right', n = notes[i];
+  if (n == null) return null;
+  let f, wpos;
+  if (opts.fingers) {
+    f = opts.fingers[i]; if (!f) return null;
+    wpos = wIdx(n) - (side === 'right' ? f - 1 : 5 - f);
+  } else { // automatic: one fixed hand position, only for tunes that fit under five white keys
+    if (notes.some(isBlack)) return null;
+    wpos = opts.hand && opts.hand.pos != null ? wIdx(opts.hand.pos) : Math.min(...notes.map(wIdx));
+    const off = wIdx(n) - wpos; if (off < 0 || off > 4) return null;
+    f = side === 'right' ? off + 1 : 5 - off;
+  }
+  return { side, wpos, active: f, tip: `${sideName(side)} hand · finger ${f} (${FINGER[f]})` };
+}
+// Resting hand for an explanation step: right = thumb on pos, left = little finger on pos.
+function handRest(opts, notes) {
+  const side = (opts.hand && opts.hand.side) || 'right';
+  const pos = opts.hand && opts.hand.pos != null ? opts.hand.pos : notes && notes.length ? Math.min(...notes) : null;
+  if (pos == null || isBlack(pos)) return null;
+  return { side, wpos: wIdx(pos), active: null, tip: `${sideName(side)} hand: ${side === 'right' ? 'thumb (1)' : 'little finger (5)'} on ${noteName(pos)}` };
+}
+function setHand(spec) { state.handSpec = spec || null; applyHand(); }
+function applyHand() {
+  const spec = state.handSpec, on = !!(state.hands && spec), kb = $('#kb'), el = $('#hand');
+  kb.classList.toggle('handon', on);
+  const tip = $('#handtip'); if (tip) tip.textContent = on ? spec.tip : '';
+  el.innerHTML = '';
+  if (!on) return;
+  const n = WHITES.length, w = 100 / n, H = { 1: 0.6, 2: 0.85, 3: 1, 4: 0.9, 5: 0.7 };
+  let first = 99, last = -1, html = '';
+  for (let k = 0; k < 5; k++) {
+    const i = spec.wpos + k; if (i < 0 || i >= n) continue;
+    const f = spec.side === 'right' ? k + 1 : 5 - k; first = Math.min(first, i); last = Math.max(last, i);
+    html += `<div class="finger${f === spec.active ? ' on' : ''}" style="left:${i * w + w * 0.1}%;width:${w * 0.8}%;height:${46 * H[f]}px"><b>${f}</b></div>`;
+  }
+  if (last >= 0) html += `<div class="palm" style="left:${first * w}%;width:${(last - first + 1) * w}%"><span>${spec.side === 'right' ? 'R' : 'L'}</span></div>`;
+  el.innerHTML = html;
+}
+// the page HTML can be an old cached copy: create the button / load the parser ourselves if they are missing
+if (!$('#handBtn')) { const b = document.createElement('button'); b.id = 'handBtn'; b.title = 'Show / hide hand hints'; b.textContent = '✋'; $('header').insertBefore(b, $('#badge')); }
+$('#handBtn').onclick = () => { state.hands = !state.hands; persist(); $('#handBtn').classList.toggle('sel', state.hands); applyHand(); };
+$('#handBtn').classList.toggle('sel', state.hands);
 
 /* ---------- note input (screen / MIDI / microphone) ---------- */
 function noteOn(m, source) {
@@ -242,6 +294,7 @@ async function loadContent() {
   };
   LESSONS = []; EXERCISES = []; SONGS = []; contentErrors = [];
   try {
+    if (typeof parseContent === 'undefined') await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'dsl.js?v=' + Date.now(); e.onload = ok; e.onerror = () => no(new Error('cannot load dsl.js')); document.head.appendChild(e); });
     const files = (await get('index.txt')).split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
     for (const f of files) {
       try {
@@ -260,7 +313,7 @@ async function loadContent() {
 const panel = (h) => ($('#panel').innerHTML = h);
 function setView(v, title) {
   state.cleanup && state.cleanup(); state.cleanup = null; state.handler = null; state.ignore = false;
-  setTargets([]); document.body.dataset.view = v; $('#title').textContent = title || 'Piano Pals';
+  setTargets([]); setHand(null); document.body.dataset.view = v; $('#title').textContent = title || 'Piano Pals';
   $('#kb').classList.toggle('nolabels', !state.labels);
 }
 const starStr = (id) => { const n = state.stars[id] || 0; return '★'.repeat(n) + '☆'.repeat(3 - n); };
@@ -285,7 +338,8 @@ function renderHome() {
     ${contentErrors.length ? `<p class="msg" style="color:#ff9aa2">⚠️ Content problems:<br>${contentErrors.map((e) => e.replace(/</g, '&lt;')).join('<br>')}</p>` : ''}
     <h3>Learn</h3><div class="cards">${LESSONS.map((x) => card('lesson', x)).join('')}</div>
     <h3>Exercises</h3><div class="cards">${EXERCISES.map((x) => card('ex', x)).join('')}</div>
-    <h3>Concert</h3><div class="cards">${SONGS.map((x) => card('song', x)).join('')}</div>`);
+    <h3>Concert</h3><div class="cards">${SONGS.map((x) => card('song', x)).join('')}</div>
+    <p class="msg" style="margin-top:14px"><button class="alt" id="force">🔄 Force refresh (clear cache)</button></p>`);
 }
 $('#panel').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b || document.body.dataset.view !== 'home') return;
@@ -293,6 +347,7 @@ $('#panel').addEventListener('click', (e) => {
   if (b.dataset.input) return setInput(b.dataset.input);
   if (b.id === 'testsnd') { tone(60, 1); setTimeout(() => tone(64, 1), 350); setTimeout(() => tone(67, 1.5), 700); return updateBadge(); }
   if (b.id === 'testsnd2') { basicBeep(); return; }
+  if (b.id === 'force') return forceRefresh();
   if (b.id === 'lbl') { state.labels = !state.labels; persist(); return renderHome(); }
   if (b.id === 'msnd') { state.midiSound = !state.midiSound; persist(); return renderHome(); }
   const { kind, id } = b.dataset;
@@ -321,25 +376,26 @@ function runSteps(def) {
     if (!s) return finish();
     if (s.type === 'info') {
       setTargets(s.show || []);
-      panel(`<div class="row"><div class="grow"><h2>Let’s learn</h2><p>${s.text}</p></div>
+      panel(`<div class="row"><div class="grow"><h2>Let’s learn</h2><p>${s.text}</p><p class="handtip" id="handtip"></p></div>
         <div class="side"><button id="go">Next ▶</button></div></div>
         ${s.show ? '<div class="staff" id="staff"></div>' : ''}${dots()}`);
       if (s.show) mountStaff($('#staff'), s.show, -1, 0);
+      if (s.hand || s.show) setHand(handRest(s, s.show));
       $('#go').onclick = next;
     } else if (s.type === 'play') {
       let idx = 0;
-      panel(`<div class="row"><div class="grow"><h2>${s.title || 'Your turn!'}</h2><p>${s.text}</p><div id="fb"></div></div>
+      panel(`<div class="row"><div class="grow"><h2>${s.title || 'Your turn!'}</h2><p>${s.text}</p><p class="handtip" id="handtip"></p><div id="fb"></div></div>
         <div class="side"><button id="listen" class="alt">🔊 Listen</button></div></div>
         <div class="staff" id="staff"></div>${dots()}`);
       $('#listen').onclick = () => listen(s.notes);
       mountStaff($('#staff'), s.notes, 0, 0);
-      setTargets([s.notes[0]]);
+      setTargets([s.notes[0]]); setHand(handFor(s, s.notes, 0));
       state.handler = (m) => {
         const t = s.notes[idx];
         if (sameNote(m, t)) {
           flash(t, 'good'); idx++; mountStaff($('#staff'), s.notes, idx, idx);
           if (idx >= s.notes.length) { setTargets([]); state.handler = null; fb('Great job! ⭐', 'good'); setTimeout(next, 900); }
-          else setTargets([s.notes[idx]]);
+          else { setTargets([s.notes[idx]]); setHand(handFor(s, s.notes, idx)); }
         } else { run.mistakes++; flash(m, 'bad'); fb(`That was ${noteName(m)}. Look for the glowing ${noteName(t)}.`, 'bad'); }
       };
     } else if (s.type === 'quiz') {
@@ -403,6 +459,7 @@ function runConcert(song) {
     const beat = 60 / (song.bpm * tempo), lead = 4 * beat;
     let b = 0; const notes = []; // R (rest, m = null) only advances time
     for (const [m, d] of song.notes) { if (m !== null) notes.push({ m, t: b * beat, d: d * beat, st: 0 }); b += d; }
+    const midis = notes.map((n) => n.m); let lastK = -2;
     const t0 = performance.now() / 1000 + lead, win = state.input === 'mic' ? 0.6 : 0.35;
     const pps = geo.H / 3; let hits = 0, msg = '', msgT = 0, done = false;
     state.ignore = demo; setTargets([]);
@@ -462,6 +519,7 @@ function runConcert(song) {
         ctx.fillStyle = '#ffd23faa'; ctx.fillRect(hitX - 2, 0, 4, H);
       }
       if (!demo) setTargets(soon);
+      const k = notes.findIndex((n) => !n.st && !n.played); if (k !== lastK) { lastK = k; setHand(k < 0 ? null : handFor(song, midis, k)); }
       ctx.fillStyle = staffMode ? '#333' : '#fff'; ctx.textAlign = 'center';
       if (now < 0) { ctx.font = '700 64px system-ui'; ctx.fillText(Math.ceil(-now / beat), W / 2, H / 2); }
       else if (msg && now - msgT < 0.8) { ctx.font = '700 28px system-ui'; ctx.fillText(msg, W / 2, 40); }
@@ -482,6 +540,13 @@ function runConcert(song) {
     raf = requestAnimationFrame(frame);
   }
   menu();
+}
+
+/* ---------- cache control ---------- */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((e) => console.warn('no service worker', e));
+async function forceRefresh() {
+  try { (await navigator.serviceWorker.getRegistrations()).forEach((r) => r.unregister()); (await caches.keys()).forEach((k) => caches.delete(k)); } catch (e) {}
+  location.reload();
 }
 
 /* ---------- boot ---------- */

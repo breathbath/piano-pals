@@ -24,6 +24,18 @@
     }
     return out;
   }
+  // hand="right C4" | "left" | "left C3"  -> { side, pos }
+  function parseHand(str) {
+    const [side, note] = str.trim().split(/\s+/);
+    if (side !== 'right' && side !== 'left') throw new Error(`hand must start with "right" or "left", got "${side}"`);
+    const pos = note ? parseNote(note) : null;
+    if (note && pos === null) throw new Error(`unknown note "${note}" in hand=`);
+    return { side, pos };
+  }
+  // fingers="1 2 3 1" -> [1,2,3,1]   (1 = thumb ... 5 = little finger)
+  function parseFingers(str) {
+    return str.trim().split(/\s+/).filter(Boolean).map((x) => { const n = +x; if (!(n >= 1 && n <= 5)) throw new Error(`finger must be 1-5, got "${x}"`); return n; });
+  }
   const justNotes = (str) => parseNoteList(str).filter(([m]) => m !== null).map(([m]) => m);
 
   function tokenize(line) {
@@ -52,23 +64,26 @@
           if (kw === 'lesson' || kw === 'exercise') {
             cur = { kind: kw, id, title, steps: [] }; res[kw === 'lesson' ? 'lessons' : 'exercises'].push(cur);
           } else if (kw === 'concert') {
-            cur = { kind: kw, id, title, bpm: +(opt.bpm || 90), notes: [] }; res.songs.push(cur);
+            cur = { kind: kw, id, title, bpm: +(opt.bpm || 90), notes: [], hand: opt.hand ? parseHand(opt.hand) : undefined, fingers: undefined }; res.songs.push(cur);
             if (!(cur.bpm > 0)) throw new Error('bpm must be a number');
           } else throw new Error(`unknown block "${kw}" (use lesson, exercise or concert)`);
           return;
         }
         if (!cur) throw new Error('indented line before any lesson/exercise/concert');
         if (cur.kind === 'concert') {
-          if (kw !== 'notes') throw new Error('concert body lines must start with "notes"');
+          if (kw === 'fingers') { cur.fingers = (cur.fingers || []).concat(parseFingers(trimmed.replace(/^fingers\s*/, ''))); return; }
+          if (kw !== 'notes') throw new Error('concert body lines must start with "notes" or "fingers"');
           cur.notes.push(...parseNoteList(trimmed.replace(/^notes\s*/, '')));
           return;
         }
         const text1 = (pos.find((t) => t.quoted) || {}).str || '';
         if (kw === 'info') {
-          cur.steps.push({ type: 'info', text: text1, show: opt.show ? justNotes(opt.show) : undefined });
+          cur.steps.push({ type: 'info', text: text1, show: opt.show ? justNotes(opt.show) : undefined, hand: opt.hand ? parseHand(opt.hand) : undefined });
         } else if (kw === 'play') {
           if (!opt.notes) throw new Error('play needs notes="..."');
-          cur.steps.push({ type: 'play', text: text1, title: opt.title, notes: justNotes(opt.notes) });
+          const notes = justNotes(opt.notes), fingers = opt.fingers ? parseFingers(opt.fingers) : undefined;
+          if (fingers && fingers.length !== notes.length) throw new Error(`fingers has ${fingers.length} values but notes has ${notes.length}`);
+          cur.steps.push({ type: 'play', text: text1, title: opt.title, notes, fingers, hand: opt.hand ? parseHand(opt.hand) : undefined });
         } else if (kw === 'quiz') {
           if (!opt.pool) throw new Error('quiz needs pool="..."');
           cur.steps.push({ type: 'quiz', text: text1, pool: justNotes(opt.pool), count: +(opt.count || 8) });
@@ -76,7 +91,11 @@
       } catch (e) { err(ln, e.message); }
     });
     for (const x of [...res.lessons, ...res.exercises]) if (!x.steps.length) res.errors.push(`${x.kind} "${x.id}" has no steps`);
-    for (const x of res.songs) if (!x.notes.some(([m]) => m !== null)) res.errors.push(`concert "${x.id}" has no notes`);
+    for (const x of res.songs) {
+      const n = x.notes.filter(([m]) => m !== null).length;
+      if (!n) res.errors.push(`concert "${x.id}" has no notes`);
+      if (x.fingers && x.fingers.length !== n) res.errors.push(`concert "${x.id}": fingers has ${x.fingers.length} values but there are ${n} notes`);
+    }
     return res;
   }
 

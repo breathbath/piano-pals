@@ -35,3 +35,13 @@ On the phone, `chrome://inspect` → port forward 8077 → open `http://localhos
 
 ## Next ideas
 Sheet-music staff display, left hand, more lessons/songs (MIDI file import), note-length checking, chords.
+
+## Cache
+GitHub Pages caches files for ~10 min and cannot be configured. Workarounds in place:
+- `index.html` loads `app.js`/`dsl.js`/`style.css` with a fresh timestamp each visit; content files are fetched with `cache: 'no-store'`.
+- `sw.js` (service worker) fetches every file network-first, falling back to a cached copy only when offline (so the app also works offline after one visit).
+- If something looks stale: the home screen has a "🔄 Force refresh" button (clears caches and service worker).
+
+## Hand hints
+The ✋ button in the header toggles drawn hands above the keyboard (finger numbers 1-5, current finger highlighted).
+Automatic for tunes that fit under 5 white keys; otherwise give `hand="right"` / `fingers="1 2 3 ..."` in the content files (see `content/README.md`).
