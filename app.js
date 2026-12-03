@@ -193,22 +193,30 @@ function applyHand() {
   const tip = $('#handtip'); if (tip) tip.textContent = on ? spec.tip : '';
   el.innerHTML = '';
   if (!on) return;
-  // A hand seen from above, fingertips on the keys. Drawn in pixels so nothing is stretched.
-  const n = WHITES.length, kp = kb.clientWidth / n, W = 5 * kp, HH = 66, fw = Math.min(kp * 0.8, 28);
-  const LEN = { 1: 56, 2: 61, 3: 64, 4: 61, 5: 54 }; // tip y per finger: only slightly different, like a real resting hand
-  let svg = `<defs><linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde3cc"/><stop offset="1" stop-color="#f0bf98"/></linearGradient></defs>`;
+  // A right/left hand + forearm coming from the player's side: the palm rests just above the keys, the fingers lie ON the white keys.
+  const n = WHITES.length, kp = kb.clientWidth / n, H = kb.clientHeight, ARM = 70, W = 5 * kp, fw = Math.min(kp * 0.72, 30);
+  const palmY = ARM + Math.min(16, H * 0.1);                     // lower edge of the palm, slightly over the top of the keys
+  const REACH = { 1: 0.64, 2: 0.80, 3: 0.86, 4: 0.80, 5: 0.67 }; // how far down each fingertip reaches (fraction of key height)
+  let svg = `<defs><linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde3cc"/><stop offset="1" stop-color="#efbd95"/></linearGradient></defs><g opacity=".93">`;
   for (let k = 0; k < 5; k++) {
-    const f = spec.side === 'right' ? k + 1 : 5 - k, cx = (k + 0.5) * kp, tipY = LEN[f], on1 = f === spec.active;
-    const tilt = f === 1 ? (spec.side === 'right' ? 9 : -9) : 0; // the thumb points slightly outwards
-    svg += `<g transform="rotate(${tilt} ${cx} 20)" class="${on1 ? 'fon' : ''}">
-      <rect x="${cx - fw / 2}" y="10" width="${fw}" height="${tipY - 10}" rx="${fw / 2}" fill="${on1 ? '#ffd23f' : 'url(#skin)'}" stroke="${on1 ? '#c9a21b' : '#c98b62'}" stroke-width="1.5"/>
-      <rect x="${cx - fw * 0.28}" y="${tipY - 13}" width="${fw * 0.56}" height="10" rx="${fw * 0.25}" fill="${on1 ? '#fff3b0' : '#fff1e4'}" stroke="${on1 ? '#c9a21b' : '#e0b190'}" stroke-width=".8"/>
-      <text x="${cx}" y="${tipY - 19}" text-anchor="middle" font-size="${on1 ? 15 : 12}" font-weight="800" fill="${on1 ? '#2b2d6e' : '#8a5530'}">${f}</text></g>`;
+    const f = spec.side === 'right' ? k + 1 : 5 - k, cx = (k + 0.5) * kp, y0 = palmY - 12, tipY = ARM + H * REACH[f], len = tipY - y0, hot = f === spec.active;
+    const tilt = f === 1 ? (spec.side === 'right' ? 11 : -11) : 0;       // the thumb points slightly outwards
+    const stroke = hot ? '#c9a21b' : '#c98b62';
+    svg += `<g transform="rotate(${tilt} ${cx} ${y0})" class="${hot ? 'fon' : ''}">
+      <rect x="${cx - fw / 2}" y="${y0}" width="${fw}" height="${len}" rx="${fw / 2}" fill="${hot ? '#ffd23f' : 'url(#skin)'}" stroke="${stroke}" stroke-width="1.5"/>
+      <path d="M${cx - fw * .3} ${y0 + len * .5} Q${cx} ${y0 + len * .5 + 3} ${cx + fw * .3} ${y0 + len * .5}" fill="none" stroke="${stroke}" stroke-width=".9" opacity=".7"/>
+      <path d="M${cx - fw * .28} ${y0 + len * .74} Q${cx} ${y0 + len * .74 + 3} ${cx + fw * .28} ${y0 + len * .74}" fill="none" stroke="${stroke}" stroke-width=".9" opacity=".7"/>
+      <ellipse cx="${cx}" cy="${tipY - fw * .52}" rx="${fw * .27}" ry="${fw * .33}" fill="${hot ? '#fff3b0' : '#fff1e4'}" stroke="${hot ? '#c9a21b' : '#e0b190'}" stroke-width=".8"/>
+      <circle cx="${cx}" cy="${y0 + len * .3}" r="${hot ? 10 : 8}" fill="#fff" fill-opacity=".85" stroke="${stroke}" stroke-width="1"/>
+      <text x="${cx}" y="${y0 + len * .3 + (hot ? 4.5 : 3.8)}" text-anchor="middle" font-size="${hot ? 14 : 11}" font-weight="800" fill="${hot ? '#2b2d6e' : '#8a5530'}">${f}</text></g>`;
   }
-  svg += `<rect x="0" y="0" width="${W}" height="26" rx="13" fill="url(#skin)" stroke="#c98b62" stroke-width="1.5"/>
-    <text x="${W / 2}" y="16" text-anchor="middle" font-size="12" font-weight="800" fill="#8a5530">${spec.side === 'right' ? 'R' : 'L'}</text>`;
+  // palm -> wrist -> forearm -> sleeve
+  const wl = W * 0.3, wr = W * 0.7, yW = palmY - 34;
+  svg += `<path d="M0 ${palmY - 16} Q0 ${palmY} 16 ${palmY} L${W - 16} ${palmY} Q${W} ${palmY} ${W} ${palmY - 16} Q${W} ${yW} ${wr} ${yW - 8} L${wr} 14 L${wl} 14 L${wl} ${yW - 8} Q0 ${yW} 0 ${palmY - 16} Z" fill="url(#skin)" stroke="#c98b62" stroke-width="1.5" stroke-linejoin="round"/>
+    <rect x="${wl - 4}" y="0" width="${wr - wl + 8}" height="24" rx="8" fill="#5b6bd6" stroke="#3f4cab" stroke-width="1.5"/>
+    <text x="${W / 2}" y="${palmY - 10}" text-anchor="middle" font-size="12" font-weight="800" fill="#8a5530">${spec.side === 'right' ? 'R' : 'L'}</text></g>`;
   const left = spec.wpos * kp;
-  el.innerHTML = `<svg style="position:absolute;left:${left}px;bottom:0;overflow:visible" width="${W}" height="${HH}" viewBox="0 0 ${W} ${HH}">${svg}</svg>`;
+  el.innerHTML = `<svg style="position:absolute;left:${left}px;top:0;overflow:visible" width="${W}" height="${ARM + H}" viewBox="0 0 ${W} ${ARM + H}">${svg}</svg>`;
 }
 // the page HTML can be an old cached copy: create the button / load the parser ourselves if they are missing
 if (!$('#handBtn')) { const b = document.createElement('button'); b.id = 'handBtn'; b.title = 'Show / hide hand hints'; b.textContent = '✋'; $('header').insertBefore(b, $('#badge')); }
