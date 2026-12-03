@@ -190,6 +190,13 @@ function handRest(opts, notes) {
 // Hand picture (hand.png: a right hand seen from the player's seat, drawn in Figma). Finger positions inside the picture (pixels):
 const HAND_IMG = { w: 431, h: 551, x0: 125, per: 88.3, top: 10,                       // x0 = centre of the index finger, per = pixels per key
   fing: { 1: { x: 45, y: 185, rx: 32, ry: 62 }, 2: { x: 122, y: 120, rx: 42, ry: 80 }, 3: { x: 215, y: 95, rx: 44, ry: 88 }, 4: { x: 310, y: 110, rx: 38, ry: 70 }, 5: { x: 392, y: 195, rx: 32, ry: 65 } } };
+// Quiz questions: the hand sits over the notes of the quiz if they fit under five white keys, otherwise it moves so the asked note is under the middle finger.
+function handForQuiz(cur, pool) {
+  const idx = pool.map(wIdx), lo = Math.min(...idx), hi = Math.max(...idx);
+  const wpos = Math.max(0, Math.min(WHITES.length - 5, hi - lo <= 4 ? lo : wIdx(cur) - 2)), col = wIdx(cur) - wpos;
+  if (col < 0 || col > 4) return null;
+  return { side: 'right', wpos, active: col + 1, tip: `Right hand · finger ${col + 1} (${FINGER[col + 1]})` };
+}
 function setHand(spec) { state.handSpec = spec || null; applyHand(); }
 function applyHand(over) {
   const spec = over || state.handSpec, on = !!(state.hands && spec), kb = $('#kb'), el = $('#hand');
@@ -414,7 +421,7 @@ function runSteps(def) {
       const ask = () => {
         if (n >= s.count) return next();
         do { cur = s.pool[Math.floor(Math.random() * s.pool.length)]; } while (cur === last && s.pool.length > 1);
-        last = cur; wrong = 0; setTargets([]);
+        last = cur; wrong = 0; setTargets([]); setHand(handForQuiz(cur, s.pool));
         panel(`<div class="row"><div class="grow"><h2>Check ${n + 1}/${s.count}</h2><p>${s.text}</p><p>Play this note:</p>
           <div class="big">${noteName(cur)}</div><div id="fb"></div></div></div>${dots()}`);
       };
