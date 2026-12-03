@@ -186,6 +186,10 @@ function handRest(opts, notes) {
   if (pos == null || isBlack(pos)) return null;
   return { side, wpos: wIdx(pos), active: null, tip: `${sideName(side)} hand: ${side === 'right' ? 'thumb (1)' : 'little finger (5)'} on ${noteName(pos)}` };
 }
+
+// Hand picture (hand.png: a right hand seen from the player's seat, drawn in Figma). Finger positions inside the picture (pixels):
+const HAND_IMG = { w: 431, h: 551, x0: 125, per: 88.3, top: 10,                       // x0 = centre of the index finger, per = pixels per key
+  fing: { 1: { x: 45, y: 185, rx: 32, ry: 62 }, 2: { x: 122, y: 120, rx: 42, ry: 80 }, 3: { x: 215, y: 95, rx: 44, ry: 88 }, 4: { x: 310, y: 110, rx: 38, ry: 70 }, 5: { x: 392, y: 195, rx: 32, ry: 65 } } };
 function setHand(spec) { state.handSpec = spec || null; applyHand(); }
 function applyHand() {
   const spec = state.handSpec, on = !!(state.hands && spec), kb = $('#kb'), el = $('#hand');
@@ -193,30 +197,22 @@ function applyHand() {
   const tip = $('#handtip'); if (tip) tip.textContent = on ? spec.tip : '';
   el.innerHTML = '';
   if (!on) return;
-  // A right/left hand + forearm coming from the player's side: the palm rests just above the keys, the fingers lie ON the white keys.
-  const n = WHITES.length, kp = kb.clientWidth / n, H = kb.clientHeight, ARM = 70, W = 5 * kp, fw = Math.min(kp * 0.72, 30);
-  const palmY = ARM + Math.min(16, H * 0.1);                     // lower edge of the palm, slightly over the top of the keys
-  const REACH = { 1: 0.64, 2: 0.80, 3: 0.86, 4: 0.80, 5: 0.67 }; // how far down each fingertip reaches (fraction of key height)
-  let svg = `<defs><linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde3cc"/><stop offset="1" stop-color="#efbd95"/></linearGradient></defs><g opacity=".93">`;
-  for (let k = 0; k < 5; k++) {
-    const f = spec.side === 'right' ? k + 1 : 5 - k, cx = (k + 0.5) * kp, y0 = palmY - 12, tipY = ARM + H * REACH[f], len = tipY - y0, hot = f === spec.active;
-    const tilt = f === 1 ? (spec.side === 'right' ? 11 : -11) : 0;       // the thumb points slightly outwards
-    const stroke = hot ? '#c9a21b' : '#c98b62';
-    svg += `<g transform="rotate(${tilt} ${cx} ${y0})" class="${hot ? 'fon' : ''}">
-      <rect x="${cx - fw / 2}" y="${y0}" width="${fw}" height="${len}" rx="${fw / 2}" fill="${hot ? '#ffd23f' : 'url(#skin)'}" stroke="${stroke}" stroke-width="1.5"/>
-      <path d="M${cx - fw * .3} ${y0 + len * .5} Q${cx} ${y0 + len * .5 + 3} ${cx + fw * .3} ${y0 + len * .5}" fill="none" stroke="${stroke}" stroke-width=".9" opacity=".7"/>
-      <path d="M${cx - fw * .28} ${y0 + len * .74} Q${cx} ${y0 + len * .74 + 3} ${cx + fw * .28} ${y0 + len * .74}" fill="none" stroke="${stroke}" stroke-width=".9" opacity=".7"/>
-      <ellipse cx="${cx}" cy="${tipY - fw * .52}" rx="${fw * .27}" ry="${fw * .33}" fill="${hot ? '#fff3b0' : '#fff1e4'}" stroke="${hot ? '#c9a21b' : '#e0b190'}" stroke-width=".8"/>
-      <circle cx="${cx}" cy="${y0 + len * .3}" r="${hot ? 10 : 8}" fill="#fff" fill-opacity=".85" stroke="${stroke}" stroke-width="1"/>
-      <text x="${cx}" y="${y0 + len * .3 + (hot ? 4.5 : 3.8)}" text-anchor="middle" font-size="${hot ? 14 : 11}" font-weight="800" fill="${hot ? '#2b2d6e' : '#8a5530'}">${f}</text></g>`;
-  }
-  // palm -> wrist -> forearm -> sleeve
-  const wl = W * 0.3, wr = W * 0.7, yW = palmY - 34;
-  svg += `<path d="M0 ${palmY - 16} Q0 ${palmY} 16 ${palmY} L${W - 16} ${palmY} Q${W} ${palmY} ${W} ${palmY - 16} Q${W} ${yW} ${wr} ${yW - 8} L${wr} 14 L${wl} 14 L${wl} ${yW - 8} Q0 ${yW} 0 ${palmY - 16} Z" fill="url(#skin)" stroke="#c98b62" stroke-width="1.5" stroke-linejoin="round"/>
-    <rect x="${wl - 4}" y="0" width="${wr - wl + 8}" height="24" rx="8" fill="#5b6bd6" stroke="#3f4cab" stroke-width="1.5"/>
-    <text x="${W / 2}" y="${palmY - 10}" text-anchor="middle" font-size="12" font-weight="800" fill="#8a5530">${spec.side === 'right' ? 'R' : 'L'}</text></g>`;
+  // A picture of a curled right hand (thumb on the left); the left hand is the same picture mirrored. Index finger over the 2nd key, thumb over the 1st.
+  const n = WHITES.length, kp = kb.clientWidth / n, H = kb.clientHeight, W = 5 * kp, I = HAND_IMG, s = kp / I.per, mir = spec.side === 'left';
+  const ix = 1.5 * kp - I.x0 * s, iy = H * 0.3 - I.top * s, fade0 = H * 0.72, a = spec.active, F = I.fing;
+  const P = (f) => ({ x: ix + F[f].x * s, y: iy + F[f].y * s, rx: F[f].rx * s, ry: F[f].ry * s });
+  let g = `<defs><linearGradient id="hfd" x1="0" y1="${fade0}" x2="0" y2="${H}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+    <mask id="hms"><rect x="-50" y="-50" width="${W + 100}" height="${fade0 + 50}" fill="#fff"/><rect x="-50" y="${fade0}" width="${W + 100}" height="${H - fade0 + 2}" fill="url(#hfd)"/></mask>
+    <mask id="hal" style="mask-type:alpha"><image href="hand.png" x="${ix}" y="${iy}" width="${I.w * s}" height="${I.h * s}"/></mask></defs>`;
+  g += `<g transform="${mir ? `translate(${W} 0) scale(-1 1)` : ''}"><g mask="url(#hms)"><image href="hand.png" x="${ix}" y="${iy}" width="${I.w * s}" height="${I.h * s}"/>`;
+  if (a >= 1 && a <= 5) { const p = P(a); g += `<g mask="url(#hal)"><ellipse cx="${p.x}" cy="${p.y}" rx="${p.rx}" ry="${p.ry}" fill="#ffd23f" fill-opacity=".62"/></g>`; }
+  g += '</g></g>';
+  for (let f = 1; f <= 5; f++) { const p = P(f), X = mir ? W - p.x : p.x;     // finger numbers stay upright
+    g += `<text x="${X}" y="${p.y + 6}" text-anchor="middle" font-size="${f === a ? 18 : 15}" font-weight="800" fill="${f === a ? '#2b2d6e' : '#fff'}" style="paint-order:stroke;stroke:${f === a ? '#fff' : '#a8764f'};stroke-width:${f === a ? 3 : 2}px;stroke-linejoin:round">${f}</text>`; }
+  const lx = ix + 235 * s, ly = iy + 300 * s;                                   // which hand: written on the back of the hand
+  g += `<text x="${mir ? W - lx : lx}" y="${ly}" text-anchor="middle" font-size="${Math.max(12, kp * .3)}" font-weight="800" letter-spacing="1" fill="#fff" style="paint-order:stroke;stroke:#a8764f;stroke-width:2.5px;stroke-linejoin:round">${mir ? 'LEFT' : 'RIGHT'}</text>`;
   const left = spec.wpos * kp;
-  el.innerHTML = `<svg style="position:absolute;left:${left}px;top:0;overflow:visible" width="${W}" height="${ARM + H}" viewBox="0 0 ${W} ${ARM + H}">${svg}</svg>`;
+  el.innerHTML = `<svg style="position:absolute;left:${left}px;top:0;overflow:visible" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`;
 }
 // the page HTML can be an old cached copy: create the button / load the parser ourselves if they are missing
 if (!$('#handBtn')) { const b = document.createElement('button'); b.id = 'handBtn'; b.title = 'Show / hide hand hints'; b.textContent = '✋'; $('header').insertBefore(b, $('#badge')); }
