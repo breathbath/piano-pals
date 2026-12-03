@@ -9,10 +9,12 @@ Piano trainer for kids (~10). Static site, no build step. Open on Android Chrome
   bottom row `Z X C V B N M , . /` = white keys C4–E5 with `S D G H J L ;` as black keys; top row `Q W E R T Y U I` = white keys C5–C6 with `2 3 5 6 7` as black keys.
 
 ## Content
+Lessons, exercises and concerts are plain text files in `content/` (format: `content/README.md`), read by a small parser (`dsl.js`). The engine (`app.js`) has no hard-coded lessons: to add a song, edit `content/concerts.txt` and push. Content files are fetched uncached, so a normal reload shows the change.
+
 - **Learn**: 2 guided lessons (explain, play-along that waits for the right note, then a no-help check, then a song).
 - Notes are shown on a treble-clef staff; the keyboard has 61 keys on wide screens, 37 on phones.
 - **Exercises**: note finder quiz, scale, jumps.
-- **Concert**: falling notes (Ode to Joy, Twinkle) with timing score; "Listen" plays a demo.
+- **Concert**: switch between falling notes and moving sheet music, slow/normal tempo, timing score; "Listen" plays a demo.
 - Stars are saved in the browser (localStorage).
 
 ## Libraries (loaded from esm.sh)

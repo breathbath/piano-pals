@@ -11,13 +11,13 @@ const LOW = WIDE ? 36 : 48, HIGH = WIDE ? 96 : 84;
 const saved = JSON.parse(localStorage.getItem('pianoPals') || '{}');
 const state = {
   input: saved.input || 'screen',
-  midiSound: saved.midiSound ?? false,
+  midiSound: saved.midiSound ?? false, concertView: saved.concertView || 'drops',
   labels: saved.labels ?? true,
   stars: saved.stars || {},
   handler: null, cleanup: null, ignore: false,
 };
 const persist = () => localStorage.setItem('pianoPals', JSON.stringify(
-  { input: state.input, midiSound: state.midiSound, labels: state.labels, stars: state.stars }));
+  { input: state.input, midiSound: state.midiSound, concertView: state.concertView, labels: state.labels, stars: state.stars }));
 
 /* ---------- audio: smplr piano with synth fallback ---------- */
 let ac, piano = null, pianoStatus = 'loading';
@@ -232,34 +232,29 @@ function updateBadge() {
 }
 
 /* ---------- content ---------- */
-const HOT = [64, 62, 60, 64, 62, 60, 60, 60, 60, 60, 62, 62, 62, 62, 64, 62, 60];
-const MARY = [64, 62, 60, 62, 64, 64, 64, 62, 62, 62, 64, 67, 67];
-const LESSONS = [
-  { id: 'l1', title: 'Lesson 1: Meet Middle C', steps: [
-    { type: 'info', show: [60], text: 'Look for a group of <b>two black keys</b>. The white key just to the <b>left</b> of them is called <b>C</b>. This one in the middle (★) is “Middle C”. Press it and listen!' },
-    { type: 'play', notes: [60], text: 'Play the glowing C with your right thumb.' },
-    { type: 'play', notes: [60, 62, 64], text: 'Now C – D – E, walking up. Use fingers 1-2-3.' },
-    { type: 'play', notes: [64, 62, 60], text: 'And walk back down: E – D – C.' },
-    { type: 'quiz', pool: [60, 62, 64], count: 6, text: 'Check time! Find the note without help.' },
-    { type: 'play', notes: HOT, title: 'Your first song!', text: 'Hot Cross Buns. You know all these notes already.' },
-  ] },
-  { id: 'l2', title: 'Lesson 2: Five Fingers', steps: [
-    { type: 'info', show: [60, 62, 64, 65, 67], text: 'Put your thumb on C. Each finger gets one key: <b>C D E F G</b>. Keep your hand curved, like holding a small ball.' },
-    { type: 'play', notes: [60, 62, 64, 65, 67], text: 'Go up: 1-2-3-4-5.' },
-    { type: 'play', notes: [67, 65, 64, 62, 60], text: 'Now come down.' },
-    { type: 'quiz', pool: [60, 62, 64, 65, 67], count: 8, text: 'Check time! Find the note without help.' },
-    { type: 'play', notes: MARY, title: 'Song time!', text: 'Mary Had a Little Lamb.' },
-  ] },
-];
-const EXERCISES = [
-  { id: 'e1', title: 'Note finder', steps: [{ type: 'quiz', pool: [60, 62, 64, 65, 67, 69, 71, 72], count: 10, text: 'Find the note as fast as you can.' }] },
-  { id: 'e2', title: 'Up and down', steps: [{ type: 'play', notes: [60, 62, 64, 65, 67, 69, 71, 72, 71, 69, 67, 65, 64, 62, 60], text: 'A whole scale, up and back.' }] },
-  { id: 'e3', title: 'Jumps', steps: [{ type: 'play', notes: [60, 64, 67, 64, 60, 67, 64, 60], text: 'Skip a key each time: C E G.' }] },
-];
-const SONGS = [
-  { id: 'c1', title: 'Ode to Joy', bpm: 84, notes: [[64, 1], [64, 1], [65, 1], [67, 1], [67, 1], [65, 1], [64, 1], [62, 1], [60, 1], [60, 1], [62, 1], [64, 1], [64, 1.5], [62, .5], [62, 2]] },
-  { id: 'c2', title: 'Twinkle Twinkle', bpm: 90, notes: [[60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2], [65, 1], [65, 1], [64, 1], [64, 1], [62, 1], [62, 1], [60, 2]] },
-];
+// Content (lessons, exercises, concerts) lives in content/*.txt, parsed by dsl.js. Fetched uncached so edits show up right after a push.
+let LESSONS = [], EXERCISES = [], SONGS = [], contentErrors = [], contentLoaded = false;
+async function loadContent() {
+  const get = async (f) => {
+    const r = await fetch(`content/${f}?v=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`);
+    return r.text();
+  };
+  LESSONS = []; EXERCISES = []; SONGS = []; contentErrors = [];
+  try {
+    const files = (await get('index.txt')).split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+    for (const f of files) {
+      try {
+        const c = parseContent(await get(f));
+        LESSONS.push(...c.lessons); EXERCISES.push(...c.exercises); SONGS.push(...c.songs);
+        contentErrors.push(...c.errors.map((e) => `${f} ${e}`));
+      } catch (e) { contentErrors.push(e.message); }
+    }
+  } catch (e) { contentErrors.push('Cannot load content: ' + e.message); }
+  const seen = new Set();
+  for (const x of [...LESSONS, ...EXERCISES, ...SONGS]) { if (seen.has(x.id)) contentErrors.push(`duplicate id "${x.id}"`); seen.add(x.id); }
+  contentLoaded = true; renderHome();
+}
 
 /* ---------- views ---------- */
 const panel = (h) => ($('#panel').innerHTML = h);
@@ -286,6 +281,8 @@ function renderHome() {
     <p class="msg">${midiErr ? '⚠️ ' + midiErr : micErr ? '⚠️ ' + micErr :
       state.input === 'midi' ? (midiCount ? `Found ${midiCount} MIDI device(s). Play a key!` : 'Plug in your keyboard (USB). Android needs a USB-OTG cable.') :
       state.input === 'mic' ? 'Put the phone near the piano. Play one note at a time, clearly.' : 'Tap the on-screen keys.'}</p>
+    ${!contentLoaded ? '<p class="msg">Loading lessons…</p>' : ''}
+    ${contentErrors.length ? `<p class="msg" style="color:#ff9aa2">⚠️ Content problems:<br>${contentErrors.map((e) => e.replace(/</g, '&lt;')).join('<br>')}</p>` : ''}
     <h3>Learn</h3><div class="cards">${LESSONS.map((x) => card('lesson', x)).join('')}</div>
     <h3>Exercises</h3><div class="cards">${EXERCISES.map((x) => card('ex', x)).join('')}</div>
     <h3>Concert</h3><div class="cards">${SONGS.map((x) => card('song', x)).join('')}</div>`);
@@ -382,10 +379,12 @@ function runConcert(song) {
   setView('concert', 'Concert: ' + song.title);
   const menu = () => {
     cancelAnimationFrame(raf); state.handler = null; state.ignore = false; setTargets([]); ctx.clearRect(0, 0, cv.width, cv.height);
-    panel(`<div class="row"><div class="grow"><h2>${song.title}</h2><p>Play each note when it reaches the keyboard.</p>
-      <div class="setup"><button class="${tempo < 1 ? 'sel' : 'alt'}" data-t="0.75">🐢 Slow</button><button class="${tempo === 1 ? 'sel' : 'alt'}" data-t="1">🐇 Normal</button></div></div>
+    panel(`<div class="row"><div class="grow"><h2>${song.title}</h2><p>${state.concertView === 'staff' ? 'Play each note when it reaches the yellow line.' : 'Play each note when it reaches the keyboard.'}</p>
+      <div class="setup"><button class="${tempo < 1 ? 'sel' : 'alt'}" data-t="0.75">🐢 Slow</button><button class="${tempo === 1 ? 'sel' : 'alt'}" data-t="1">🐇 Normal</button>
+        <button class="${state.concertView !== 'staff' ? 'sel' : 'alt'}" data-v="drops">💧 Falling notes</button><button class="${state.concertView === 'staff' ? 'sel' : 'alt'}" data-v="staff">🎼 Sheet music</button></div></div>
       <div class="side"><button id="play">▶ Play</button><button id="demo" class="alt">👂 Listen</button></div></div>`);
     $('#panel').querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { tempo = +b.dataset.t; menu(); }));
+    $('#panel').querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => { state.concertView = b.dataset.v; persist(); menu(); }));
     $('#play').onclick = () => start(false); $('#demo').onclick = () => start(true);
   };
   const resize = () => {
@@ -402,7 +401,8 @@ function runConcert(song) {
   function start(demo) {
     resize();
     const beat = 60 / (song.bpm * tempo), lead = 4 * beat;
-    let b = 0; const notes = song.notes.map(([m, d]) => { const n = { m, t: b * beat, d: d * beat, st: 0 }; b += d; return n; });
+    let b = 0; const notes = []; // R (rest, m = null) only advances time
+    for (const [m, d] of song.notes) { if (m !== null) notes.push({ m, t: b * beat, d: d * beat, st: 0 }); b += d; }
     const t0 = performance.now() / 1000 + lead, win = state.input === 'mic' ? 0.6 : 0.35;
     const pps = geo.H / 3; let hits = 0, msg = '', msgT = 0, done = false;
     state.ignore = demo; setTargets([]);
@@ -423,22 +423,46 @@ function runConcert(song) {
       if (done) return;
       const now = performance.now() / 1000 - t0, { W, H } = geo;
       ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = '#ffffff10';
-      for (let m = LOW; m <= HIGH; m++) if (!isBlack(m) && geo[m]) ctx.fillRect(geo[m].x, 0, 1, H);
-      const soon = [];
+      const staffMode = state.concertView === 'staff', soon = [];
+      const gap = Math.min(H / 10, 22), yb = H * 0.68, hitX = Math.max(70, W * 0.22), sx = W / 5, clefW = gap * 6;
+      const yP = (p) => yb - p * gap / 2;
+      const staffLines = (x1, x2) => { ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2; for (let p = 0; p <= 8; p += 2) { ctx.beginPath(); ctx.moveTo(x1, yP(p)); ctx.lineTo(x2, yP(p)); ctx.stroke(); } };
+      if (staffMode) { ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, W, H); staffLines(0, W); }
+      else { ctx.fillStyle = '#ffffff10'; for (let m = LOW; m <= HIGH; m++) if (!isBlack(m) && geo[m]) ctx.fillRect(geo[m].x, 0, 1, H); }
       for (const n of notes) {
         if (!n.st && now > n.t + win) n.st = 2;
         if (demo && !n.played && now >= n.t) { n.played = true; flash(n.m, 'good', n.d * 1000); }
+        if (!n.st && n.t - now < 1 && n.t - now > -win) soon.push(n.m);
+        if (staffMode) {
+          const x = hitX + (n.t - now) * sx; if (x < -30 || x > W + 30) continue;
+          const p = diatonic(n.m) - 30, y = yP(p), col = n.st === 1 ? '#2fa56c' : n.st === 2 ? '#bbb' : '#222';
+          ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2;
+          for (let q = -2; q >= p; q -= 2) { ctx.beginPath(); ctx.moveTo(x - gap, yP(q)); ctx.lineTo(x + gap, yP(q)); ctx.stroke(); }
+          for (let q = 10; q <= p; q += 2) { ctx.beginPath(); ctx.moveTo(x - gap, yP(q)); ctx.lineTo(x + gap, yP(q)); ctx.stroke(); }
+          ctx.strokeStyle = '#e6a80088'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + n.d * sx * 0.9, y); ctx.stroke(); // how long to hold
+          ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, gap * 0.78, gap * 0.54, -0.35, 0, 7); ctx.fill();
+          ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.beginPath();
+          if (p >= 4) { ctx.moveTo(x - gap * 0.74, y); ctx.lineTo(x - gap * 0.74, y + gap * 3); } else { ctx.moveTo(x + gap * 0.74, y); ctx.lineTo(x + gap * 0.74, y - gap * 3); }
+          ctx.stroke();
+          ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.font = `700 ${Math.max(11, gap * 0.9)}px system-ui`;
+          if (SHARPS.includes(n.m % 12)) ctx.fillText('♯', x - gap * 1.6, y + gap * 0.4);
+          ctx.fillText(noteName(n.m), x, H - 4);
+          continue;
+        }
         const g = geo[n.m]; if (!g) continue;
         const yB = H - (n.t - now) * pps, h = Math.max(n.d * pps - 4, 10);
         if (yB - h > H || yB < 0) continue;
         const bw = isBlack(n.m) ? g.w * 0.9 : g.w * 0.8;
         ctx.fillStyle = n.st === 1 ? '#6ee7a8' : n.st === 2 ? '#ffffff30' : isBlack(n.m) ? '#a78bfa' : '#ffd23f';
         ctx.beginPath(); ctx.roundRect(g.x + (g.w - bw) / 2, yB - h, bw, h, 8); ctx.fill();
-        if (!n.st && n.t - now < 1 && n.t - now > -win) soon.push(n.m);
+      }
+      if (staffMode) { // clef area hides notes that already passed; then the "play now" line
+        ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, clefW, H); staffLines(0, clefW);
+        ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.font = `${gap * 6.6}px 'Noto Music','Apple Symbols','Segoe UI Symbol',serif`; ctx.fillText('\u{1D11E}', 4, yb + gap * 0.8);
+        ctx.fillStyle = '#ffd23faa'; ctx.fillRect(hitX - 2, 0, 4, H);
       }
       if (!demo) setTargets(soon);
-      ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+      ctx.fillStyle = staffMode ? '#333' : '#fff'; ctx.textAlign = 'center';
       if (now < 0) { ctx.font = '700 64px system-ui'; ctx.fillText(Math.ceil(-now / beat), W / 2, H / 2); }
       else if (msg && now - msgT < 0.8) { ctx.font = '700 28px system-ui'; ctx.fillText(msg, W / 2, 40); }
       ctx.font = '600 14px system-ui'; ctx.textAlign = 'left';
@@ -461,7 +485,7 @@ function runConcert(song) {
 }
 
 /* ---------- boot ---------- */
-buildKeyboard(); addKeyHints(); renderHome(); updateBadge();
+buildKeyboard(); addKeyHints(); renderHome(); updateBadge(); loadContent();
 if (state.input === 'midi') initMidi();
 // the sound library needs a user gesture to start audio; load samples on first tap
 // start loading the piano samples right away (a suspended AudioContext can still decode); gestures resume it later
