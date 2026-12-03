@@ -205,10 +205,10 @@ function applyHand() {
     <mask id="hms"><rect x="-50" y="-50" width="${W + 100}" height="${fade0 + 50}" fill="#fff"/><rect x="-50" y="${fade0}" width="${W + 100}" height="${H - fade0 + 2}" fill="url(#hfd)"/></mask>
     <mask id="hal" style="mask-type:alpha"><image href="hand.png" x="${ix}" y="${iy}" width="${I.w * s}" height="${I.h * s}"/></mask></defs>`;
   g += `<g transform="${mir ? `translate(${W} 0) scale(-1 1)` : ''}"><g mask="url(#hms)"><image href="hand.png" x="${ix}" y="${iy}" width="${I.w * s}" height="${I.h * s}"/>`;
-  if (a >= 1 && a <= 5) { const p = P(a); g += `<g mask="url(#hal)"><ellipse cx="${p.x}" cy="${p.y}" rx="${p.rx}" ry="${p.ry}" fill="#ffd23f" fill-opacity=".62"/></g>`; }
   g += '</g></g>';
-  for (let f = 1; f <= 5; f++) { const p = P(f), X = mir ? W - p.x : p.x;     // finger numbers stay upright
-    g += `<text x="${X}" y="${p.y + 6}" text-anchor="middle" font-size="${f === a ? 18 : 15}" font-weight="800" fill="${f === a ? '#2b2d6e' : '#fff'}" style="paint-order:stroke;stroke:${f === a ? '#fff' : '#a8764f'};stroke-width:${f === a ? 3 : 2}px;stroke-linejoin:round">${f}</text>`; }
+  for (let f = 1; f <= 5; f++) { const p = P(f), X = mir ? W - p.x : p.x, hot = f === a, fs = Math.max(15, kp * .42);   // numbers stay upright
+    if (hot) g += `<circle cx="${X}" cy="${p.y}" r="${fs * .85}" fill="#ffd23f" stroke="#7a4a00" stroke-width="2"/>`;
+    g += `<text x="${X}" y="${p.y + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${hot ? '#2b2d6e' : '#2a1608'}" style="paint-order:stroke;stroke:#fff;stroke-width:${hot ? 0 : 3.5}px;stroke-linejoin:round">${f}</text>`; }
   const lx = ix + 235 * s, ly = iy + 300 * s;                                   // which hand: written on the back of the hand
   g += `<text x="${mir ? W - lx : lx}" y="${ly}" text-anchor="middle" font-size="${Math.max(12, kp * .3)}" font-weight="800" letter-spacing="1" fill="#fff" style="paint-order:stroke;stroke:#a8764f;stroke-width:2.5px;stroke-linejoin:round">${mir ? 'LEFT' : 'RIGHT'}</text>`;
   const left = spec.wpos * kp;
