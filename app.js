@@ -481,11 +481,13 @@ function runConcert(song) {
       const now = performance.now() / 1000 - t0, { W, H } = geo;
       ctx.clearRect(0, 0, W, H);
       const staffMode = state.concertView === 'staff', soon = [];
-      const gap = Math.min(H / 10, 22), yb = H * 0.68, hitX = Math.max(70, W * 0.22), sx = W / 5, clefW = gap * 6;
+      const gap = Math.min(H / 10, 22), yb = H * 0.68, hitX = Math.max(gap * 9.5, W * 0.22), sx = W / 5, clefW = gap * 6;
       const yP = (p) => yb - p * gap / 2;
       const staffLines = (x1, x2) => { ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2; for (let p = 0; p <= 8; p += 2) { ctx.beginPath(); ctx.moveTo(x1, yP(p)); ctx.lineTo(x2, yP(p)); ctx.stroke(); } };
       if (staffMode) { ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, W, H); staffLines(0, W); }
       else { ctx.fillStyle = '#ffffff10'; for (let m = LOW; m <= HIGH; m++) if (!isBlack(m) && geo[m]) ctx.fillRect(geo[m].x, 0, 1, H); }
+      const nextN = notes.find((q) => !q.st && !q.played);
+      const hotNow = (q) => (demo ? now >= q.t && now < q.t + q.d : q === nextN);
       for (const n of notes) {
         if (!n.st && now > n.t + win) n.st = 2;
         if (demo && !n.played && now >= n.t) { n.played = true; flash(n.m, 'good', n.d * 1000); }
@@ -496,7 +498,8 @@ function runConcert(song) {
           ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2;
           for (let q = -2; q >= p; q -= 2) { ctx.beginPath(); ctx.moveTo(x - gap, yP(q)); ctx.lineTo(x + gap, yP(q)); ctx.stroke(); }
           for (let q = 10; q <= p; q += 2) { ctx.beginPath(); ctx.moveTo(x - gap, yP(q)); ctx.lineTo(x + gap, yP(q)); ctx.stroke(); }
-          ctx.strokeStyle = '#e6a80088'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + n.d * sx * 0.9, y); ctx.stroke(); // how long to hold
+          const hot = demo ? (now >= n.t && now < n.t + n.d) : n === nextN; // the note that is sounding now / the one to play next
+          if (hot) { ctx.fillStyle = '#ffd23f99'; ctx.beginPath(); ctx.arc(x, y, gap * 1.7, 0, 7); ctx.fill(); }
           ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, gap * 0.78, gap * 0.54, -0.35, 0, 7); ctx.fill();
           ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.beginPath();
           if (p >= 4) { ctx.moveTo(x - gap * 0.74, y); ctx.lineTo(x - gap * 0.74, y + gap * 3); } else { ctx.moveTo(x + gap * 0.74, y); ctx.lineTo(x + gap * 0.74, y - gap * 3); }
