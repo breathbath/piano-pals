@@ -3,7 +3,9 @@ const $ = (s) => document.querySelector(s);
 const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const noteName = (m) => NAMES[m % 12];
 const isBlack = (m) => [1, 3, 6, 8, 10].includes(m % 12);
-const LOW = 60, HIGH = 84; // C4..C6
+// Real-piano-like keyboard: 61 keys (C2..C7) on wide screens, 37 keys (C3..C6) on phones. Lessons live around middle C (C4 = 60).
+const WIDE = innerWidth >= 1000;
+const LOW = WIDE ? 36 : 48, HIGH = WIDE ? 96 : 84;
 
 /* ---------- persistence ---------- */
 const saved = JSON.parse(localStorage.getItem('pianoPals') || '{}');
@@ -57,6 +59,35 @@ function basicBeep() {
   const a = new Audio(URL.createObjectURL(new Blob([v], { type: 'audio/wav' }))); a.play().catch((e) => alert('Basic beep blocked: ' + e.message));
 }
 
+/* ---------- music staff (treble clef) ---------- */
+const STEP = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6], SHARPS = [1, 3, 6, 8, 10];
+const diatonic = (m) => 7 * (Math.floor(m / 12) - 1) + STEP[m % 12];
+// notes: midi list; cur = index of the note to play now (-1 none); done = how many are already played
+function staffSVG(notes, cur = -1, done = 0) {
+  const base = 80, half = 5, x0 = 52, dx = 30, W = x0 + dx * notes.length + 10, H = 118;
+  const y = (p) => base - p * half;
+  let g = '';
+  for (let p = 0; p <= 8; p += 2) g += `<line x1="4" x2="${W - 4}" y1="${y(p)}" y2="${y(p)}" stroke="#333" stroke-width="1.2"/>`;
+  g += `<text x="6" y="${y(0) + 8}" font-size="66" fill="#222" font-family="'Noto Music','Apple Symbols','Segoe UI Symbol',serif">\u{1D11E}</text>`;
+  notes.forEach((m, k) => {
+    const p = diatonic(m) - 30, x = x0 + dx * k + 10; // 30 = E4, the bottom line
+    const col = k < done ? '#2fa56c' : k === cur ? '#e6a800' : '#222';
+    for (let q = -2; q >= p; q -= 2) g += `<line x1="${x - 11}" x2="${x + 11}" y1="${y(q)}" y2="${y(q)}" stroke="#333" stroke-width="1.2"/>`;
+    for (let q = 10; q <= p; q += 2) g += `<line x1="${x - 11}" x2="${x + 11}" y1="${y(q)}" y2="${y(q)}" stroke="#333" stroke-width="1.2"/>`;
+    if (k === cur) g += `<circle cx="${x}" cy="${y(p)}" r="12" fill="#ffd23f55"/>`;
+    g += `<ellipse cx="${x}" cy="${y(p)}" rx="7.5" ry="5.2" transform="rotate(-20 ${x} ${y(p)})" fill="${col}"/>`;
+    g += p >= 4 ? `<line x1="${x - 7}" x2="${x - 7}" y1="${y(p)}" y2="${y(p) + 30}" stroke="${col}" stroke-width="1.6"/>`
+                : `<line x1="${x + 7}" x2="${x + 7}" y1="${y(p)}" y2="${y(p) - 30}" stroke="${col}" stroke-width="1.6"/>`;
+    if (SHARPS.includes(m % 12)) g += `<text x="${x - 20}" y="${y(p) + 5}" font-size="16" fill="${col}">♯</text>`;
+    g += `<text x="${x}" y="${H - 4}" font-size="12" text-anchor="middle" font-weight="700" fill="${col}">${noteName(m)}</text>`;
+  });
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+function mountStaff(el, notes, cur, done) {
+  el.innerHTML = staffSVG(notes, cur, done);
+  el.scrollLeft = Math.max(0, 52 + 30 * Math.max(cur, 0) - 120);
+}
+
 /* ---------- keyboard ---------- */
 const keyEls = {};
 function buildKeyboard() {
@@ -69,10 +100,11 @@ function buildKeyboard() {
     const el = document.createElement('div');
     el.className = `key ${cls}`; el.dataset.m = m;
     el.style.left = left + '%'; el.style.width = width + '%';
-    el.innerHTML = `<span>${noteName(m)}${m === 60 ? '<br>★' : ''}</span>`;
+    const oct = Math.floor(m / 12) - 1;
+    el.innerHTML = `<span>${noteName(m)}${m % 12 === 0 ? `<small>${oct}</small>` : ''}${m === 60 ? '<br>★' : ''}</span>`;
     kb.appendChild(el); keyEls[m] = el;
   }
-  kb.classList.toggle('nolabels', !state.labels);
+  kb.classList.toggle('nolabels', !state.labels); kb.classList.toggle('many', whites.length > 22);
 }
 function flash(m, cls, ms = 300) {
   const el = keyEls[m]; if (!el) return;
@@ -289,21 +321,23 @@ function runSteps(def) {
     if (!s) return finish();
     if (s.type === 'info') {
       setTargets(s.show || []);
-      panel(`<div class="row"><div class="grow"><h2>Let’s learn</h2><p>${s.text}</p></div>
+      panel(`<div class="row"><div class="grow"><h2>Let’s learn</h2><p>${s.text}</p>
+        ${s.show ? '<div class="staff" id="staff"></div>' : ''}</div>
         <div class="side"><button id="go">Next ▶</button></div></div>${dots()}`);
+      if (s.show) mountStaff($('#staff'), s.show, -1, 0);
       $('#go').onclick = next;
     } else if (s.type === 'play') {
       let idx = 0;
-      const chips = () => s.notes.map((m, k) => `<span class="chip ${k < idx ? 'done' : k === idx ? 'cur' : ''}">${noteName(m)}${m >= 72 ? '′' : ''}</span>`).join('');
       panel(`<div class="row"><div class="grow"><h2>${s.title || 'Your turn!'}</h2><p>${s.text}</p>
-        <div class="chips" id="chips">${chips()}</div><div id="fb"></div></div>
+        <div class="staff" id="staff"></div><div id="fb"></div></div>
         <div class="side"><button id="listen" class="alt">🔊 Listen</button></div></div>${dots()}`);
       $('#listen').onclick = () => listen(s.notes);
+      mountStaff($('#staff'), s.notes, 0, 0);
       setTargets([s.notes[0]]);
       state.handler = (m) => {
         const t = s.notes[idx];
         if (sameNote(m, t)) {
-          flash(t, 'good'); idx++; $('#chips').innerHTML = chips();
+          flash(t, 'good'); idx++; mountStaff($('#staff'), s.notes, idx, idx);
           if (idx >= s.notes.length) { setTargets([]); state.handler = null; fb('Great job! ⭐', 'good'); setTimeout(next, 900); }
           else setTargets([s.notes[idx]]);
         } else { run.mistakes++; flash(m, 'bad'); fb(`That was ${noteName(m)}. Look for the glowing ${noteName(t)}.`, 'bad'); }

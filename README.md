@@ -10,6 +10,7 @@ Piano trainer for kids (~10). Static site, no build step. Open on Android Chrome
 
 ## Content
 - **Learn**: 2 guided lessons (explain, play-along that waits for the right note, then a no-help check, then a song).
+- Notes are shown on a treble-clef staff; the keyboard has 61 keys on wide screens, 37 on phones.
 - **Exercises**: note finder quiz, scale, jumps.
 - **Concert**: falling notes (Ode to Joy, Twinkle) with timing score; "Listen" plays a demo.
 - Stars are saved in the browser (localStorage).

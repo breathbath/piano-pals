@@ -59,3 +59,9 @@ body[data-view=concert] #panel{flex:none;max-height:34%}
 #rotate{display:none;position:fixed;inset:0;background:#2b2d6e;z-index:99;align-items:center;justify-content:center;
   text-align:center;font-size:24px;font-weight:700}
 @media (orientation:portrait) and (max-width:700px){#rotate{display:flex}}
+
+.staff{background:#fffdf5;border-radius:10px;overflow-x:auto;overflow-y:hidden;max-width:100%;margin:6px 0;line-height:0}
+.key span small{font-size:9px;opacity:.7}
+.many .key.white{font-size:10px;padding-bottom:4px}
+.many .key.black span{display:none}
+.many .key i{font-size:9px}
