@@ -48,6 +48,15 @@ function tone(m, dur = 0.9, when = 0) {
   });
 }
 
+// plain <audio> beep (no Web Audio) to tell apart "Web Audio problem" from "computer output problem"
+function basicBeep() {
+  const sr = 8000, n = sr * 0.6, v = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.sin(2 * Math.PI * 440 * i / sr) * 12000 * Math.min(1, (n - i) / 800), true);
+  const a = new Audio(URL.createObjectURL(new Blob([v], { type: 'audio/wav' }))); a.play().catch((e) => alert('Basic beep blocked: ' + e.message));
+}
+
 /* ---------- keyboard ---------- */
 const keyEls = {};
 function buildKeyboard() {
@@ -235,6 +244,7 @@ function renderHome() {
     <div class="setup">
       ${inputBtn('midi', '🎹 Keyboard (MIDI)')}${inputBtn('mic', '🎤 Piano sound (mic)')}${inputBtn('screen', '👆 Screen keys')}
       <button class="alt" id="testsnd">🔊 Test sound</button>
+      <button class="alt" id="testsnd2">🔔 Basic beep</button>
       <button class="alt" id="lbl">Note names: ${state.labels ? 'on' : 'off'}</button>
       ${state.input === 'midi' ? `<button class="alt" id="msnd">Play sound here: ${state.midiSound ? 'on' : 'off'}</button>` : ''}
     </div>
@@ -250,6 +260,7 @@ $('#panel').addEventListener('click', (e) => {
   audio(); // unlock audio on first tap
   if (b.dataset.input) return setInput(b.dataset.input);
   if (b.id === 'testsnd') { tone(60, 1); setTimeout(() => tone(64, 1), 350); setTimeout(() => tone(67, 1.5), 700); return updateBadge(); }
+  if (b.id === 'testsnd2') { basicBeep(); return; }
   if (b.id === 'lbl') { state.labels = !state.labels; persist(); return renderHome(); }
   if (b.id === 'msnd') { state.midiSound = !state.midiSound; persist(); return renderHome(); }
   const { kind, id } = b.dataset;
