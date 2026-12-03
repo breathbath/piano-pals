@@ -63,8 +63,8 @@ function basicBeep() {
 const STEP = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6], SHARPS = [1, 3, 6, 8, 10];
 const diatonic = (m) => 7 * (Math.floor(m / 12) - 1) + STEP[m % 12];
 // notes: midi list; cur = index of the note to play now (-1 none); done = how many are already played
-function staffSVG(notes, cur = -1, done = 0) {
-  const base = 80, half = 5, x0 = 52, dx = 30, W = x0 + dx * notes.length + 10, H = 118;
+function staffSVG(notes, cur = -1, done = 0, dx = 30, Wmin = 0, scale = 1) {
+  const base = 80, half = 5, x0 = 52, H = 118, W = Math.max(x0 + dx * notes.length + 10, Wmin);
   const y = (p) => base - p * half;
   let g = '';
   for (let p = 0; p <= 8; p += 2) g += `<line x1="4" x2="${W - 4}" y1="${y(p)}" y2="${y(p)}" stroke="#333" stroke-width="1.2"/>`;
@@ -81,11 +81,14 @@ function staffSVG(notes, cur = -1, done = 0) {
     if (SHARPS.includes(m % 12)) g += `<text x="${x - 20}" y="${y(p) + 5}" font-size="16" fill="${col}">♯</text>`;
     g += `<text x="${x}" y="${H - 4}" font-size="12" text-anchor="middle" font-weight="700" fill="${col}">${noteName(m)}</text>`;
   });
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`;
+  return `<svg width="${W * scale}" height="${H * scale}" viewBox="0 0 ${W} ${H}">${g}</svg>`;
 }
 function mountStaff(el, notes, cur, done) {
-  el.innerHTML = staffSVG(notes, cur, done);
-  el.scrollLeft = Math.max(0, 52 + 30 * Math.max(cur, 0) - 120);
+  // fill the full width: scale the drawing up and spread the notes out; very long songs scroll sideways
+  const cw = el.clientWidth || 600, sc = Math.min(2.2, Math.max(1.2, cw / 420)), vw = cw / sc;
+  const dx = Math.max(30, Math.min(100, (vw - 62) / notes.length));
+  el.innerHTML = staffSVG(notes, cur, done, dx, vw, sc);
+  el.scrollLeft = Math.max(0, (52 + dx * Math.max(cur, 0)) * sc - cw / 2);
 }
 
 /* ---------- keyboard ---------- */
@@ -321,16 +324,16 @@ function runSteps(def) {
     if (!s) return finish();
     if (s.type === 'info') {
       setTargets(s.show || []);
-      panel(`<div class="row"><div class="grow"><h2>Let’s learn</h2><p>${s.text}</p>
-        ${s.show ? '<div class="staff" id="staff"></div>' : ''}</div>
-        <div class="side"><button id="go">Next ▶</button></div></div>${dots()}`);
+      panel(`<div class="row"><div class="grow"><h2>Let’s learn</h2><p>${s.text}</p></div>
+        <div class="side"><button id="go">Next ▶</button></div></div>
+        ${s.show ? '<div class="staff" id="staff"></div>' : ''}${dots()}`);
       if (s.show) mountStaff($('#staff'), s.show, -1, 0);
       $('#go').onclick = next;
     } else if (s.type === 'play') {
       let idx = 0;
-      panel(`<div class="row"><div class="grow"><h2>${s.title || 'Your turn!'}</h2><p>${s.text}</p>
-        <div class="staff" id="staff"></div><div id="fb"></div></div>
-        <div class="side"><button id="listen" class="alt">🔊 Listen</button></div></div>${dots()}`);
+      panel(`<div class="row"><div class="grow"><h2>${s.title || 'Your turn!'}</h2><p>${s.text}</p><div id="fb"></div></div>
+        <div class="side"><button id="listen" class="alt">🔊 Listen</button></div></div>
+        <div class="staff" id="staff"></div>${dots()}`);
       $('#listen').onclick = () => listen(s.notes);
       mountStaff($('#staff'), s.notes, 0, 0);
       setTargets([s.notes[0]]);
