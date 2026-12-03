@@ -193,15 +193,22 @@ function applyHand() {
   const tip = $('#handtip'); if (tip) tip.textContent = on ? spec.tip : '';
   el.innerHTML = '';
   if (!on) return;
-  const n = WHITES.length, w = 100 / n, H = { 1: 0.6, 2: 0.85, 3: 1, 4: 0.9, 5: 0.7 };
-  let first = 99, last = -1, html = '';
+  // A hand seen from above, fingertips on the keys. Drawn in pixels so nothing is stretched.
+  const n = WHITES.length, kp = kb.clientWidth / n, W = 5 * kp, HH = 66, fw = Math.min(kp * 0.8, 28);
+  const LEN = { 1: 56, 2: 61, 3: 64, 4: 61, 5: 54 }; // tip y per finger: only slightly different, like a real resting hand
+  let svg = `<defs><linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde3cc"/><stop offset="1" stop-color="#f0bf98"/></linearGradient></defs>`;
   for (let k = 0; k < 5; k++) {
-    const i = spec.wpos + k; if (i < 0 || i >= n) continue;
-    const f = spec.side === 'right' ? k + 1 : 5 - k; first = Math.min(first, i); last = Math.max(last, i);
-    html += `<div class="finger${f === spec.active ? ' on' : ''}" style="left:${i * w + w * 0.1}%;width:${w * 0.8}%;height:${46 * H[f]}px"><b>${f}</b></div>`;
+    const f = spec.side === 'right' ? k + 1 : 5 - k, cx = (k + 0.5) * kp, tipY = LEN[f], on1 = f === spec.active;
+    const tilt = f === 1 ? (spec.side === 'right' ? 9 : -9) : 0; // the thumb points slightly outwards
+    svg += `<g transform="rotate(${tilt} ${cx} 20)" class="${on1 ? 'fon' : ''}">
+      <rect x="${cx - fw / 2}" y="10" width="${fw}" height="${tipY - 10}" rx="${fw / 2}" fill="${on1 ? '#ffd23f' : 'url(#skin)'}" stroke="${on1 ? '#c9a21b' : '#c98b62'}" stroke-width="1.5"/>
+      <rect x="${cx - fw * 0.28}" y="${tipY - 13}" width="${fw * 0.56}" height="10" rx="${fw * 0.25}" fill="${on1 ? '#fff3b0' : '#fff1e4'}" stroke="${on1 ? '#c9a21b' : '#e0b190'}" stroke-width=".8"/>
+      <text x="${cx}" y="${tipY - 19}" text-anchor="middle" font-size="${on1 ? 15 : 12}" font-weight="800" fill="${on1 ? '#2b2d6e' : '#8a5530'}">${f}</text></g>`;
   }
-  if (last >= 0) html += `<div class="palm" style="left:${first * w}%;width:${(last - first + 1) * w}%"><span>${spec.side === 'right' ? 'R' : 'L'}</span></div>`;
-  el.innerHTML = html;
+  svg += `<rect x="0" y="0" width="${W}" height="26" rx="13" fill="url(#skin)" stroke="#c98b62" stroke-width="1.5"/>
+    <text x="${W / 2}" y="16" text-anchor="middle" font-size="12" font-weight="800" fill="#8a5530">${spec.side === 'right' ? 'R' : 'L'}</text>`;
+  const left = spec.wpos * kp;
+  el.innerHTML = `<svg style="position:absolute;left:${left}px;bottom:0;overflow:visible" width="${W}" height="${HH}" viewBox="0 0 ${W} ${HH}">${svg}</svg>`;
 }
 // the page HTML can be an old cached copy: create the button / load the parser ourselves if they are missing
 if (!$('#handBtn')) { const b = document.createElement('button'); b.id = 'handBtn'; b.title = 'Show / hide hand hints'; b.textContent = '✋'; $('header').insertBefore(b, $('#badge')); }
