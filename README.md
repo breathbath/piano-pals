@@ -5,7 +5,8 @@ Piano trainer for kids (~10). Static site, no build step. Open on Android Chrome
 ## Input modes
 - **Keyboard (MIDI)**: USB keyboard via OTG cable, Web MIDI (Chrome Android). Tick "Play sound here" if the keyboard has no speaker.
 - **Piano sound (mic)**: listens to an acoustic piano and detects one note at a time (pitchy). Octave errors are forgiven, since the mic often confuses octaves.
-- **Screen keys**: tap the on-screen keyboard (also for testing without a piano).
+- **Screen keys**: tap the on-screen keyboard, or on a computer use the **computer keyboard** (works in any mode, letters are shown on the keys):
+  bottom row `Z X C V B N M , . /` = white keys C4–E5 with `S D G H J L ;` as black keys; top row `Q W E R T Y U I` = white keys C5–C6 with `2 3 5 6 7` as black keys.
 
 ## Content
 - **Learn**: 2 guided lessons (explain, play-along that waits for the right note, then a no-help check, then a song).

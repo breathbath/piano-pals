@@ -83,6 +83,34 @@ $('#kb').addEventListener('pointerdown', (e) => {
 const release = (e) => { const m = heldPtr.get(e.pointerId); if (m != null) { keyEls[m].classList.remove('down'); heldPtr.delete(e.pointerId); } };
 addEventListener('pointerup', release); addEventListener('pointercancel', release);
 
+// computer keyboard: bottom row = C4..E5 (white Z X C V B N M , . /, black S D G H J L ;), top row = C5..C6 (white Q W E R T Y U I, black 2 3 5 6 7)
+const KEYMAP = {
+  KeyZ: 60, KeyS: 61, KeyX: 62, KeyD: 63, KeyC: 64, KeyV: 65, KeyG: 66, KeyB: 67, KeyH: 68, KeyN: 69, KeyJ: 70, KeyM: 71,
+  Comma: 72, KeyL: 73, Period: 74, Semicolon: 75, Slash: 76,
+  KeyQ: 72, Digit2: 73, KeyW: 74, Digit3: 75, KeyE: 76, KeyR: 77, Digit5: 78, KeyT: 79, Digit6: 80, KeyY: 81, Digit7: 82, KeyU: 83, KeyI: 84,
+};
+const KEYLABEL = { Comma: ',', Period: '.', Semicolon: ';', Slash: '/' };
+const heldKeys = new Map();
+addEventListener('keydown', (e) => {
+  const m = KEYMAP[e.code];
+  if (m == null || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault(); heldKeys.set(e.code, m);
+  keyEls[m].classList.add('down'); noteOn(m, 'screen');
+});
+addEventListener('keyup', (e) => {
+  const m = heldKeys.get(e.code); if (m == null) return;
+  heldKeys.delete(e.code); keyEls[m].classList.remove('down');
+});
+// show the computer-key hint on each piano key (first mapping wins for the shared C5-E5 notes: the bottom row)
+function addKeyHints() {
+  const shown = {};
+  for (const [code, m] of Object.entries(KEYMAP)) {
+    if (shown[m]) continue; shown[m] = true;
+    const i = document.createElement('i');
+    i.textContent = KEYLABEL[code] || code.replace('Key', '').replace('Digit', ''); keyEls[m].appendChild(i);
+  }
+}
+
 /* ---------- note input (screen / MIDI / microphone) ---------- */
 function noteOn(m, source) {
   if (source === 'screen') tone(m);
@@ -380,7 +408,7 @@ function runConcert(song) {
 }
 
 /* ---------- boot ---------- */
-buildKeyboard(); renderHome(); updateBadge();
+buildKeyboard(); addKeyHints(); renderHome(); updateBadge();
 if (state.input === 'midi') initMidi();
 // the sound library needs a user gesture to start audio; load samples on first tap
 addEventListener('pointerdown', () => { if (!piano && pianoStatus === 'loading' && !loadPiano.started) { loadPiano.started = true; loadPiano(); } }, { once: true });
