@@ -27,8 +27,9 @@ function audio() {
 async function loadPiano() {
   try {
     const { SplendidGrandPiano } = await import('https://esm.sh/smplr');
-    piano = new SplendidGrandPiano(audio());
-    await piano.load;
+    const p = new SplendidGrandPiano(audio());
+    await p.load;
+    piano = p; // only use the piano once its samples are loaded; until then the synth plays
     pianoStatus = 'ready';
   } catch (e) { console.warn('smplr failed, using synth', e); piano = null; pianoStatus = 'synth'; }
   updateBadge();
@@ -411,4 +412,5 @@ function runConcert(song) {
 buildKeyboard(); addKeyHints(); renderHome(); updateBadge();
 if (state.input === 'midi') initMidi();
 // the sound library needs a user gesture to start audio; load samples on first tap
-addEventListener('pointerdown', () => { if (!piano && pianoStatus === 'loading' && !loadPiano.started) { loadPiano.started = true; loadPiano(); } }, { once: true });
+const kickoff = () => { if (!loadPiano.started) { loadPiano.started = true; loadPiano(); } };
+addEventListener('pointerdown', kickoff); addEventListener('keydown', kickoff);
