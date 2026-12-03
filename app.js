@@ -427,7 +427,7 @@ function runConcert(song) {
 buildKeyboard(); addKeyHints(); renderHome(); updateBadge();
 if (state.input === 'midi') initMidi();
 // the sound library needs a user gesture to start audio; load samples on first tap
-const kickoff = () => { if (!loadPiano.started) { loadPiano.started = true; loadPiano(); } };
-addEventListener('pointerdown', kickoff); addEventListener('keydown', kickoff);
+// start loading the piano samples right away (a suspended AudioContext can still decode); gestures resume it later
+loadPiano.started = true; loadPiano();
 
 setInterval(updateBadge, 1000);
