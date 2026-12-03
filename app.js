@@ -64,13 +64,13 @@ const STEP = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6], SHARPS = [1, 3, 6, 8, 10];
 const diatonic = (m) => 7 * (Math.floor(m / 12) - 1) + STEP[m % 12];
 // notes: midi list; cur = index of the note to play now (-1 none); done = how many are already played
 function staffSVG(notes, cur = -1, done = 0, dx = 30, Wmin = 0, scale = 1) {
-  const base = 80, half = 5, x0 = 52, H = 118, W = Math.max(x0 + dx * notes.length + 10, Wmin);
+  const base = 80, half = 5, x0 = 52, H = 118, W = Math.max(x0 + dx * notes.length + 10, Wmin), pad = Math.max(0, (W - x0 - 10 - dx * notes.length) / 2);
   const y = (p) => base - p * half;
   let g = '';
   for (let p = 0; p <= 8; p += 2) g += `<line x1="4" x2="${W - 4}" y1="${y(p)}" y2="${y(p)}" stroke="#333" stroke-width="1.2"/>`;
   g += `<text x="6" y="${y(0) + 8}" font-size="66" fill="#222" font-family="'Noto Music','Apple Symbols','Segoe UI Symbol',serif">\u{1D11E}</text>`;
   notes.forEach((m, k) => {
-    const p = diatonic(m) - 30, x = x0 + dx * k + 10; // 30 = E4, the bottom line
+    const p = diatonic(m) - 30, x = x0 + pad + dx * k + dx / 2; // 30 = E4, the bottom line
     const col = k < done ? '#2fa56c' : k === cur ? '#e6a800' : '#222';
     for (let q = -2; q >= p; q -= 2) g += `<line x1="${x - 11}" x2="${x + 11}" y1="${y(q)}" y2="${y(q)}" stroke="#333" stroke-width="1.2"/>`;
     for (let q = 10; q <= p; q += 2) g += `<line x1="${x - 11}" x2="${x + 11}" y1="${y(q)}" y2="${y(q)}" stroke="#333" stroke-width="1.2"/>`;
@@ -85,10 +85,10 @@ function staffSVG(notes, cur = -1, done = 0, dx = 30, Wmin = 0, scale = 1) {
 }
 function mountStaff(el, notes, cur, done) {
   // fill the full width: scale the drawing up and spread the notes out; very long songs scroll sideways
-  const cw = el.clientWidth || 600, sc = Math.min(2.2, Math.max(1.2, cw / 420)), vw = cw / sc;
-  const dx = Math.max(30, Math.min(100, (vw - 62) / notes.length));
+  const cw = el.clientWidth || 600, sc = Math.min(2.6, Math.max(1.2, cw / 380)), vw = cw / sc;
+  const dx = Math.max(32, Math.min(150, (vw - 62) / notes.length));
   el.innerHTML = staffSVG(notes, cur, done, dx, vw, sc);
-  el.scrollLeft = Math.max(0, (52 + dx * Math.max(cur, 0)) * sc - cw / 2);
+  el.scrollLeft = Math.max(0, (52 + dx * (Math.max(cur, 0) + 0.5)) * sc - cw / 2);
 }
 
 /* ---------- keyboard ---------- */
