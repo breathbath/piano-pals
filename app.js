@@ -206,7 +206,7 @@ function applyHand() {
     <mask id="hal" style="mask-type:alpha"><image href="hand.png" x="${ix}" y="${iy}" width="${I.w * s}" height="${I.h * s}"/></mask></defs>`;
   g += `<g transform="${mir ? `translate(${W} 0) scale(-1 1)` : ''}"><g mask="url(#hms)"><image href="hand.png" x="${ix}" y="${iy}" width="${I.w * s}" height="${I.h * s}"/>`;
   g += '</g></g>';
-  for (let f = 1; f <= 5; f++) { const p = P(f), X = mir ? W - p.x : p.x, hot = f === a, fs = Math.max(15, kp * .42);   // numbers stay upright
+  for (let f = 1; f <= 5; f++) { const p = P(f), X = (mir ? 5 - f + .5 : f - .5) * kp, hot = f === a, fs = Math.max(15, kp * .42);   // numbers stay upright
     if (hot) g += `<circle cx="${X}" cy="${p.y}" r="${fs * .85}" fill="#ffd23f" stroke="#7a4a00" stroke-width="2"/>`;
     g += `<text x="${X}" y="${p.y + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${hot ? '#2b2d6e' : '#2a1608'}" style="paint-order:stroke;stroke:#fff;stroke-width:${hot ? 0 : 3.5}px;stroke-linejoin:round">${f}</text>`; }
   const lx = ix + 235 * s, ly = iy + 300 * s;                                   // which hand: written on the back of the hand
