@@ -12,7 +12,7 @@ import { mountStaff } from '../staff';
 import type { Guided, Step } from '../types';
 import { bindSpeed, speedControl } from '../speed';
 import { later } from '../timers';
-import { ctlBar, finishButtons, panel, setView } from '../ui';
+import { ctlBar, enterForNext, finishButtons, panel, setView } from '../ui';
 
 /** Play notes as a demo; handOf(i) gives the hand for the i-th note, restore() puts the hand back afterwards. */
 export function listen(notes: number[], step = 0.55 / state.speed, handOf?: (i: number) => ReturnType<typeof handFor>, restore?: () => void) {
@@ -304,8 +304,9 @@ export function runSteps(def: Guided) {
     const st = stars(run.mistakes);
     if (def.reviewOf) markReviewed(def.reviewOf); else recordResult(def.id, st);
     setView('lesson', def.title);
-    panel(ctlBar(finishButtons(), `All done! <span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span><small>${run.mistakes} mistake${run.mistakes === 1 ? '' : 's'}. ${st === 3 ? 'Perfect!' : 'Try again for more stars.'}</small>`));
+    panel(ctlBar(finishButtons(def.reviewOf ? undefined : def), `All done! <span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span><small>${run.mistakes} mistake${run.mistakes === 1 ? '' : 's'}. ${st === 3 ? 'Perfect!' : 'Try again for more stars.'}</small>`));
     $('#nextItem').onclick = () => nav.next(def); $('#again').onclick = () => runSteps(def);
+    if (!def.reviewOf) enterForNext(() => nav.next(def));
     $('#skill').onclick = () => (def.unit ? nav.openSkill(def.unit.id) : nav.home());
   }
   show();

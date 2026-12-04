@@ -1,9 +1,11 @@
 // Shared page chrome: the main panel (top bar actions are lifted out of it) and switching between views.
-import { $ } from './dom';
+import { skillOf } from './content';
+import { $, escapeHtml } from './dom';
 import { setTargets } from './keyboard';
 import { setHand } from './hands';
 import { state } from './state';
 import { cancelAllLater } from './timers';
+import type { Item } from './types';
 
 /** Replace the panel content. Anything inside `.side` moves to the top bar (#actions). */
 export function panel(html: string) {
@@ -33,4 +35,14 @@ export const ibtn = (id: string, icon: string, label: string, primary = false) =
 /** One row: control buttons on the left, text (score / result) on the right. */
 export const ctlBar = (buttons: string, stat: string) => `<div class="ctlbar"><div class="ibtns">${buttons}</div><div class="stat">${stat}</div></div>`;
 /** Next / Again / Skill map, the buttons every finish screen has. */
-export const finishButtons = () => ibtn('nextItem', '⏭️', 'Next', true) + ibtn('again', '🔁', 'Again') + ibtn('skill', '🗺️', 'Skill map');
+export function finishButtons(item?: Item) {
+  const sk = item && skillOf(item), nxt = item && sk ? sk.items[sk.items.indexOf(item) + 1] : undefined;
+  const label = nxt ? `Next: ${nxt.title.replace(/^Lesson \d+: /, '')}` : 'Back to the skill';
+  const big = item ? `<button id="nextItem" class="nextbig" title="Next (Enter)">${escapeHtml(label)} ▶</button>` : ibtn('nextItem', '⏭️', 'Next', true);
+  return big + ibtn('again', '🔁', 'Again') + ibtn('skill', '🗺️', 'Skill map');
+}
+/** Enter = Next on a finish screen (removed when the view changes). */
+export function enterForNext(go: () => void) {
+  const h = (e: KeyboardEvent) => { if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) go(); };
+  const prev = state.cleanup; addEventListener('keydown', h); state.cleanup = () => { removeEventListener('keydown', h); prev?.(); };
+}

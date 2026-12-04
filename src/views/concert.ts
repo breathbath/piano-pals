@@ -10,7 +10,7 @@ import { BOTTOM_LINE, isBass, mountStaff } from '../staff';
 import { HIGH, LOW, diatonic, isBlack, isSharp, noteName } from '../music';
 import { persist, recordResult, state } from '../state';
 import type { Concert } from '../types';
-import { ctlBar, finishButtons, ibtn, panel, setView } from '../ui';
+import { ctlBar, enterForNext, finishButtons, ibtn, panel, setView } from '../ui';
 
 interface Ev { m: number; t: number; d: number; st: number; played?: boolean }
 
@@ -165,8 +165,8 @@ export function runConcert(song: Concert) {
       if (demo) return menu();
       const pct = Math.round((hits / notes.length) * 100), st = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
       recordResult(song.id, st);
-      panel(ctlBar(finishButtons(), `<span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span> ${pct}%<small>${hits} of ${notes.length} notes on time. ${st === 3 ? 'Standing ovation! 👏' : 'Practise a bit more and try again!'}</small>`));
-      $('#nextItem').onclick = () => nav.next(song); $('#again').onclick = menu;
+      panel(ctlBar(finishButtons(song), `<span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span> ${pct}%<small>${hits} of ${notes.length} notes on time. ${st === 3 ? 'Standing ovation! 👏' : 'Practise a bit more and try again!'}</small>`));
+      $('#nextItem').onclick = () => nav.next(song); $('#again').onclick = menu; enterForNext(() => nav.next(song));
       $('#skill').onclick = () => (song.unit ? nav.openSkill(song.unit.id) : nav.home());
     }
     raf = requestAnimationFrame(frame);
