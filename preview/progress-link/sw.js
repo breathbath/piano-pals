@@ -1,8 +1,8 @@
-// Service worker (build 515f04117e). Strategy:
+// Service worker (build 6e3109a0d7). Strategy:
 //  - hashed build files (app-<hash>.js/.css, *-<hash>.webp): cache-first, their names change whenever the content changes;
 //  - everything else (index.html, content/*.txt): network-first, bypassing the browser and GitHub Pages CDN cache, with the cached copy as offline fallback.
 // The browser re-checks this file on every visit, and each build has a different one, so old caches are dropped on update.
-const CACHE = 'pp-515f04117e';
+const CACHE = 'pp-6e3109a0d7';
 const HASHED = /\/[\w.-]+-[A-Za-z0-9]{8,}\.(js|css|webp)$/;
 
 self.addEventListener('install', () => self.skipWaiting());
