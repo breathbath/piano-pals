@@ -49,7 +49,7 @@
 
   function parseContent(text) {
     const res = { lessons: [], exercises: [], songs: [], errors: [] };
-    let cur = null;
+    let cur = null, curUnit = null;
     const err = (ln, msg) => res.errors.push(`line ${ln}: ${msg}`);
     text.split(/\r?\n/).forEach((raw, i) => {
       const ln = i + 1, trimmed = raw.trim();
@@ -58,13 +58,17 @@
         const toks = tokenize(trimmed), kw = toks[0].str, indented = /^\s/.test(raw);
         const opt = {}; toks.forEach((t) => { if (t.key) opt[t.key] = t.val; });
         const pos = toks.slice(1).filter((t) => !t.key);
+        if (!indented && kw === 'unit') { // unit <id> "<title>" : every block below belongs to this unit
+          if (!pos[0] || !pos[1]) throw new Error('header needs: unit <id> "<title>"');
+          curUnit = { id: pos[0].str, title: pos[1].str }; cur = null; return;
+        }
         if (!indented) { // header line
           const id = pos[0] && pos[0].str, title = pos[1] && pos[1].str;
           if (!id || !title) throw new Error(`header needs: ${kw} <id> "<title>"`);
           if (kw === 'lesson' || kw === 'exercise') {
-            cur = { kind: kw, id, title, steps: [] }; res[kw === 'lesson' ? 'lessons' : 'exercises'].push(cur);
+            cur = { kind: kw, id, title, unit: curUnit, steps: [] }; res[kw === 'lesson' ? 'lessons' : 'exercises'].push(cur);
           } else if (kw === 'concert') {
-            cur = { kind: kw, id, title, bpm: +(opt.bpm || 90), notes: [], hand: opt.hand ? parseHand(opt.hand) : undefined, fingers: undefined }; res.songs.push(cur);
+            cur = { kind: kw, id, title, unit: curUnit, bpm: +(opt.bpm || 90), notes: [], hand: opt.hand ? parseHand(opt.hand) : undefined, fingers: undefined }; res.songs.push(cur);
             if (!(cur.bpm > 0)) throw new Error('bpm must be a number');
           } else throw new Error(`unknown block "${kw}" (use lesson, exercise or concert)`);
           return;

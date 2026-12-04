@@ -1,5 +1,8 @@
 # Practice exercises and quizzes ("play" = follow the notes, "quiz" = find the named note). Syntax: see content/README.md
 
+
+unit u1 "Unit 1 · White keys"
+
 exercise e1 "Note finder"
   quiz "Find the note as fast as you can." pool="C4 D4 E4 F4 G4 A4 B4 C5" count=10
 
@@ -9,14 +12,16 @@ exercise e2 "Up and down"
 exercise e3 "Jumps"
   play "Skip a key each time: C E G." notes="C4 E4 G4 E4 C4 G4 E4 C4"
 
+exercise e6 "Steps and repeats"
+  play "Every note twice. Keep the beat steady." notes="C4 C4 D4 D4 E4 E4 F4 F4 G4 G4 F4 F4 E4 E4 D4 D4 C4"
+
+unit u2 "Unit 2 · Black keys & more"
+
 exercise e4 "Black keys quiz"
   quiz "Find the black key with this name (♯ = sharp)." pool="C#4 D#4 F#4 G#4 A#4" count=8
 
 exercise e5 "Black key tune"
   play "Only black keys! F♯ G♯ A♯ C♯ D♯ and back." notes="F#4 G#4 A#4 C#5 D#5 C#5 A#4 G#4 F#4"
-
-exercise e6 "Steps and repeats"
-  play "Every note twice. Keep the beat steady." notes="C4 C4 D4 D4 E4 E4 F4 F4 G4 G4 F4 F4 E4 E4 D4 D4 C4"
 
 exercise e7 "Octave jumps"
   play "Jump up one octave each time: same name, higher sound." notes="C4 C5 D4 D5 E4 E5 F4 F5 G4 G5"

@@ -1,5 +1,7 @@
 # Guided lessons. Syntax: see content/README.md
 
+unit u1 "Unit 1 · First notes"
+
 lesson l1 "Lesson 1: Meet Middle C"
   info "Look for a group of <b>two black keys</b>. The white key just to the <b>left</b> of them is called <b>C</b>. This one in the middle (★) is “Middle C”. Press it and listen!" show="C4" hand="right C4"
   play "Play the glowing C with your right thumb." notes="C4"

@@ -167,3 +167,26 @@ body[data-view=home] #lblBtn{display:none}
 .flag small{font:800 12px var(--head);background:#ff6b8a;color:#fff;padding:2px 9px;border-radius:99px;margin-top:2px}
 .trail::-webkit-scrollbar{display:none}
 #panel:has(.trail){display:flex;flex-direction:column;justify-content:center}
+
+.unit{position:absolute;top:2px;height:34px;box-sizing:border-box;border-radius:14px;background:linear-gradient(165deg,var(--c1),var(--c2));box-shadow:0 4px 0 var(--c3),inset 0 0 0 2px #ffffff55;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;font:800 14px var(--head);white-space:nowrap;overflow:hidden}
+.unit b{background:#0003;border-radius:99px;padding:2px 9px;font-size:12px}
+.unit i{font-style:normal;color:#ffe27a;font-size:13px}
+.gate{position:absolute;top:0;width:0;border-left:3px dashed #ffffff30}
+.tag{display:none}
+
+/* the road is a music staff: lines, clef, bar lines between units; notes rise from easy to hard */
+.sl{stroke-width:2.5;stroke-linecap:round}
+.sl.far{stroke:#ffffff40}
+.sl.near{stroke:var(--yellow);filter:drop-shadow(0 0 3px #ffd84a88)}
+.bar{stroke:#ffffff80;stroke-width:3}
+.bar.thick{stroke-width:7}
+.clef{font-size:112px;fill:#ffffffcc;font-family:'Noto Music','Apple Symbols','Segoe UI Symbol',serif}
+.node{top:0;height:100%;transform:translateX(-50%);display:block;padding:0}
+.node:active{transform:translateX(-50%)}
+.node:active .dot{transform:translateY(3px)}
+.node .dot{position:absolute;left:35px;width:50px;height:50px;font-size:22px;border-radius:50%}
+.node .nm{position:absolute;left:0;width:120px}
+.node .nstars{position:absolute;left:0;width:120px}
+.here{position:absolute;left:50%;transform:translateX(-50%);top:-30px;white-space:nowrap}
+.node.next .dot{animation:bob 1.2s ease-in-out infinite}
+.gate,.flag{display:none}

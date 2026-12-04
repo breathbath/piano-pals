@@ -381,25 +381,38 @@ function renderHome() {
   panel(`<div class="side"><button class="alt back" data-sec="main">← Back</button></div>${loading}${errors}<div class="trail" id="trail"></div>`);
   drawTrail(sec, list);
 }
-// progress path: nodes along a winding road, easy on the left, hard on the right; the first unfinished one is "next"
+// progress path (Duolingo style): units from easy to hard along a winding road; the first unfinished item is "next"
 function drawTrail(sec, list) {
   const tr = $('#trail'); if (!tr || !list.length) return;
-  const GAP = 132, PAD = 64, H = Math.max(180, Math.min(280, innerHeight - 110)), mid = H * 0.36, amp = H * 0.14;
-  const cw = $('#panel').clientWidth - 32, total = PAD * 2 + GAP * list.length, off = Math.max(0, (cw - total) / 2);
+  const GAP = 132, PAD = 84, UGAP = 40, LS = 26, TOP = 76, BOT = TOP + 4 * LS, H = BOT + 78, DOT = 50;
+  const cw = $('#panel').clientWidth - 32;
   const cur = Math.max(0, list.findIndex((x) => !(state.stars[x.id] > 0))), allDone = list.every((x) => state.stars[x.id] > 0);
-  const pts = [{ x: off + PAD * 0.6, y: mid }].concat(list.map((x, i) => ({ x: off + PAD + GAP * (i + 0.5), y: mid + (i % 2 ? amp : -amp) })), [{ x: off + total - PAD * 0.6, y: mid }]);
-  const seg = (p, q) => `C${(p.x + q.x) / 2} ${p.y} ${(p.x + q.x) / 2} ${q.y} ${q.x} ${q.y}`;
-  const path = (n) => pts.slice(0, n + 1).reduce((d, p, i) => d + (i ? seg(pts[i - 1], p) : `M${p.x} ${p.y}`), '');
-  const reached = allDone ? pts.length - 1 : cur + 1; // pts index of the current node is cur+1
-  const nodes = list.map((x, i) => { const p = pts[i + 1], st = state.stars[x.id] || 0, st2 = i === cur && !allDone ? 'next' : st ? 'done' : 'todo';
-    return `<button class="node ${sec.cls} ${st2}" style="left:${p.x}px;top:${p.y}px" data-kind="${sec.kind}" data-id="${x.id}">
-      ${st2 === 'next' ? '<span class="here">Next!</span>' : ''}<span class="dot">${i + 1}</span><span class="nm">${x.title.replace(/^Lesson \d+: /, '')}</span><span class="nstars">${starStr(x.id)}</span></button>`; }).join('');
-  const end = pts[pts.length - 1], first = pts[0];
-  tr.innerHTML = `<div class="road" style="width:${off * 2 + total}px;height:${H}px">
-    <svg width="${off * 2 + total}" height="${H}"><path d="${path(pts.length - 1)}" class="rd far"/><path d="${path(reached)}" class="rd near"/></svg>
-    <span class="tag easy" style="left:${first.x - 26}px;top:${first.y - 34}px">Easy</span>
-    <span class="flag" style="left:${end.x}px;top:${end.y}px">🏁<small>Hard</small></span>${nodes}</div>`;
-  const c = tr.querySelector('.next, .node'); if (c && total > cw) tr.scrollLeft = Math.max(0, c.offsetLeft - cw / 2);
+  let cx = PAD; const xs = [], units = [], gates = [];
+  list.forEach((x, i) => {
+    const u = x.unit ? x.unit.id : '', last = units[units.length - 1];
+    if (!last || last.id !== u) { if (last) { gates.push(cx + UGAP / 2 - GAP * 0 ); cx += UGAP; } units.push({ id: u, title: x.unit ? x.unit.title : '', from: i, to: i, x0: cx - PAD * 0.3 }); } else last.to = i;
+    xs.push(cx + GAP / 2); cx += GAP; units[units.length - 1].x1 = cx - GAP / 2 + PAD * 0.3;
+  });
+  const total = cx + 30, off = Math.max(0, (cw - total) / 2), W = total + off * 2;
+  gates.length = 0; units.forEach((u, k) => { if (k) gates.push((units[k - 1].x1 + u.x0) / 2); });
+  const n = list.length, pitch = (i) => (n > 1 ? Math.round(1 + (i * 6) / (n - 1)) : 3); // easy = low note, hard = high note
+  const ny = (i) => BOT - pitch(i) * (LS / 2);
+  const progX = off + (allDone ? total - 30 : xs[cur] - GAP / 2);
+  const line = (k, x2, cls) => `<line class="${cls}" x1="${off + 6}" x2="${x2}" y1="${TOP + k * LS}" y2="${TOP + k * LS}"/>`;
+  let staff = ''; for (let k = 0; k < 5; k++) staff += line(k, off + total - 30, 'sl far') ; for (let k = 0; k < 5; k++) staff += line(k, progX, 'sl near');
+  staff += `<line class="bar" x1="${off + 6}" x2="${off + 6}" y1="${TOP}" y2="${BOT}"/>`;
+  gates.forEach((g) => { staff += `<line class="bar" x1="${off + g}" x2="${off + g}" y1="${TOP}" y2="${BOT}"/>`; });
+  const ex = off + total - 30; staff += `<line class="bar" x1="${ex - 7}" x2="${ex - 7}" y1="${TOP}" y2="${BOT}"/><line class="bar thick" x1="${ex}" x2="${ex}" y1="${TOP}" y2="${BOT}"/>`;
+  staff += `<text class="clef" x="${off + 12}" y="${BOT + 20}">\u{1D11E}</text>`;
+  const nodes = list.map((x, i) => { const st = state.stars[x.id] || 0, st2 = i === cur && !allDone ? 'next' : st ? 'done' : 'todo', y = ny(i);
+    return `<button class="node ${sec.cls} ${st2}" style="left:${off + xs[i]}px" data-kind="${sec.kind}" data-id="${x.id}">
+      <span class="dot" style="top:${y - DOT / 2}px">${i + 1}${st2 === 'next' ? '<span class="here">Next!</span>' : ''}</span><span class="nm" style="top:${BOT + 18}px">${x.title.replace(/^Lesson \d+: /, '')}</span><span class="nstars" style="top:${BOT + 48}px">${starStr(x.id)}</span></button>`; }).join('');
+  const banners = units.map((u) => {
+    const got = list.slice(u.from, u.to + 1).reduce((t, x) => t + (state.stars[x.id] || 0), 0), max = (u.to - u.from + 1) * 3, l = off + u.x0, w = u.x1 - u.x0;
+    const [num, ...rest] = u.title.split(' \u00b7 ');
+    return u.title ? `<div class="unit ${sec.cls}" style="left:${l}px;width:${w}px"><b>${rest.length ? num : ''}</b><span>${rest.length ? rest.join(' \u00b7 ') : num}</span><i>\u2605 ${got}/${max}</i></div>` : ''; }).join('');
+  tr.innerHTML = `<div class="road" style="width:${W}px;height:${H}px"><svg width="${W}" height="${H}">${staff}</svg>${banners}${nodes}</div>`;
+  const c = tr.querySelector('.next, .node'); if (c && W > cw) tr.scrollLeft = Math.max(0, c.offsetLeft - cw / 2);
 }
 const onPanelClick = (e) => {
   const b = e.target.closest('button'); if (!b || document.body.dataset.view !== 'home') return;

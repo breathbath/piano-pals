@@ -1,5 +1,7 @@
 # Timed songs (falling notes or sheet music). Syntax: see content/README.md
 
+unit u1 "Unit 1 · Easy songs"
+
 concert c1 "Ode to Joy" bpm=84
   notes E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | E4/1.5 D4/.5 D4/2
 
@@ -8,6 +10,8 @@ concert c2 "Twinkle Twinkle" bpm=90
 
 concert c3 "Jingle Bells" bpm=110
   notes E4 E4 E4/2 | E4 E4 E4/2 | E4 G4 C4/1.5 D4/.5 | E4/4
+
+unit u2 "Unit 2 · Bigger songs"
 
 concert c4 "Happy Birthday" bpm=100
   notes G4/.75 G4/.25 A4 G4 C5 B4/2

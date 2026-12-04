@@ -5,6 +5,10 @@ comes from the text files listed in `content/index.txt`. Edit them, push, reload
 
 Lines starting with `#` or `//` are comments. A block starts at the left margin; its lines are indented.
 
+## Units
+A line `unit <id> "Unit 1 · Title"` starts a unit: every lesson / exercise / concert below it (until the next `unit` line) belongs to it.
+The menu draws units as sections of a music staff, easy on the left and hard on the right, separated by bar lines. Order in the file = order on the staff.
+
 ## Notes
 `C4` is middle C. `F#4` sharp, `Bb3` flat. `R` is a rest (silence).
 A length in beats follows a slash: `E4/2` two beats, `D4/.5` half a beat, default 1.
