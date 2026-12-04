@@ -223,6 +223,8 @@ function applyHand(over) {
 }
 // the page HTML can be an old cached copy: create the button / load the parser ourselves if they are missing
 if (!$('#handBtn')) { const b = document.createElement('button'); b.id = 'handBtn'; b.title = 'Show / hide hand hints'; b.textContent = '✋'; $('header').insertBefore(b, $('#badge')); }
+$('#lblBtn').onclick = () => { state.labels = !state.labels; persist(); $('#kb').classList.toggle('nolabels', !state.labels); $('#lblBtn').classList.toggle('sel', state.labels); };
+$('#lblBtn').classList.toggle('sel', state.labels);
 $('#handBtn').onclick = () => { state.hands = !state.hands; persist(); $('#handBtn').classList.toggle('sel', state.hands); applyHand(); };
 $('#handBtn').classList.toggle('sel', state.hands);
 

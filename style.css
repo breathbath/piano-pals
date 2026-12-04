@@ -24,10 +24,10 @@ button.sel{background:var(--mint);color:var(--navy);box-shadow:0 4px 0 var(--min
 #homeBtn{padding:0;background:none;box-shadow:none}
 .logo-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(160deg,#ffe780,#ffc93a);box-shadow:0 3px 0 var(--yellow-d)}
 #homeBtn:active .logo-mark{transform:translateY(2px)}
-#handBtn,#gearBtn{width:38px;height:38px;padding:0;display:grid;place-items:center;font-size:18px;border-radius:50%;background:var(--soft);color:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
-#handBtn.sel{background:var(--mint);color:var(--navy);box-shadow:0 3px 0 var(--mint-d)}
+#handBtn,#lblBtn,#gearBtn{background:var(--soft);color:#fff;box-shadow:0 3px 0 #0003,inset 0 0 0 1.5px var(--line)}
+#handBtn.sel,#lblBtn.sel{background:var(--mint);color:var(--navy);box-shadow:0 3px 0 var(--mint-d)}
 #gearBtn{display:none}
-body[data-view=home] #gearBtn{display:grid}
+body[data-view=home] #gearBtn{display:inline-flex}
 main{flex:1;display:flex;flex-direction:column;min-height:0}
 #panel{flex:1;overflow:auto;padding:6px 16px 10px;min-height:0}
 #panel h2{margin:0 0 4px;font:800 24px var(--head)}
@@ -137,3 +137,10 @@ body:not([data-view=home]) #panel .grow>p{display:inline;margin:0 12px 0 0}
 body:not([data-view=home]) #panel .setup{display:inline-flex;gap:6px;vertical-align:middle;margin:0}
 body:not([data-view=home]) #panel .setup button{padding:5px 11px;font-size:14px}
 body:not([data-view=home]) #panel .big{display:inline-block;vertical-align:middle}
+
+/* every top-bar button: same height, same shape, one baseline */
+#actions button,#handBtn,#lblBtn,#gearBtn{height:40px;padding:0 14px;font-size:15px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;line-height:1}
+#actions{align-items:center}
+header{align-items:center}
+body:not([data-view=home]) #gearBtn{display:none}
+body[data-view=home] #lblBtn{display:none}
