@@ -58,3 +58,10 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 /* falling-notes concerts: the next notes on a small staff, so the note you play is still seen as a note */
 .mini{position:fixed;right:12px;top:92px;width:380px;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px #0006;z-index:5;pointer-events:none}
 .mini .staff,.mini{background:#fffdf5}
+
+/* drills with a direction: a big arrow beside the staff says where to look */
+.arrowrow{display:flex;align-items:center;gap:14px}
+.arrowrow .staff{flex:1;min-width:0}
+.bigarrow{flex:none;display:flex;align-items:center;gap:8px;padding:8px 18px;border-radius:18px;background:#ffd23f;color:#2b2d6e;box-shadow:0 4px 0 #b88a00,0 6px 12px #0004}
+.bigarrow b{font-size:54px;line-height:1}
+.bigarrow span{font:900 30px var(--head)}

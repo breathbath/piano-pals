@@ -177,6 +177,8 @@ await page.click('#homeBtn');
 // neighbour drill: play the white key 1-2 steps right/left of the shown note
 await page.locator('.skill[data-skill="s1"]').click();
 await page.locator('.node[data-id="e58"]').click();
+await page.waitForSelector('.bigarrow');
+await page.screenshot({ path: `${SHOTS}/8-near.png` });
 let nearDone = 0;
 const WH = [0, 2, 4, 5, 7, 9, 11];
 for (let i = 0; i < 40 && !(await page.locator('#nextItem').count()); i++) {
