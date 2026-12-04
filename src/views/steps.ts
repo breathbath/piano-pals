@@ -7,7 +7,7 @@ import { WHITES, flash, keyEls, setTargets, wIdx } from '../keyboard';
 import { nav } from '../nav';
 import { noteName, pick } from '../music';
 import type { HandView } from '../state';
-import { persist, recordResult, state } from '../state';
+import { markReviewed, persist, recordResult, state } from '../state';
 import { mountStaff } from '../staff';
 import type { Guided, Step } from '../types';
 import { bindSpeed, speedControl } from '../speed';
@@ -204,7 +204,7 @@ export function runSteps(def: Guided) {
 
   function finish() {
     const st = stars(run.mistakes);
-    recordResult(def.id, st);
+    if (def.reviewOf) markReviewed(def.reviewOf); else recordResult(def.id, st);
     setView('lesson', def.title);
     panel(ctlBar(finishButtons(), `All done! <span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span><small>${run.mistakes} mistake${run.mistakes === 1 ? '' : 's'}. ${st === 3 ? 'Perfect!' : 'Try again for more stars.'}</small>`));
     $('#nextItem').onclick = () => nav.next(def); $('#again').onclick = () => runSteps(def);

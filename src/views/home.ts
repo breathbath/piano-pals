@@ -5,7 +5,8 @@ import { $, escapeHtml } from '../dom';
 import { input, setInput, updateBadge } from '../input';
 import { nav } from '../nav';
 import { KIND_ICON, KIND_LABEL, byKind, firstUnfinishedSkill, progressOf, skillProgress } from '../progress';
-import { persist, state } from '../state';
+import { isSeen, persist, state } from '../state';
+import { buildReview, daysAway, lessonFor } from '../review';
 import { panel, setView, currentView, toast } from '../ui';
 import { drawSkillPath, skillHeader } from './skill';
 import { importProgress, progressLink, qrSvg } from '../sync';
@@ -61,7 +62,9 @@ export function renderHome() {
     const skill = findSkill(skillId);
     if (!skill) { section = 'main'; return renderHome(); }
     titleEl.textContent = skill.title;
-    panel(`<div class="side"><button class="alt back" data-act="home">← All skills</button></div>${loading}${errors}${skillHeader(skill)}<div class="trail" id="trail"></div>`);
+    const idx = content.skills.indexOf(skill), prev = idx > 0 ? content.skills[idx - 1] : null;
+    const before = prev ? reviewBox(prev.id, `Before you start: a quick review of <b>${escapeHtml(prev.title.replace(/^\d+ · /, ''))}</b>`) : '';
+    panel(`<div class="side"><button class="alt back" data-act="home">← All skills</button></div>${loading}${errors}${skillHeader(skill)}${before}<div class="trail" id="trail"></div>`);
     drawSkillPath(skill);
     return;
   }
@@ -77,7 +80,25 @@ export function renderHome() {
       <span class="pips">${kindPips(s)}</span>
       <span class="bar"><i style="width:${pct}%"></i></span><span class="sc">✓ ${p.seen}/${p.total} · ★ ${p.stars}/${p.maxStars}</span></button>`;
   }).join('');
-  panel(`${loading}${errors}<div class="overall"><b>Your skills</b><span>✓ ${all.seen}/${all.total} visited · ★ ${all.stars}/${all.maxStars}</span></div><div class="skills">${cards}</div>`);
+  panel(`${loading}${errors}${welcomeBox()}<div class="overall"><b>Your skills</b><span>✓ ${all.seen}/${all.total} visited · ★ ${all.stars}/${all.maxStars}</span></div><div class="skills">${cards}</div>`);
+}
+
+/** A review card: a "warm up" button plus links to the lessons the questions come from. */
+function reviewBox(onlySkill: string | undefined, lead: string): string {
+  const r = buildReview({ skills: content.skills, seen: isSeen, doneAt: state.doneAt, now: Date.now(), onlySkill });
+  if (!r) return '';
+  const lessons = [...new Set(r.from.map((x) => lessonFor(content.skills, x)))];
+  return `<div class="review"><div class="rtxt"><p>${lead}</p><p class="rfrom">Read it again: ${lessons.map((l) => `<button class="chip" data-id="${l.id}">📖 ${escapeHtml(l.title.replace(/^Lesson \d+: /, ''))}</button>`).join(' ')}</p></div>
+    <button class="rbtn" data-warm="${onlySkill ?? ''}">🔁 Warm up · 2 min</button></div>`;
+}
+function welcomeBox(): string {
+  const d = daysAway(state.lastPlay, Date.now());
+  if (d === null) return '';
+  return reviewBox(undefined, d >= 1 ? `<b>Welcome back!</b> You last played ${d === 1 ? 'yesterday' : `${d} days ago`}. A short warm-up keeps your notes fresh.` : '<b>Warm-up</b>: a few quick questions from things you already learned.');
+}
+function startWarmup(onlySkill: string) {
+  const r = buildReview({ skills: content.skills, seen: isSeen, doneAt: state.doneAt, now: Date.now(), onlySkill: onlySkill || undefined });
+  if (r) nav.run(r.def);
 }
 
 let currentLink = '';
@@ -105,6 +126,7 @@ export function bindHome() {
   const onClick = (e: Event) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b || currentView() !== 'home') return;
     if (b.dataset.skill) return openSkill(b.dataset.skill);
+    if (b.dataset.warm !== undefined) return startWarmup(b.dataset.warm);
     if (b.dataset.act === 'home') return section === 'settings' && skillId ? openSkill(skillId) : goHome();
     if (b.dataset.input) return setInput(b.dataset.input as 'midi' | 'mic' | 'screen');
     if (b.id === 'testsnd') { tone(60, 1); setTimeout(() => tone(64, 1), 350); setTimeout(() => tone(67, 1.5), 700); return updateBadge(); }
@@ -118,7 +140,7 @@ export function bindHome() {
       const v = (document.getElementById('pasted') as HTMLInputElement).value;
       return void importProgress(v).then((r) => { toast(r.message); if (r.ok) renderHome(); });
     }
-    if (b.id === 'resetp') { if (confirm('Forget all stars and visited marks?')) { state.stars = {}; state.seen = {}; persist(); renderHome(); } return; }
+    if (b.id === 'resetp') { if (confirm('Forget all stars and visited marks?')) { state.stars = {}; state.seen = {}; state.doneAt = {}; state.lastPlay = 0; persist(); renderHome(); } return; }
     if (b.dataset.id) { const item = findItem(b.dataset.id); if (item) nav.run(item); }
   };
   $('#panel').addEventListener('click', onClick); $('#actions').addEventListener('click', onClick);

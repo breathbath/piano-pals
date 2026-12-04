@@ -24,7 +24,7 @@ export type ItemKind = 'lesson' | 'exercise' | 'quiz' | 'concert';
 
 /** optional = a bonus: extra practice that can be skipped (never blocks anything) */
 interface ItemBase { id: string; title: string; unit: Unit | null; optional?: boolean }
-export interface Guided extends ItemBase { kind: 'lesson' | 'exercise' | 'quiz'; steps: Step[] }
+export interface Guided extends ItemBase { kind: 'lesson' | 'exercise' | 'quiz'; steps: Step[]; /** set on the generated warm-up: ids of the items it repeats */ reviewOf?: string[] }
 export interface Concert extends ItemBase { kind: 'concert'; bpm: number; notes: NoteLen[]; hand?: HandSpec; fingers?: number[] }
 export type Item = Guided | Concert;
 

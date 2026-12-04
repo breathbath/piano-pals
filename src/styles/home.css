@@ -58,3 +58,10 @@ body[data-view=home] #kb{display:none}
 .xfer .col{flex:1;min-width:230px;display:flex;flex-direction:column;gap:8px}
 .xfer input{font:600 13px var(--body);padding:8px 10px;border-radius:12px;border:0;background:#fff;color:#222;min-width:0;width:100%;user-select:text}
 .xfer .row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* review card: warm-up button + links back to the lessons */
+.review{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px;padding:12px 16px;border-radius:18px;background:#ffffff14;outline:2px dashed #7be0b6;outline-offset:-2px}
+.review p{margin:2px 0}
+.rfrom{font-size:13px;opacity:.95}
+.chip{background:#ffffff26;box-shadow:none;border-radius:99px;padding:3px 10px;font:700 12px var(--head);color:#fff;margin:2px 2px 0 0}
+.rbtn{background:linear-gradient(165deg,#6fe3b0,#2fa56c);color:#08331f;font:800 16px var(--head);padding:10px 18px;border-radius:14px;white-space:nowrap}

@@ -155,6 +155,17 @@ ok((await page.locator('#staff svg').innerHTML()).includes('C3'), 'left hand sta
 await page.screenshot({ path: `${SHOTS}/7-left-hand.png` });
 await page.click('#homeBtn');
 
+// review: a card on the home screen offers a warm-up from finished items, with links back to lessons
+ok((await page.locator('.review [data-warm]').count()) === 1, 'home offers a warm-up');
+ok((await page.locator('.review .chip').count()) >= 1, 'warm-up card links to lessons');
+await page.locator('.skill[data-skill="s1c"]').click();
+ok((await page.locator('.review [data-warm="s1b"]').count()) === 1, 'skill page offers a review of the previous skill');
+await page.click('#homeBtn');
+await page.click('.review [data-warm]');
+await page.waitForSelector('.dots');
+ok((await page.locator('#title').innerText()) === 'Warm-up', 'warm-up runs');
+await page.click('#homeBtn');
+
 // progress transfer: settings show a QR code; its link brings the progress to a brand-new device (empty storage)
 await page.click('#gearBtn');
 await page.waitForSelector('#qr svg');
