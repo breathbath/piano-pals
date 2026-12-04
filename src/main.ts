@@ -12,6 +12,8 @@ import { startSavedInput, noteOn, updateBadge } from './input';
 import { addKeyHints, bindKeyboardInput, buildKeyboard } from './keyboard';
 import { nav } from './nav';
 import { persist, state } from './state';
+import { importFromLocation } from './sync';
+import { toast } from './ui';
 import { bindHome, goHome, openSkill, renderHome } from './views/home';
 import { runConcert } from './views/concert';
 import { runSteps } from './views/steps';
@@ -42,6 +44,10 @@ buildKeyboard(); addKeyHints(); bindKeyboardInput(noteOn); bindHome();
 renderHome(); updateBadge(); void loadContent(renderHome); startSavedInput();
 void loadPiano(updateBadge); // start loading the piano samples right away (a suspended AudioContext can still decode); gestures resume it later
 setInterval(updateBadge, 1000);
+
+// opened from a progress link / QR code: take the progress in; and ask the browser not to wipe our saved data
+void importFromLocation().then((r) => { if (r) { toast(r.message); renderHome(); } });
+void navigator.storage?.persist?.();
 
 // handy for tests and debugging in the browser console
 (window as unknown as { __pp: unknown }).__pp = { content, state };

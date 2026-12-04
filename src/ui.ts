@@ -20,3 +20,9 @@ export function setView(v: 'home' | 'lesson' | 'concert', title?: string) {
 }
 
 export const currentView = () => document.body.dataset.view;
+
+/** A short message at the bottom of the screen. */
+export function toast(message: string, ms = 4500) {
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = message; el.setAttribute('role', 'status');
+  document.body.appendChild(el); setTimeout(() => el.remove(), ms);
+}

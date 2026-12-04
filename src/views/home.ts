@@ -6,8 +6,9 @@ import { input, setInput, updateBadge } from '../input';
 import { nav } from '../nav';
 import { KIND_ICON, KIND_LABEL, byKind, firstUnfinishedSkill, progressOf, skillProgress } from '../progress';
 import { persist, state } from '../state';
-import { panel, setView, currentView } from '../ui';
+import { panel, setView, currentView, toast } from '../ui';
 import { drawSkillPath, skillHeader } from './skill';
+import { importProgress, progressLink, qrSvg } from '../sync';
 
 let section: 'main' | 'skill' | 'settings' = 'main', skillId = '';
 
@@ -34,7 +35,13 @@ export function renderHome() {
       <div class="set"><h3>Sound</h3><div class="setup"><button class="alt" id="testsnd">🔊 Test sound</button><button class="alt" id="testsnd2">🔔 Basic beep</button>
         ${state.input === 'midi' ? `<button class="alt" id="msnd">Play sound here: ${state.midiSound ? 'on' : 'off'}</button>` : ''}</div></div>
       <div class="set"><h3>Screen</h3><div class="setup"><button class="alt" id="lbl">Note names: ${state.labels ? 'on' : 'off'}</button><button class="alt" id="force">🔄 Force refresh (clear cache)</button>
-        <button class="alt" id="resetp">Reset progress</button></div></div>`);
+        <button class="alt" id="resetp">Reset progress</button></div></div>
+      <div class="set"><h3>Take your progress to another device</h3><div class="xfer"><div class="qr" id="qr">…</div>
+        <div class="col"><p class="msg">This picture <b>contains your progress</b> (no account, nothing is stored anywhere). Scan it with the camera of the other device, or take a photo of it and scan the photo later.
+          Scanning an older picture never removes progress, it only adds. Save a new picture now and then.</p>
+          <div class="row2"><button class="alt" id="savepic">💾 Save picture</button><button class="alt" id="copylink">🔗 Copy link</button></div>
+          <input id="pasted" placeholder="Paste a link from another device here"><div class="row2"><button class="alt" id="addlink">➕ Add progress from link</button></div></div></div></div>`);
+    void fillTransfer();
     return;
   }
 
@@ -61,6 +68,22 @@ export function renderHome() {
   panel(`${loading}${errors}<div class="overall"><b>Your skills</b><span>✓ ${all.seen}/${all.total} visited · ★ ${all.stars}/${all.maxStars}</span></div><div class="skills">${cards}</div>`);
 }
 
+let currentLink = '';
+async function fillTransfer() {
+  currentLink = await progressLink();
+  const box = document.getElementById('qr'); if (box) box.innerHTML = qrSvg(currentLink);
+}
+function savePicture() {
+  const svg = qrSvg(currentLink).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" ');
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = c.height = 640; const g = c.getContext('2d')!;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 640, 640); g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, 640, 640);
+    const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `piano-pals-progress-${new Date().toISOString().slice(0, 10)}.png`; a.click();
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
 async function forceRefresh() {
   try { (await navigator.serviceWorker.getRegistrations()).forEach((r) => void r.unregister()); (await caches.keys()).forEach((k) => void caches.delete(k)); } catch { /* ignore */ }
   location.reload();
@@ -77,6 +100,12 @@ export function bindHome() {
     if (b.id === 'force') return void forceRefresh();
     if (b.id === 'lbl') { state.labels = !state.labels; persist(); return renderHome(); }
     if (b.id === 'msnd') { state.midiSound = !state.midiSound; persist(); return renderHome(); }
+    if (b.id === 'savepic') return savePicture();
+    if (b.id === 'copylink') return void navigator.clipboard.writeText(currentLink).then(() => toast('Link copied'), () => toast('Could not copy: select the link by hand'));
+    if (b.id === 'addlink') {
+      const v = (document.getElementById('pasted') as HTMLInputElement).value;
+      return void importProgress(v).then((r) => { toast(r.message); if (r.ok) renderHome(); });
+    }
     if (b.id === 'resetp') { if (confirm('Forget all stars and visited marks?')) { state.stars = {}; state.seen = {}; persist(); renderHome(); } return; }
     if (b.dataset.id) { const item = findItem(b.dataset.id); if (item) nav.run(item); }
   };

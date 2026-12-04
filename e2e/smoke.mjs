@@ -23,7 +23,8 @@ let failed = 0;
 const ok = (cond, msg) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${msg}`); if (!cond) failed++; };
 
 const browser = await chromium.launch({ executablePath: CHROME, headless: true });
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, permissions: ['clipboard-read', 'clipboard-write'] });
+const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error' && !/esm\.sh|fonts\.g|net::ERR/.test(m.text())) errors.push(m.text()); });
@@ -89,6 +90,27 @@ const saved = await page.evaluate(() => JSON.parse(localStorage.pianoPals));
 ok(saved.speed === 1.6, `speed remembered after reload (${saved.speed})`);
 ok(Object.keys(saved.seen).length === 3, 'progress remembered after reload');
 await page.screenshot({ path: `${SHOTS}/5-home-after.png` });
+
+// progress transfer: settings show a QR code; its link brings the progress to a brand-new device (empty storage)
+await page.click('#gearBtn');
+await page.waitForSelector('#qr svg');
+ok(true, 'settings show a QR code with the progress');
+await page.screenshot({ path: `${SHOTS}/6-transfer.png` });
+await page.click('#copylink');
+const link = await page.evaluate(() => navigator.clipboard.readText());
+ok(/#p=1\./.test(link), `link carries the progress (${link.length} chars)`);
+const other = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
+other.on('pageerror', (e) => errors.push(e.message));
+await other.route(/esm\.sh|fonts\.g/, (r) => r.abort());
+await other.goto(link);
+await other.waitForSelector('.toast');
+ok((await other.locator('.toast').innerText()).startsWith('Progress added: 3'), 'new device: toast says progress was added');
+const got = await other.evaluate(() => Object.keys(JSON.parse(localStorage.pianoPals).seen).length);
+ok(got === 3, `new device has the 3 visited items (${got})`);
+ok(!(await other.evaluate(() => location.hash)), 'the address bar is cleaned after import');
+await other.goto('about:blank'); await other.goto(link); // scanning the same picture again changes nothing
+await other.waitForSelector('.toast');
+ok((await other.locator('.toast').innerText()).startsWith('Nothing new'), 'importing the same link twice adds nothing');
 
 ok(errors.length === 0, `no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
 await browser.close(); server.close();
