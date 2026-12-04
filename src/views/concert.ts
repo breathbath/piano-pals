@@ -42,22 +42,37 @@ export function runConcert(song: Concert) {
 
   function start(demo: boolean) {
     resize();
-    const beat = 60 / (song.bpm * state.speed), lead = 4 * beat;
+    const beat = 60 / (song.bpm * state.speed), lead = 2 * beat; // two beats of count-in: long waits before the first note are annoying
     let b = 0; const notes: Ev[] = []; // R (rest, m = null) only advances time
     for (const [m, d] of song.notes) { if (m !== null) notes.push({ m, t: b * beat, d: d * beat, st: 0 }); b += d; }
     const midis = notes.map((n) => n.m); let lastK = -2;
     // Notes are sorted by time, so each frame only walks the notes that can be on screen (lo..hi) instead of the whole song.
     let lo = 0, open = 0; // lo: first note that may still be visible; open: first note not yet hit / missed / played
-    const t0 = performance.now() / 1000 + lead, win = state.input === 'mic' ? 0.6 : 0.35;
+    let t0 = performance.now() / 1000 + lead; const win = state.input === 'mic' ? 0.6 : 0.35;
+    // Pause: the song clock stands still. On resume it goes back two beats, so you get a run-up to the note where you stopped.
+    let paused = false, pauseAt = 0;
+    const clock = () => (paused ? pauseAt : performance.now() / 1000) - t0;
+    const togglePause = () => {
+      if (demo || done) return;
+      const t = performance.now() / 1000;
+      if (!paused) { paused = true; pauseAt = t; state.ignore = true; }
+      else { t0 += t - pauseAt + 2 * beat; paused = false; state.ignore = false; }
+      const b = document.getElementById('pause'); if (b) b.textContent = paused ? '▶ Resume' : '⏸ Pause';
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.code === 'Space') { e.preventDefault(); togglePause(); } };
+    addEventListener('keydown', onKey);
+    state.cleanup = () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); removeEventListener('keydown', onKey); };
     const pps = geo.H / 3 * state.speed; // falling speed follows the tempo: a faster setting also shortens the wait for notes to arrive
     let hits = 0, msg = '', msgT = 0, done = false;
     state.ignore = demo; setTargets([]);
     const a = audio();
     panel(`<div class="row"><div class="grow"><h2>${demo ? 'Listen…' : 'Play!'}</h2><div id="fb"></div></div>
-      <div class="side"><button id="stop" class="alt">■ Stop</button></div></div>`);
-    $('#stop').onclick = () => { done = true; menu(); };
+      <div class="side">${demo ? '' : '<button id="pause" class="alt">⏸ Pause</button>'}<button id="stop" class="alt">■ Stop</button></div></div>`);
+    $('#stop').onclick = () => { done = true; removeEventListener('keydown', onKey); state.ignore = false; menu(); };
+    if (!demo) $('#pause').onclick = togglePause;
     if (!demo) state.handler = (m) => {
-      const now = performance.now() / 1000 - t0;
+      if (paused) return;
+      const now = clock();
       let best: Ev | null = null;
       for (const n of notes) if (!n.st && sameNote(m, n.m) && Math.abs(n.t - now) <= win && (!best || Math.abs(n.t - now) < Math.abs(best.t - now))) best = n;
       if (best) {
@@ -69,7 +84,7 @@ export function runConcert(song: Concert) {
 
     const frame = () => {
       if (done) return;
-      const now = performance.now() / 1000 - t0, { W, H } = geo;
+      const now = clock(), { W, H } = geo;
       ctx.clearRect(0, 0, W, H);
       const staffMode = state.concertView === 'staff', soon: number[] = [];
       const gap = Math.min(H / 10, 22), yb = H * 0.68, hitX = Math.max(gap * 9.5, W * 0.22), sx = W / 5 * state.speed, clefW = gap * 6;
@@ -77,7 +92,7 @@ export function runConcert(song: Concert) {
       const staffLines = (x1: number, x2: number) => { ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2; for (let p = 0; p <= 8; p += 2) { ctx.beginPath(); ctx.moveTo(x1, yP(p)); ctx.lineTo(x2, yP(p)); ctx.stroke(); } };
       if (staffMode) { ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, W, H); staffLines(0, W); }
       else { ctx.fillStyle = '#ffffff10'; for (let m = LOW; m <= HIGH; m++) if (!isBlack(m) && geo.keys[m]) ctx.fillRect(geo.keys[m].x, 0, 1, H); }
-      while (lo < notes.length && notes[lo].t + notes[lo].d < now - 3) lo++;
+      while (lo < notes.length && notes[lo].t + notes[lo].d < now - 8) lo++; // 8 s margin: a resume goes back two beats
       while (open < notes.length && (notes[open].st || notes[open].played)) open++;
       const nextN = notes[open];
       for (let i = lo; i < notes.length; i++) {
@@ -136,12 +151,14 @@ export function runConcert(song: Concert) {
       else if (msg && now - msgT < 0.8) { ctx.font = '700 28px system-ui'; ctx.fillText(msg, W / 2, 40); }
       ctx.font = '600 14px system-ui'; ctx.textAlign = 'left';
       if (!demo) ctx.fillText(`⭐ ${hits}/${notes.length}`, 10, 20);
+      if (paused) { ctx.fillStyle = '#0008'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = '800 34px system-ui'; ctx.fillText('⏸ Paused', W / 2, H / 2); ctx.font = '600 15px system-ui'; ctx.fillText('Resume (or press Space) to continue', W / 2, H / 2 + 30); }
       const lastN = notes[notes.length - 1];
       if (open >= notes.length && now > lastN.t + lastN.d + 0.5) return end();
       raf = requestAnimationFrame(frame);
     };
 
     function end() {
+      removeEventListener('keydown', onKey);
       state.handler = null; state.ignore = false; setTargets([]);
       if (demo) return menu();
       const pct = Math.round((hits / notes.length) * 100), st = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;

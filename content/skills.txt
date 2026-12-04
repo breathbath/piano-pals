@@ -37,11 +37,11 @@ quiz q1 "Test: Middle C and five fingers"
   ear "Listen to the tune, then play it back." pool="C4 D4 E4" len=3 count=3
 
 concert c1 "Ode to Joy" bpm=84
-  notes E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | E4/1.5 D4/.5 D4/2
+  notes E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | E4 D4 D4 R
 
 concert c8 "Mary Had a Little Lamb" bpm=96 hand="right C4"
-  notes E4 D4 C4 D4 | E4 E4 E4/2 | D4 D4 D4/2 | E4 G4 G4/2
-  notes E4 D4 C4 D4 | E4 E4 E4 E4 | D4 D4 E4 D4 | C4/4
+  notes E4 D4 C4 D4 | E4 E4 E4 R | D4 D4 D4 R | E4 G4 G4 R
+  notes E4 D4 C4 D4 | E4 E4 E4 E4 | D4 D4 E4 D4 | C4 R/3
 
 # ---------------------------------------------------------------- 2
 unit s2 "2 · Keyboard map" blurb="Black keys show you where every white key lives."
@@ -73,11 +73,11 @@ quiz q2 "Test: Keyboard map"
   quiz "Higher half: find the note." pool="C5 D5 E5 F5 G5 A5" count=4
 
 concert c9 "Row, Row, Row Your Boat" bpm=96
-  notes C4 C4 C4/.75 D4/.25 E4 | E4/.75 D4/.25 E4/.75 F4/.25 G4/2
-  notes C5/.5 C5/.5 C5/.5 G4/.5 G4/.5 G4/.5 E4/.5 E4/.5 E4/.5 C4/.5 C4/.5 C4/.5 | G4/.75 F4/.25 E4/.75 D4/.25 C4/2
+  notes C4 C4 C4 D4 E4 | E4 D4 E4 F4 G4 R
+  notes C5 C5 C5 G4 G4 G4 E4 E4 E4 C4 C4 C4 | G4 F4 E4 D4 C4 R
 
 concert c10 "Au Clair de la Lune" bpm=88
-  notes C4 C4 C4 D4 | E4/2 D4/2 | C4 E4 D4 D4 | C4/4
+  notes C4 C4 C4 D4 | E4 R D4 R | C4 E4 D4 D4 | C4 R/3
 
 # ---------------------------------------------------------------- 3
 unit s3 "3 · Reading the staff" blurb="Read notes on lines and spaces without any help."
@@ -110,11 +110,11 @@ quiz q3 "Test: Reading the staff"
   read "Higher notes: which key is it?" pool="B4 C5 D5 E5 F5 G5 A5" count=6
 
 concert c11 "London Bridge" bpm=100
-  notes G4/1.5 A4/.5 G4 F4 | E4 F4 G4/2 | D4 E4 F4/2 | E4 F4 G4/2
-  notes G4/1.5 A4/.5 G4 F4 | E4 F4 G4 D4 | G4 E4 C4/2
+  notes G4 A4 G4 F4 | E4 F4 G4 R | D4 E4 F4 R | E4 F4 G4 R
+  notes G4 A4 G4 F4 | E4 F4 G4 D4 | G4 E4 C4 R
 
 concert c12 "Old MacDonald" bpm=100
-  notes C4 C4 C4 G4 | A4 A4 G4/2 | E4 E4 D4 D4 | C4/4
+  notes C4 C4 C4 G4 | A4 A4 G4 R | E4 E4 D4 D4 | C4 R/3
 
 # ---------------------------------------------------------------- 4
 unit s4 "4 · Steps, skips and repeats" blurb="Notes can stay, walk, or jump. Learn to see each move."
@@ -147,11 +147,11 @@ quiz q4 "Test: Steps, skips and repeats"
   ear "Listen. Is it a step, skip or repeat? Play it back!" pool="C4 D4 E4 F4 G4" len=3 count=3
 
 concert c2 "Twinkle Twinkle" bpm=90
-  notes C4 C4 G4 G4 | A4 A4 G4/2 | F4 F4 E4 E4 | D4 D4 C4/2
+  notes C4 C4 G4 G4 | A4 A4 G4 R | F4 F4 E4 E4 | D4 D4 C4 R
 
 concert c13 "Lightly Row" bpm=96
-  notes G4 E4 E4/2 | F4 D4 D4/2 | C4 D4 E4 F4 | G4 G4 G4/2
-  notes G4 E4 E4/2 | F4 D4 D4/2 | C4 E4 G4 G4 | C4/4
+  notes G4 E4 E4 R | F4 D4 D4 R | C4 D4 E4 F4 | G4 G4 G4 R
+  notes G4 E4 E4 R | F4 D4 D4 R | C4 E4 G4 G4 | C4 R/3
 
 # ---------------------------------------------------------------- 5
 unit s5 "5 · Rhythm" blurb="Long and short notes: count the beats and keep time."
@@ -165,6 +165,13 @@ lesson l6 "Lesson 6: How Long?"
   quiz "Check time! Find the note." pool="C4 D4 E4" count=4
   play "Jingle Bells (just the start)." title="Your song!" notes="E4 E4 E4/2 E4 E4 E4/2 E4 G4 C4/1.5 D4/.5 E4/4"
 
+lesson l12 "Lesson 6b: Short Notes"
+  info "Some notes are <b>shorter</b> than one beat. Two <b>eighth notes</b> fit into one beat: count “1-and, 2-and”. An eighth note has a little flag on its stem." show="C4 D4"
+  play "Two quick notes for every beat: 1-and 2-and 3-and 4-and." notes="C4/.5 D4/.5 E4/.5 F4/.5 G4/.5 F4/.5 E4/.5 D4/.5"
+  info "A <b>dotted quarter note</b> lasts one and a half beats. A short eighth note often follows it: long, short." show="E4 D4"
+  play "Long - short, long - short: count 1-2-and." notes="E4/1.5 D4/.5 E4/1.5 D4/.5 C4/2"
+  play "The end of Ode to Joy has the same long - short pattern." title="Your song!" notes="C4 C4 D4 E4 E4/1.5 D4/.5 D4/2"
+
 exercise e22 "Quarter notes"
   play "Steady beat! One key for every count." notes="C4 D4 E4 F4 E4 D4 C4 E4 G4 E4 C4"
 
@@ -176,6 +183,9 @@ exercise e24 "Dotted half notes"
 
 exercise e25 "Mixed lengths"
   play "Short, short, long. Count out loud!" notes="C4 C4 D4/2 C4 C4 E4/2 C4 C4 G4 E4 C4/4"
+
+exercise e41 "Eighth notes"
+  play "Two short notes in each beat, then one long one." notes="C4/.5 D4/.5 E4 E4/.5 F4/.5 G4 G4/.5 F4/.5 E4 D4/.5 C4/.5 C4/2"
 
 quiz q5 "Test: Rhythm"
   info "Keep the beat steady while you play: quarter = 1, half = 2, dotted half = 3, whole = 4." show="C4 D4 E4"
@@ -375,10 +385,10 @@ quiz q10 "Test: Moving around"
   ear "Listen and play back." pool="G4 A4 B4 C5 D5" len=3 count=3
 
 concert c4 "Happy Birthday" bpm=100
-  notes G4/.75 G4/.25 A4 G4 C5 B4/2
-  notes G4/.75 G4/.25 A4 G4 D5 C5/2
-  notes G4/.75 G4/.25 G5 E5 C5 B4 A4
-  notes F5/.75 F5/.25 E5 C5 D5 C5/2
+  notes G4/.5 G4/.5 A4 G4 C5 B4/2
+  notes G4/.5 G4/.5 A4 G4 D5 C5/2
+  notes G4/.5 G4/.5 G5 E5 C5 B4 A4
+  notes F5/.5 F5/.5 E5 C5 D5 C5/2
 
 concert c17 "Mary Had a Little Lamb (G position)" bpm=96
   notes B4 A4 G4 A4 | B4 B4 B4/2 | A4 A4 A4/2 | B4 D5 D5/2

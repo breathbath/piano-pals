@@ -81,6 +81,12 @@ ok((await page.locator('.sval').first().innerText()) === '160%', 'speed slider s
 await page.click('#play');
 await page.waitForTimeout(5500);
 await page.screenshot({ path: `${SHOTS}/4-concert.png` });
+await page.click('#pause');
+ok((await page.locator('#pause').innerText()).includes('Resume'), 'concert: Pause button switches to Resume');
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${SHOTS}/4b-paused.png` });
+await page.keyboard.press('Space');
+ok((await page.locator('#pause').innerText()).includes('Pause'), 'concert: Space resumes');
 await page.click('#stop');
 
 // reload: speed + progress are remembered

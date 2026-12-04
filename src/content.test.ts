@@ -27,4 +27,32 @@ describe('content files', () => {
       expect(s.blurb.length).toBeGreaterThan(5);
     });
   }
+
+  // A concert may only use what the player has already learned: lengths and pitches.
+  it('concerts before the Rhythm skill use quarter notes only (long notes are played as a quarter note plus rests)', () => {
+    const upto = merged.skills.findIndex((s) => s.id === 's5');
+    expect(upto).toBeGreaterThan(0);
+    for (const s of merged.skills.slice(0, upto)) for (const x of s.items) if (x.kind === 'concert') {
+      for (const [m, d] of x.notes) if (m !== null) expect(d, `${x.id} (${s.id}) has a note of ${d} beats`).toBe(1); else expect(Number.isInteger(d), `${x.id} rest ${d}`).toBe(true);
+    }
+  });
+  it('later concerts only use lengths taught in the Rhythm skill (eighth, quarter, dotted quarter, half, dotted half, whole)', () => {
+    const upto = merged.skills.findIndex((s) => s.id === 's5'), ok = [0.5, 1, 1.5, 2, 3, 4];
+    for (const s of merged.skills.slice(upto)) for (const x of s.items) if (x.kind === 'concert')
+      for (const [m, d] of x.notes) if (m !== null) expect(ok, `${x.id} has a note of ${d} beats`).toContain(d);
+  });
+  it('concerts only use pitches that lessons or exercises of this or an earlier skill have already shown', () => {
+    const taught = new Set<number>();
+    for (const s of merged.skills) {
+      for (const x of s.items) if (x.kind !== 'concert') for (const st of x.steps) {
+        if (st.type === 'info' && st.show) st.show.forEach((m) => taught.add(m));
+        if ('notes' in st) st.notes.forEach((m) => taught.add(m));
+        if ('pool' in st) st.pool.forEach((m) => taught.add(m));
+      }
+      for (const x of s.items) if (x.kind === 'concert') {
+        const missing = [...new Set(x.notes.map(([m]) => m).filter((m): m is number => m !== null && !taught.has(m)))];
+        expect(missing, `${x.id} (${s.id}) uses notes not taught yet`).toEqual([]);
+      }
+    }
+  });
 });
