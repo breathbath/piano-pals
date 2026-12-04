@@ -126,3 +126,14 @@ body[data-view=concert] #panel{flex:none;max-height:34%}
   .row{gap:10px}
   .big{font-size:44px!important;line-height:1.05;margin:0}
 }
+
+/* controls live in the top bar, the work area keeps the space for notes, keys and hands */
+#actions{display:flex;gap:8px;align-items:center}
+#actions button{padding:7px 14px;font-size:15px;min-height:0}
+body[data-view=home] #actions,body:not([data-view=home]) #badge{display:none}
+body:not([data-view=home]) #panel h2{display:none}
+body:not([data-view=home]) #panel .row{align-items:center}
+body:not([data-view=home]) #panel .grow>p{display:inline;margin:0 12px 0 0}
+body:not([data-view=home]) #panel .setup{display:inline-flex;gap:6px;vertical-align:middle;margin:0}
+body:not([data-view=home]) #panel .setup button{padding:5px 11px;font-size:14px}
+body:not([data-view=home]) #panel .big{display:inline-block;vertical-align:middle}

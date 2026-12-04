@@ -85,7 +85,7 @@ function staffSVG(notes, cur = -1, done = 0, dx = 30, Wmin = 0, scale = 1) {
 }
 function mountStaff(el, notes, cur, done) {
   // fill the full width: scale the drawing up and spread the notes out; very long songs scroll sideways
-  const cw = el.clientWidth || 600, sc = Math.min(2.6, Math.max(0.6, Math.min(cw / 380, innerHeight * 0.22 / 118))), vw = cw / sc;
+  const cw = el.clientWidth || 600, sc = Math.min(2.6, Math.max(0.6, Math.min(cw / 380, innerHeight * 0.3 / 118))), vw = cw / sc;
   const dx = Math.max(32, Math.min(150, (vw - 62) / notes.length));
   el.innerHTML = staffSVG(notes, cur, done, dx, vw, sc);
   el.scrollLeft = Math.max(0, (52 + dx * (Math.max(cur, 0) + 0.5)) * sc - cw / 2);
@@ -328,7 +328,10 @@ async function loadContent() {
 }
 
 /* ---------- views ---------- */
-const panel = (h) => ($('#panel').innerHTML = h);
+const panel = (h) => {
+  const p = $('#panel'); p.innerHTML = h; const a = $('#actions'); a.innerHTML = '';
+  const side = p.querySelector('.side'); if (side) { while (side.firstChild) a.appendChild(side.firstChild); side.remove(); } // controls live in the top bar
+};
 function setView(v, title) {
   state.cleanup && state.cleanup(); state.cleanup = null; state.handler = null; state.ignore = false;
   setTargets([]); setHand(null); document.body.dataset.view = v; $('#title').textContent = title || 'Piano Pals';
