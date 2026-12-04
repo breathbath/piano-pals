@@ -190,3 +190,5 @@ body[data-view=home] #lblBtn{display:none}
 .here{position:absolute;left:50%;transform:translateX(-50%);top:-30px;white-space:nowrap}
 .node.next .dot{animation:bob 1.2s ease-in-out infinite}
 .gate,.flag{display:none}
+#actions .back{margin:0;font-size:15px}
+#actions button,#handBtn,#lblBtn,#gearBtn{margin:0;box-sizing:border-box;align-self:center}
