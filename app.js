@@ -85,7 +85,7 @@ function staffSVG(notes, cur = -1, done = 0, dx = 30, Wmin = 0, scale = 1) {
 }
 function mountStaff(el, notes, cur, done) {
   // fill the full width: scale the drawing up and spread the notes out; very long songs scroll sideways
-  const cw = el.clientWidth || 600, sc = Math.min(2.6, Math.max(1.2, cw / 380)), vw = cw / sc;
+  const cw = el.clientWidth || 600, sc = Math.min(2.6, Math.max(0.6, Math.min(cw / 380, innerHeight * 0.22 / 118))), vw = cw / sc;
   const dx = Math.max(32, Math.min(150, (vw - 62) / notes.length));
   el.innerHTML = staffSVG(notes, cur, done, dx, vw, sc);
   el.scrollLeft = Math.max(0, (52 + dx * (Math.max(cur, 0) + 0.5)) * sc - cw / 2);
@@ -336,32 +336,52 @@ function setView(v, title) {
 }
 const starStr = (id) => { const n = state.stars[id] || 0; return '★'.repeat(n) + '☆'.repeat(3 - n); };
 
+const ICON = {
+  learn: '<svg viewBox="0 0 64 64"><path d="M32 12 8 24l24 12 24-12z" fill="#2a1f6b"/><path d="M16 31v10c0 4 7 8 16 8s16-4 16-8V31l-16 8z" fill="#3b2d8c"/><path d="M52 26v14" stroke="#ffd84a" stroke-width="3" stroke-linecap="round"/><circle cx="52" cy="43" r="3" fill="#ffd84a"/><g transform="translate(36 30) scale(1)"><path d="M10 2v14.2A5 5 0 1 0 14 21V8l10-2.4V17a5 5 0 1 0 4 4.8V0z" fill="#fff" transform="scale(.8)"/></g></svg>',
+  ex: '<svg viewBox="0 0 64 64"><circle cx="30" cy="34" r="22" fill="#fff6e0"/><circle cx="30" cy="34" r="16" fill="#ec6b57"/><circle cx="30" cy="34" r="10" fill="#fff6e0"/><circle cx="30" cy="34" r="4.5" fill="#ec6b57"/><path d="M31 33 52 12" stroke="#3b2d8c" stroke-width="4" stroke-linecap="round"/><path d="M47 8l9-2-2 9-6-1z" fill="#3b2d8c"/></svg>',
+  song: '<svg viewBox="0 0 64 64"><path d="M20 10l14 8-6 10-14-8z" fill="#3b2d8c"/><path d="M26 25 14 54h38L36 25z" fill="#ffe2c4" fill-opacity=".85"/><ellipse cx="33" cy="54" rx="22" ry="5" fill="#ffe2a0"/><path d="M10 54h46v3H10z" fill="#3b2d8c"/><path d="M46 12l1.8 4 4.2.4-3.2 2.8 1 4.2-3.8-2.2-3.8 2.2 1-4.2-3.2-2.8 4.2-.4z" fill="#fff"/></svg>'
+};
+let homeSec = 'main'; // main | learn | ex | song | settings
+const SECTIONS = { learn: { title: 'Learn', list: () => LESSONS, kind: 'lesson', cls: 'm-learn' }, ex: { title: 'Exercises', list: () => EXERCISES, kind: 'ex', cls: 'm-ex' }, song: { title: 'Concerts', list: () => SONGS, kind: 'song', cls: 'm-song' } };
+const starSum = (list) => { const got = list.reduce((t, x) => t + (state.stars[x.id] || 0), 0), max = list.length * 3; return max ? { got, max } : { got: 0, max: 0 }; };
 function renderHome() {
   if (document.body.dataset.view !== 'home') return;
-  const inputBtn = (m, label) => `<button class="${state.input === m ? 'sel' : 'alt'}" data-input="${m}">${label}</button>`;
-  const card = (kind, x) => `<button class="card" data-kind="${kind}" data-id="${x.id}">${x.title}<small class="stars">${starStr(x.id)}</small></button>`;
-  panel(`
-    <h3>How will you play?</h3>
-    <div class="setup">
-      ${inputBtn('midi', '🎹 Keyboard (MIDI)')}${inputBtn('mic', '🎤 Piano sound (mic)')}${inputBtn('screen', '👆 Screen keys')}
-      <button class="alt" id="testsnd">🔊 Test sound</button>
-      <button class="alt" id="testsnd2">🔔 Basic beep</button>
-      <button class="alt" id="lbl">Note names: ${state.labels ? 'on' : 'off'}</button>
-      ${state.input === 'midi' ? `<button class="alt" id="msnd">Play sound here: ${state.midiSound ? 'on' : 'off'}</button>` : ''}
-    </div>
-    <p class="msg">${midiErr ? '⚠️ ' + midiErr : micErr ? '⚠️ ' + micErr :
-      state.input === 'midi' ? (midiCount ? `Found ${midiCount} MIDI device(s). Play a key!` : 'Plug in your keyboard (USB). Android needs a USB-OTG cable.') :
-      state.input === 'mic' ? 'Put the phone near the piano. Play one note at a time, clearly.' : 'Tap the on-screen keys.'}</p>
-    ${!contentLoaded ? '<p class="msg">Loading lessons…</p>' : ''}
-    ${contentErrors.length ? `<p class="msg" style="color:#ff9aa2">⚠️ Content problems:<br>${contentErrors.map((e) => e.replace(/</g, '&lt;')).join('<br>')}</p>` : ''}
-    <h3>Learn</h3><div class="cards">${LESSONS.map((x) => card('lesson', x)).join('')}</div>
-    <h3>Exercises</h3><div class="cards">${EXERCISES.map((x) => card('ex', x)).join('')}</div>
-    <h3>Concert</h3><div class="cards">${SONGS.map((x) => card('song', x)).join('')}</div>
-    <p class="msg" style="margin-top:14px"><button class="alt" id="force">🔄 Force refresh (clear cache)</button></p>`);
+  const titleEl = $('#title'); titleEl.textContent = homeSec === 'main' ? 'Piano Pals' : homeSec === 'settings' ? 'Settings' : SECTIONS[homeSec].title;
+  const loading = !contentLoaded ? '<p class="msg">Loading lessons…</p>' : '';
+  const errors = contentErrors.length ? `<p class="msg" style="color:#ff9aa2">⚠️ Content problems:<br>${contentErrors.map((e) => e.replace(/</g, '&lt;')).join('<br>')}</p>` : '';
+  if (homeSec === 'main') {
+    const nextLesson = LESSONS.find((x) => !(state.stars[x.id] > 0)) || LESSONS[0];
+    const stars = (list) => { const t = starSum(list); const n = t.max ? Math.round((t.got / t.max) * 3) : 0; return '★'.repeat(n) + '☆'.repeat(3 - n); };
+    const mode = (sec, sub, cta) => `<button class="mode ${SECTIONS[sec].cls}" data-sec="${sec}"><div class="ico">${ICON[sec]}</div><div class="ttl">${SECTIONS[sec].title}</div><div class="sub">${sub}</div><div class="stars">${stars(SECTIONS[sec].list())}</div><div class="cta">${cta}</div></button>`;
+    const arrow = '<span class="arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
+    panel(`${loading}${errors}<div class="modes">
+      ${mode('learn', `${LESSONS.length} lessons with hands`, nextLesson ? `<span class="play" data-kind="lesson" data-id="${nextLesson.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="#2a1f6b"><path d="M6 3l15 9-15 9z"/></svg>Play</span>` : arrow)}
+      ${mode('ex', `${EXERCISES.length} drills`, arrow)}
+      ${mode('song', `${SONGS.length} songs on the big stage`, arrow)}</div>`);
+    return;
+  }
+  if (homeSec === 'settings') {
+    const inputBtn = (m, label) => `<button class="${state.input === m ? 'sel' : 'alt'}" data-input="${m}">${label}</button>`;
+    panel(`<button class="alt back" data-sec="main">← Back</button>
+      <div class="set"><h3>How will you play?</h3><div class="setup">${inputBtn('midi', '🎹 Keyboard (MIDI)')}${inputBtn('mic', '🎤 Piano sound (mic)')}${inputBtn('screen', '👆 Screen keys')}</div>
+      <p class="msg">${midiErr ? '⚠️ ' + midiErr : micErr ? '⚠️ ' + micErr :
+        state.input === 'midi' ? (midiCount ? `Found ${midiCount} MIDI device(s). Play a key!` : 'Plug in your keyboard (USB). Android needs a USB-OTG cable.') :
+        state.input === 'mic' ? 'Put the phone near the piano. Play one note at a time, clearly.' : 'Tap the on-screen keys.'}</p></div>
+      <div class="set"><h3>Sound</h3><div class="setup"><button class="alt" id="testsnd">🔊 Test sound</button><button class="alt" id="testsnd2">🔔 Basic beep</button>
+        ${state.input === 'midi' ? `<button class="alt" id="msnd">Play sound here: ${state.midiSound ? 'on' : 'off'}</button>` : ''}</div></div>
+      <div class="set"><h3>Screen</h3><div class="setup"><button class="alt" id="lbl">Note names: ${state.labels ? 'on' : 'off'}</button><button class="alt" id="force">🔄 Force refresh (clear cache)</button></div></div>`);
+    return;
+  }
+  const sec = SECTIONS[homeSec];
+  panel(`<button class="alt back" data-sec="main">← Back</button>${loading}${errors}<div class="list">${sec.list().map((x, i) =>
+    `<button class="item ${sec.cls}" data-kind="${sec.kind}" data-id="${x.id}"><span class="num">${i + 1}</span>${x.title}<span class="stars">${starStr(x.id)}</span></button>`).join('')}</div>`);
 }
 $('#panel').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b || document.body.dataset.view !== 'home') return;
   audio(); // unlock audio on first tap
+  const play = e.target.closest('.play');
+  if (play) { const x = LESSONS.find((l) => l.id === play.dataset.id); if (x) return runSteps(x); }
+  if (b.dataset.sec) { homeSec = b.dataset.sec; return renderHome(); }
   if (b.dataset.input) return setInput(b.dataset.input);
   if (b.id === 'testsnd') { tone(60, 1); setTimeout(() => tone(64, 1), 350); setTimeout(() => tone(67, 1.5), 700); return updateBadge(); }
   if (b.id === 'testsnd2') { basicBeep(); return; }
@@ -373,8 +393,9 @@ $('#panel').addEventListener('click', (e) => {
   if (kind === 'ex') runSteps(EXERCISES.find((x) => x.id === id));
   if (kind === 'song') runConcert(SONGS.find((x) => x.id === id));
 });
+$('#gearBtn').onclick = () => { if (document.body.dataset.view === 'home') { homeSec = homeSec === 'settings' ? 'main' : 'settings'; renderHome(); } };
 $('#homeBtn').onclick = goHome;
-function goHome() { setView('home'); renderHome(); }
+function goHome() { homeSec = 'main'; setView('home'); renderHome(); }
 
 /* ---------- guided steps: info / play (wait mode) / quiz (check) ---------- */
 function listen(notes, step = 0.55, handOf, restore) {   // handOf(i) -> hand spec of the i-th note; restore() puts the hand back afterwards
