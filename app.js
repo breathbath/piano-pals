@@ -377,11 +377,31 @@ function renderHome() {
       <div class="set"><h3>Screen</h3><div class="setup"><button class="alt" id="lbl">Note names: ${state.labels ? 'on' : 'off'}</button><button class="alt" id="force">🔄 Force refresh (clear cache)</button></div></div>`);
     return;
   }
-  const sec = SECTIONS[homeSec];
-  panel(`<button class="alt back" data-sec="main">← Back</button>${loading}${errors}<div class="list">${sec.list().map((x, i) =>
-    `<button class="item ${sec.cls}" data-kind="${sec.kind}" data-id="${x.id}"><span class="num">${i + 1}</span>${x.title}<span class="stars">${starStr(x.id)}</span></button>`).join('')}</div>`);
+  const sec = SECTIONS[homeSec], list = sec.list();
+  panel(`<div class="side"><button class="alt back" data-sec="main">← Back</button></div>${loading}${errors}<div class="trail" id="trail"></div>`);
+  drawTrail(sec, list);
 }
-$('#panel').addEventListener('click', (e) => {
+// progress path: nodes along a winding road, easy on the left, hard on the right; the first unfinished one is "next"
+function drawTrail(sec, list) {
+  const tr = $('#trail'); if (!tr || !list.length) return;
+  const GAP = 132, PAD = 64, H = Math.max(180, Math.min(280, innerHeight - 110)), mid = H * 0.36, amp = H * 0.14;
+  const cw = $('#panel').clientWidth - 32, total = PAD * 2 + GAP * list.length, off = Math.max(0, (cw - total) / 2);
+  const cur = Math.max(0, list.findIndex((x) => !(state.stars[x.id] > 0))), allDone = list.every((x) => state.stars[x.id] > 0);
+  const pts = [{ x: off + PAD * 0.6, y: mid }].concat(list.map((x, i) => ({ x: off + PAD + GAP * (i + 0.5), y: mid + (i % 2 ? amp : -amp) })), [{ x: off + total - PAD * 0.6, y: mid }]);
+  const seg = (p, q) => `C${(p.x + q.x) / 2} ${p.y} ${(p.x + q.x) / 2} ${q.y} ${q.x} ${q.y}`;
+  const path = (n) => pts.slice(0, n + 1).reduce((d, p, i) => d + (i ? seg(pts[i - 1], p) : `M${p.x} ${p.y}`), '');
+  const reached = allDone ? pts.length - 1 : cur + 1; // pts index of the current node is cur+1
+  const nodes = list.map((x, i) => { const p = pts[i + 1], st = state.stars[x.id] || 0, st2 = i === cur && !allDone ? 'next' : st ? 'done' : 'todo';
+    return `<button class="node ${sec.cls} ${st2}" style="left:${p.x}px;top:${p.y}px" data-kind="${sec.kind}" data-id="${x.id}">
+      ${st2 === 'next' ? '<span class="here">Next!</span>' : ''}<span class="dot">${i + 1}</span><span class="nm">${x.title.replace(/^Lesson \d+: /, '')}</span><span class="nstars">${starStr(x.id)}</span></button>`; }).join('');
+  const end = pts[pts.length - 1], first = pts[0];
+  tr.innerHTML = `<div class="road" style="width:${off * 2 + total}px;height:${H}px">
+    <svg width="${off * 2 + total}" height="${H}"><path d="${path(pts.length - 1)}" class="rd far"/><path d="${path(reached)}" class="rd near"/></svg>
+    <span class="tag easy" style="left:${first.x - 26}px;top:${first.y - 34}px">Easy</span>
+    <span class="flag" style="left:${end.x}px;top:${end.y}px">🏁<small>Hard</small></span>${nodes}</div>`;
+  const c = tr.querySelector('.next, .node'); if (c && total > cw) tr.scrollLeft = Math.max(0, c.offsetLeft - cw / 2);
+}
+const onPanelClick = (e) => {
   const b = e.target.closest('button'); if (!b || document.body.dataset.view !== 'home') return;
   audio(); // unlock audio on first tap
   const play = e.target.closest('.play');
@@ -397,7 +417,8 @@ $('#panel').addEventListener('click', (e) => {
   if (kind === 'lesson') runSteps(LESSONS.find((x) => x.id === id));
   if (kind === 'ex') runSteps(EXERCISES.find((x) => x.id === id));
   if (kind === 'song') runConcert(SONGS.find((x) => x.id === id));
-});
+};
+$('#panel').addEventListener('click', onPanelClick); $('#actions').addEventListener('click', onPanelClick);
 $('#gearBtn').onclick = () => { if (document.body.dataset.view === 'home') { homeSec = homeSec === 'settings' ? 'main' : 'settings'; renderHome(); } };
 $('#homeBtn').onclick = goHome;
 function goHome() { homeSec = 'main'; setView('home'); renderHome(); }
