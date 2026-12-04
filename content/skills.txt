@@ -158,6 +158,13 @@ lesson l3 "Lesson 3: The Keyboard Map"
 exercise e7 "Octave jumps"
   play "Jump up one octave each time: same name, higher sound." notes="C4 C5 D4 D5 E4 E5 F4 F5 G4 G5"
 
+exercise e56 "Same note, new octave"
+  octave "Look at the note. Find the same note in the next octave." pool="C4 D4 E4 F4 G4" dir=up count=6
+  octave "Now the other way: one octave lower." pool="C5 D5 E5 F5 G5" dir=down count=6
+
+exercise e57 "Octave mirror" optional
+  octave "Up or down? Read the arrow!" pool="C4 D4 E4 F4 G4 A4 B4" dir=both count=8
+
 exercise e11 "Two or three?"
   quiz "C, F and G are easy to find with the black keys. Press the note!" pool="C4 F4 G4 C5 F5 G5" count=8
 

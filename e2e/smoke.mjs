@@ -155,6 +155,22 @@ ok((await page.locator('#staff svg').innerHTML()).includes('C3'), 'left hand sta
 await page.screenshot({ path: `${SHOTS}/7-left-hand.png` });
 await page.click('#homeBtn');
 
+// octave game: the shown note must be played one octave higher / lower
+await page.locator('.skill[data-skill="s2"]').click();
+await page.locator('.node[data-id="e56"]').click();
+let octDone = 0;
+for (let i = 0; i < 40 && !(await page.locator('#nextItem').count()); i++) {
+  const info = await page.evaluate(() => {
+    const t = document.querySelector('#staff svg text:last-of-type')?.textContent ?? '';
+    return { label: t, up: /higher/.test(document.querySelector('#panel')?.textContent ?? '') };
+  });
+  const m = /^([A-G])(\d)$/.exec(info.label);
+  if (m) { const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + 12 * (+m[2] + 1); await page.locator(`.key[data-m="${base + (info.up ? 12 : -12)}"]`).click({ force: true }); octDone++; }
+  await page.waitForTimeout(800);
+}
+ok(octDone >= 12 && (await page.locator('#nextItem').count()) === 1, `octave game finished with the right octave keys (${octDone} answers)`);
+await page.click('#homeBtn');
+
 // review: a card on the home screen offers a warm-up from finished items, with links back to lessons
 ok((await page.locator('.review [data-warm]').count()) === 1, 'home offers a warm-up');
 ok((await page.locator('.review .chip').count()) >= 1, 'warm-up card links to lessons');
