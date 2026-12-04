@@ -187,13 +187,13 @@ export function runSteps(def: Guided) {
 
   // walk: each note in turn on the staff, its key lights up, a caption says where the note sits (line or gap)
   function showWalk(s: Extract<Step, { type: 'walk' }>) {
-    panel(`<div class="row"><div class="grow"><h2>${s.title || 'Where does each note live?'}</h2><p>${s.text}</p><p class="cap" id="cap">&nbsp;</p></div>
+    panel(`<div class="row"><div class="grow"><h2>${s.title || 'Where does each note live?'}</h2><p>${s.text}</p><p class="cap" id="cap">&nbsp;</p><p class="handtip" id="handtip"></p></div>
       <div class="side"><button id="go">Next ▶</button></div></div><div class="staff" id="staff"></div>${dots()}`);
     $('#go').onclick = next;
     let k = 0;
     const move = () => {
       const i = k % s.notes.length, m = s.notes[i];
-      mountStaff($('#staff'), s.notes, i, 0); setTargets([m]);
+      mountStaff($('#staff'), s.notes, i, 0); setTargets([m]); setHand(handFor(s, s.notes, i)); // the hand stays on screen, over the key being named
       const cap = document.getElementById('cap'); if (cap) cap.textContent = `${noteLabel(m)}: ${s.caps[i] || ''}`;
       tone(m, 0.7); k++; later(move, 2800);
     };

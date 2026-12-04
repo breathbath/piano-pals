@@ -122,7 +122,7 @@ export function parseContent(text: string): Parsed {
         cur.steps.push({ type: 'near', text: text1, pool: justNotes(opt.pool), count: +(opt.count || 8), dir, steps: +(opt.steps || 1) });
       } else if (kw === 'walk') {
         if (!opt.notes) throw new Error('walk needs notes="..."');
-        cur.steps.push({ type: 'walk', text: text1, title: opt.title, notes: justNotes(opt.notes), caps: (opt.caps || '').split('|').map((x) => x.trim()).filter(Boolean) });
+        cur.steps.push({ type: 'walk', text: text1, title: opt.title, notes: justNotes(opt.notes), caps: (opt.caps || '').split('|').map((x) => x.trim()).filter(Boolean), hand });
       } else if (kw === 'slide') {
         if (!opt.stops) throw new Error('slide needs stops="C4 G4 ..."');
         cur.steps.push({ type: 'slide', text: text1, title: opt.title, side: hand?.side || 'right', stops: justNotes(opt.stops), caps: (opt.caps || '').split('|').map((x) => x.trim()).filter(Boolean) });

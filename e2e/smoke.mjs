@@ -132,6 +132,9 @@ await page.waitForTimeout(3200);
 const left1 = await page.evaluate(() => parseFloat(document.querySelector('#hand svg').style.left));
 ok(left1 > left0, `slide: the hand moved right (${left0} -> ${left1})`);
 ok((await page.locator('#cap').innerText()).length > 3, 'slide: caption shown');
+await page.click('#go'); // the next step (new notes on the staff) keeps the hand on screen
+await page.waitForSelector('#staff svg');
+ok((await page.locator('#hand svg').count()) === 1, 'hand is still shown while the new notes are explained');
 await page.click('#homeBtn');
 await page.locator('.skill[data-skill="s1"]').click();
 ok((await page.locator('.node.bonus').count()) >= 3, 'bonus items are marked on the skill path');
