@@ -46,3 +46,4 @@ body[data-view=concert] #panel{flex:none;max-height:34%}
   .big{font-size:44px!important;line-height:1.05;margin:0}
 }
 
+.qrow{display:flex;align-items:center;gap:16px}.qrow .staff{flex:1;min-width:0}
