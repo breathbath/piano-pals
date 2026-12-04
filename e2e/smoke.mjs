@@ -110,6 +110,19 @@ for (let i = 0; i < 40 && !(await page.locator('#nextItem').count()); i++) {
 ok(upperSeen > 0 && upperHand === upperSeen, `hand shown for the upper C (${upperHand}/${upperSeen} times)`);
 await page.click('#homeBtn');
 
+// ear exercise: the tune appears on the staff while it is heard and stays there; the hint can be switched off
+const ear = await page.evaluate(() => { for (const sk of __pp.content.skills) for (const it of sk.items) { const st = it.steps?.[0]?.type === 'ear' ? it.steps[0] : null; if (st) return { skill: sk.id, id: it.id, len: st.len }; } });
+await page.click('#homeBtn');
+await page.locator(`.skill[data-skill="${ear.skill}"]`).click();
+await page.locator(`.node[data-id="${ear.id}"]`).click();
+await page.waitForSelector('#staff svg');
+await page.waitForFunction((n) => document.querySelectorAll('#staff svg ellipse').length === n, ear.len, { timeout: 8000 });
+ok(true, `ear: the ${ear.len}-note tune is drawn on the staff after it is heard`);
+await page.screenshot({ path: `${SHOTS}/7-ear.png` });
+await page.click('#hints');
+ok((await page.locator('#staff svg ellipse').count()) === 0, 'ear: "Notes: off" hides the tune');
+await page.click('#homeBtn');
+
 // progress transfer: settings show a QR code; its link brings the progress to a brand-new device (empty storage)
 await page.click('#gearBtn');
 await page.waitForSelector('#qr svg');

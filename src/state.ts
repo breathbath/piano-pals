@@ -7,7 +7,7 @@ export type ConcertView = 'drops' | 'staff';
 export interface HandView { side: HandSpec['side']; wpos: number; active: number | null; tip: string }
 
 interface Saved {
-  input: InputMode; midiSound: boolean; concertView: ConcertView; hands: boolean; labels: boolean; speed: number;
+  input: InputMode; midiSound: boolean; concertView: ConcertView; hands: boolean; labels: boolean; speed: number; earHints: boolean;
   stars: Record<string, number>;   // best stars per item id
   seen: Record<string, boolean>;   // item ids the player has finished at least once (even with 0 stars)
 }
@@ -20,6 +20,7 @@ export const state = {
   concertView: (raw.concertView || 'drops') as ConcertView,
   hands: raw.hands ?? true,
   labels: raw.labels ?? true,
+  earHints: raw.earHints ?? true, // ear exercises: show the tune on the staff
   speed: raw.speed ?? 0.8, // playback speed for concerts and demos (1 = the song's own bpm)
   stars: raw.stars || ({} as Record<string, number>),
   seen: raw.seen || ({} as Record<string, boolean>),
@@ -31,7 +32,7 @@ export const state = {
 };
 
 export function persist() {
-  const s: Saved = { input: state.input, midiSound: state.midiSound, concertView: state.concertView, hands: state.hands, labels: state.labels, speed: state.speed, stars: state.stars, seen: state.seen };
+  const s: Saved = { input: state.input, midiSound: state.midiSound, concertView: state.concertView, hands: state.hands, labels: state.labels, speed: state.speed, earHints: state.earHints, stars: state.stars, seen: state.seen };
   localStorage.setItem(KEY, JSON.stringify(s));
 }
 
