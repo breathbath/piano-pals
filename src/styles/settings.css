@@ -32,3 +32,9 @@
 .settings .danger{flex-direction:row;align-items:center;gap:14px;background:#0000002e}
 .settings .danger button{flex:none;height:42px;padding:0 16px;box-shadow:inset 0 0 0 1.5px #ff9aa299,0 3px 0 #0003;color:#ffd5d9}
 @media (max-width:760px){.settings{grid-template-columns:1fr}}
+
+/* action buttons stand out: mint green with dark text */
+.settings .btns button,.paste button{background:linear-gradient(165deg,#7df0b8,#43c98d);color:var(--navy);box-shadow:0 4px 0 var(--mint-d),0 8px 12px #0003,inset 0 0 0 2px #ffffff99;font-size:15px}
+.settings .btns button:active,.paste button:active{box-shadow:0 1px 0 var(--mint-d)}
+.opt:not(.on){background:#0000003d;box-shadow:inset 0 0 0 2px #ffffff55}
+.settings .danger button{background:linear-gradient(165deg,#ff8d99,#e5566a);color:#fff;box-shadow:0 4px 0 #a02a3b,inset 0 0 0 2px #ffffff66}
