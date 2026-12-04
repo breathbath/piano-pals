@@ -1,6 +1,6 @@
 // Publish the built site to the `gh-pages` branch (GitHub Pages: Settings -> Pages -> Deploy from a branch -> gh-pages / root).
 //
-//   npm run deploy         production: only from an up-to-date, committed `main`  ->  https://<user>.github.io/<repo>/
+//   npm run deploy         production: only when HEAD is exactly origin/main        ->  https://<user>.github.io/<repo>/
 //   npm run preview        any other branch                                       ->  https://<user>.github.io/<repo>/preview/<branch>/
 //   npm run preview:prune  delete previews of branches that no longer exist on origin
 //   add --dry-run to build the site commit without pushing.
@@ -25,9 +25,8 @@ if (!['prod', 'preview', 'prune'].includes(mode)) fail(`unknown mode "${mode}" (
 if (mode !== 'prune') {
   if (out('git', ['status', '--porcelain'])) fail('Uncommitted changes: commit first, so the published site always matches a commit.');
   if (mode === 'prod') {
-    if (branch !== 'main') fail(`Production deploys come from main (you are on "${branch}"). Merge into main first, or use "npm run preview" to test this branch.`);
     run('git', ['fetch', '-q', 'origin', 'main']);
-    if (out('git', ['rev-parse', 'HEAD']) !== out('git', ['rev-parse', 'origin/main'])) fail('main differs from origin/main: git pull / git push first, so the source on GitHub is what gets deployed.');
+    if (out('git', ['rev-parse', 'HEAD']) !== out('git', ['rev-parse', 'origin/main'])) fail(`Production deploys are built from main: HEAD must be exactly origin/main (you are on "${branch}"). Merge into main and push first, or use "npm run preview" to test this branch.`);
   } else if (branch === 'main') fail('You are on main: use "npm run deploy" for production.');
 }
 
