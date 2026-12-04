@@ -109,13 +109,16 @@ export function parseContent(text: string): Parsed {
       } else if (kw === 'finger') {
         const h = hand ?? { side: 'right' as const, pos: null }; if (h.pos == null) throw new Error('finger needs hand="right C4" (side and the note under the thumb / little finger)');
         cur.steps.push({ type: 'finger', text: text1, side: h.side, pos: h.pos, count: +(opt.count || 10) });
+      } else if (kw === 'walk') {
+        if (!opt.notes) throw new Error('walk needs notes="..."');
+        cur.steps.push({ type: 'walk', text: text1, title: opt.title, notes: justNotes(opt.notes), caps: (opt.caps || '').split('|').map((x) => x.trim()).filter(Boolean) });
       } else if (kw === 'slide') {
         if (!opt.stops) throw new Error('slide needs stops="C4 G4 ..."');
         cur.steps.push({ type: 'slide', text: text1, title: opt.title, side: hand?.side || 'right', stops: justNotes(opt.stops), caps: (opt.caps || '').split('|').map((x) => x.trim()).filter(Boolean) });
       } else if (kw === 'ear') {
         if (!opt.pool) throw new Error('ear needs pool="..."');
         cur.steps.push({ type: 'ear', text: text1, pool: justNotes(opt.pool), len: +(opt.len || 3), count: +(opt.count || 4) });
-      } else throw new Error(`unknown step "${kw}" (use info, play, chord, finger, slide, quiz, read or ear)`);
+      } else throw new Error(`unknown step "${kw}" (use info, play, chord, finger, slide, walk, quiz, read or ear)`);
     } catch (e) { err(ln, (e as Error).message); }
   });
 

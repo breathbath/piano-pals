@@ -13,6 +13,7 @@ export type Step =
   | ({ type: 'play'; text: string; title?: string; notes: number[] } & HandOpts)
   | ({ type: 'chord'; text: string; title?: string; notes: number[] } & HandOpts)
   | { type: 'finger'; text: string; side: Side; pos: number; count: number }   // a finger number is shown -> press the key under it
+  | { type: 'walk'; text: string; title?: string; notes: number[]; caps: string[] } // a tour of notes on the staff, one by one, with the key lighting up
   | { type: 'slide'; text: string; title?: string; side: Side; stops: number[]; caps: string[] } // animated hand moving between positions
   | { type: 'quiz'; text: string; pool: number[]; count: number }   // note name shown -> press the key
   | { type: 'read'; text: string; pool: number[]; count: number }   // note drawn on the staff -> press the key

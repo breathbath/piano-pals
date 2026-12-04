@@ -19,6 +19,11 @@ lesson l2 "Lesson 2: Five Fingers"
   quiz "Check time! Find the note without help." pool="C4 D4 E4 F4 G4" count=8
   play "Mary Had a Little Lamb." title="Song time!" notes="E4 D4 C4 D4 E4 E4 E4 D4 D4 D4 E4 G4 G4"
 
+lesson l15 "Lesson 15: Where notes live on the staff"
+  walk "The five lines are called the <b>staff</b>. Every note has its own spot: on a line, in a gap, or on a little line of its own. Higher on the keys = higher on the staff." title="Meet the staff" notes="C4 D4 E4 F4 G4" caps="a little line of its own, just under the staff|hangs just under the bottom line|sits ON the bottom line|in the gap right above it|sits ON the second line"
+  info "Lines and gaps take turns: <b>line, gap, line, gap…</b> Every step up the keys is one step up the staff. <b>E and G sit on lines. D and F sit in gaps.</b>" show="D4 E4 F4 G4"
+  read "Which key is this note? Look at the staff." pool="C4 D4 E4 F4 G4" count=6
+
 exercise e3 "Jumps"
   play "Skip a key each time: C E G." notes="C4 E4 G4 E4 C4 G4 E4 C4"
 
@@ -63,6 +68,7 @@ unit s1b "2 · Slide your hand" blurb="Your hand covers five keys. Slide it to t
 
 lesson l13 "Lesson 13: Slide your hand"
   slide "Five fingers cover five keys. For higher notes, the whole hand slides to the right." title="Watch the hand" hand="right" stops="C4 G4 C4" caps="Thumb on C: the keys are C D E F G|Slide right! Thumb on G: the keys are G A B C D|And back home to C"
+  walk "New notes! Here is where each one lives on the staff. Notice how the staff climbs, line, gap, line, gap." title="Four new notes on the staff" notes="G4 A4 B4 C5 D5" caps="on the second line|in the gap above it|on the middle line|in the next gap|on the fourth line"
   info "After the slide your fingers sit on <b>G A B C D</b>. Same fingers 1-2-3-4-5, new keys." show="G4 A4 B4 C5 D5" hand="right G4"
   play "Slide the hand to G and play 1-2-3-4-5." notes="G4 A4 B4 C5 D5" hand="right G4" fingers="1 2 3 4 5"
   play "Now do both! Play five, slide, and play five more." title="Slide time!" notes="C4 D4 E4 F4 G4 G4 A4 B4 C5 D5" hand="right" fingers="1 2 3 4 5 1 2 3 4 5"
@@ -103,6 +109,7 @@ unit s1c "3 · Left hand" blurb="Meet your left hand. It lives lower, below Midd
 
 lesson l14 "Lesson 14: Meet your left hand"
   info "Your <b>left hand</b> plays the lower keys. Put your <b>little finger (5) on C</b> below Middle C. Your thumb (1) lands on G." show="C3 D3 E3 F3 G3" hand="left C3"
+  walk "Low notes live on a different staff, with the <b>bass clef</b> (𝄢). The lines mean other notes than before, but the rule is the same: higher keys, higher on the staff." title="The bass staff" notes="C3 D3 E3 F3 G3" caps="in the second gap from the bottom|on the middle line|in the gap above it|on the fourth line|in the top gap"
   play "Go up with the left hand: 5-4-3-2-1." notes="C3 D3 E3 F3 G3" hand="left C3"
   play "Now come down: 1-2-3-4-5." notes="G3 F3 E3 D3 C3" hand="left C3"
   quiz "Check time! Find the note without help." pool="C3 D3 E3 F3 G3" count=6

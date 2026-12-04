@@ -54,3 +54,7 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .skipbonus{margin-top:6px;font-size:13px;padding:6px 14px;opacity:.85}
 .bigf{display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;border-radius:50%;background:#ffd23f;color:#2b2d6e;font-size:1.2em;box-shadow:inset 0 0 0 2px #7a4a00}
 .cap{font:800 20px var(--head);color:#ffe27a;min-height:1.4em}
+
+/* falling-notes concerts: the next notes on a small staff, so the note you play is still seen as a note */
+.mini{position:fixed;right:12px;top:92px;width:380px;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px #0006;z-index:5;pointer-events:none}
+.mini .staff,.mini{background:#fffdf5}

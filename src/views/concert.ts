@@ -6,7 +6,7 @@ import { sameNote } from '../input';
 import { flash, keyEls, setTargets } from '../keyboard';
 import { nav } from '../nav';
 import { bindSpeed, speedControl } from '../speed';
-import { BOTTOM_LINE, isBass } from '../staff';
+import { BOTTOM_LINE, isBass, mountStaff } from '../staff';
 import { HIGH, LOW, diatonic, isBlack, isSharp, noteName } from '../music';
 import { persist, recordResult, state } from '../state';
 import type { Concert } from '../types';
@@ -69,6 +69,7 @@ export function runConcert(song: Concert) {
     state.ignore = demo; setTargets([]);
     const a = audio();
     panel(ctlBar((demo ? '' : ibtn('pause', '⏸️', 'Pause')) + ibtn('stop', '⏹️', 'Stop'), demo ? 'Listen…' : `<span class="score" id="score">⭐ 0/${notes.length}</span>`));
+    if (state.concertView !== 'staff') $('#panel').insertAdjacentHTML('beforeend', '<div class="mini" id="mini" aria-label="The next notes"></div>'); // falling notes: the next notes are still shown on a small staff
     $('#stop').onclick = () => { done = true; removeEventListener('keydown', onKey); state.ignore = false; menu(); };
     if (!demo) $('#pause').onclick = togglePause;
     if (!demo) state.handler = (m) => {
@@ -146,7 +147,7 @@ export function runConcert(song: Concert) {
       if (!demo) setTargets(soon);
       let k = open < notes.length ? open : -1;
       if (demo) { k = -1; for (let i = lo; i < notes.length && notes[i].t <= now; i++) if (now < notes[i].t + notes[i].d) { k = i; break; } }
-      if (k !== lastK && !(demo && k < 0)) { lastK = k; setHand(k < 0 ? null : handFor(song, midis, k)); } // the hand shows the finger for the next note; the keyboard shows what was pressed
+      if (k !== lastK && !(demo && k < 0)) { lastK = k; setHand(k < 0 ? null : handFor(song, midis, k)); const mini = document.getElementById('mini'); if (mini) { if (k < 0) mini.innerHTML = ''; else mountStaff(mini, midis.slice(k, k + 3), 0, 0); } } // the hand shows the finger for the next note; the keyboard shows what was pressed
       ctx.fillStyle = staffMode ? '#333' : '#fff'; ctx.textAlign = 'center';
       if (now < 0) { ctx.font = '700 64px system-ui'; ctx.fillText(String(Math.ceil(-now / beat)), W / 2, H / 2); }
       else if (msg && now - msgT < 0.8) { ctx.font = '700 28px system-ui'; ctx.fillText(msg, W / 2, 40); }
