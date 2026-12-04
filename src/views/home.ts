@@ -26,21 +26,33 @@ export function renderHome() {
 
   if (section === 'settings') {
     titleEl.textContent = 'Settings';
-    const inputBtn = (m: string, label: string) => `<button class="${state.input === m ? 'sel' : 'alt'}" data-input="${m}">${label}</button>`;
+    const opt = (m: string, icon: string, name: string, hint: string) =>
+      `<button class="opt${state.input === m ? ' on' : ''}" data-input="${m}" aria-pressed="${state.input === m}"><span class="oi">${icon}</span><b>${name}</b><small>${hint}</small></button>`;
+    const sw = (id: string, label: string, on: boolean) =>
+      `<button class="swrow" id="${id}" role="switch" aria-checked="${on}"><span>${label}</span><i class="knob${on ? ' on' : ''}"></i></button>`;
+    const status = input.midiErr ? '⚠️ ' + input.midiErr : input.micErr ? '⚠️ ' + input.micErr :
+      state.input === 'midi' ? (input.midiCount ? `Found ${input.midiCount} MIDI device(s). Play a key!` : 'Plug in your keyboard (USB). Android needs a USB-OTG cable.') :
+      state.input === 'mic' ? 'Put the phone near the piano. Play one note at a time, clearly.' : 'Tap the on-screen keys.';
+    const head = (icon: string, title: string) => `<h3><span class="hi">${icon}</span>${title}</h3>`;
     panel(`<div class="side"><button class="alt back" data-act="home">← Back</button></div>
-      <div class="set"><h3>How will you play?</h3><div class="setup">${inputBtn('midi', '🎹 Keyboard (MIDI)')}${inputBtn('mic', '🎤 Piano sound (mic)')}${inputBtn('screen', '👆 Screen keys')}</div>
-      <p class="msg">${input.midiErr ? '⚠️ ' + input.midiErr : input.micErr ? '⚠️ ' + input.micErr :
-        state.input === 'midi' ? (input.midiCount ? `Found ${input.midiCount} MIDI device(s). Play a key!` : 'Plug in your keyboard (USB). Android needs a USB-OTG cable.') :
-        state.input === 'mic' ? 'Put the phone near the piano. Play one note at a time, clearly.' : 'Tap the on-screen keys.'}</p></div>
-      <div class="set"><h3>Sound</h3><div class="setup"><button class="alt" id="testsnd">🔊 Test sound</button><button class="alt" id="testsnd2">🔔 Basic beep</button>
-        ${state.input === 'midi' ? `<button class="alt" id="msnd">Play sound here: ${state.midiSound ? 'on' : 'off'}</button>` : ''}</div></div>
-      <div class="set"><h3>Screen</h3><div class="setup"><button class="alt" id="lbl">Note names: ${state.labels ? 'on' : 'off'}</button><button class="alt" id="force">🔄 Force refresh (clear cache)</button>
-        <button class="alt" id="resetp">Reset progress</button></div></div>
-      <div class="set"><h3>Take your progress to another device</h3><div class="xfer"><div class="qr" id="qr">…</div>
-        <div class="col"><p class="msg">This picture <b>contains your progress</b> (no account, nothing is stored anywhere). Scan it with the camera of the other device, or take a photo of it and scan the photo later.
-          Scanning an older picture never removes progress, it only adds. Save a new picture now and then.</p>
-          <div class="row2"><button class="alt" id="savepic">💾 Save picture</button><button class="alt" id="copylink">🔗 Copy link</button></div>
-          <input id="pasted" placeholder="Paste a link from another device here"><div class="row2"><button class="alt" id="addlink">➕ Add progress from link</button></div></div></div></div>`);
+      <div class="settings">
+        <section class="card wide">${head('🎹', 'How will you play?')}
+          <div class="opts">${opt('midi', '🎹', 'Keyboard', 'USB / MIDI')}${opt('mic', '🎤', 'Real piano', 'microphone')}${opt('screen', '👆', 'Screen keys', 'tap or type')}</div>
+          <p class="hint">${status}</p></section>
+        <section class="card">${head('🔊', 'Sound')}
+          <div class="btns"><button class="alt" id="testsnd">🔊 Test sound</button><button class="alt" id="testsnd2">🔔 Basic beep</button></div>
+          ${state.input === 'midi' ? sw('msnd', 'Play sound on this device', state.midiSound) : '<p class="hint">With a MIDI keyboard you can also play its sound here.</p>'}</section>
+        <section class="card">${head('🖥️', 'Screen')}
+          ${sw('lbl', 'Note names on the keys', state.labels)}
+          <div class="btns"><button class="alt" id="force">🔄 Force refresh</button></div>
+          <p class="hint">Force refresh clears the saved copy of the app, in case an old version shows.</p></section>
+        <section class="card wide">${head('📲', 'Take your progress to another device')}<div class="xfer"><div class="qr" id="qr">…</div>
+          <div class="col"><p>This picture <b>contains your progress</b>: no account, nothing is stored anywhere. Scan it with the camera of the other device, or take a photo of it and scan the photo later.
+            An older picture never removes progress, it only adds. Save a new picture now and then.</p>
+            <div class="btns"><button class="alt" id="savepic">💾 Save picture</button><button class="alt" id="copylink">🔗 Copy link</button></div>
+            <div class="paste"><input id="pasted" placeholder="Paste a link from another device"><button class="alt" id="addlink">➕ Add</button></div></div></div></section>
+        <section class="card wide danger"><button class="alt" id="resetp">🗑️ Reset all progress</button><p class="hint">Forgets every star and visited mark on this device.</p></section>
+      </div>`);
     void fillTransfer();
     return;
   }

@@ -1,6 +1,7 @@
 // Entry point: wires the modules together and boots the app.
 import './styles/base.css';
 import './styles/home.css';
+import './styles/settings.css';
 import './styles/keyboard.css';
 import './styles/topbar.css';
 import './styles/trail.css';
