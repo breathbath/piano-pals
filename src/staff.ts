@@ -2,13 +2,14 @@
 import { diatonic, isSharp, noteName } from './music';
 
 /** notes: midi list; cur = index of the note to play now (-1 none); done = how many are already played; names = print note names under the notes */
-export function staffSVG(notes: number[], cur = -1, done = 0, dx = 30, Wmin = 0, scale = 1, names = true): string {
+export function staffSVG(notes: number[], cur = -1, done = 0, dx = 30, Wmin = 0, scale = 1, names = true, reveal = Infinity): string {
   const base = 80, half = 5, x0 = 52, H = 118, W = Math.max(x0 + dx * notes.length + 10, Wmin), pad = Math.max(0, (W - x0 - 10 - dx * notes.length) / 2);
   const y = (p: number) => base - p * half;
   let g = '';
   for (let p = 0; p <= 8; p += 2) g += `<line x1="4" x2="${W - 4}" y1="${y(p)}" y2="${y(p)}" stroke="#333" stroke-width="1.2"/>`;
   g += `<text x="6" y="${y(0) + 8}" font-size="66" fill="#222" font-family="'Noto Music','Apple Symbols','Segoe UI Symbol',serif">\u{1D11E}</text>`;
   notes.forEach((m, k) => {
+    if (k >= reveal) return; // not heard yet: its place stays empty
     const p = diatonic(m) - 30, x = x0 + pad + dx * k + dx / 2; // 30 = E4, the bottom line
     const col = k < done ? '#2fa56c' : k === cur ? '#e6a800' : '#222';
     for (let q = -2; q >= p; q -= 2) g += `<line x1="${x - 11}" x2="${x + 11}" y1="${y(q)}" y2="${y(q)}" stroke="#333" stroke-width="1.2"/>`;
@@ -23,10 +24,10 @@ export function staffSVG(notes: number[], cur = -1, done = 0, dx = 30, Wmin = 0,
   return `<svg width="${W * scale}" height="${H * scale}" viewBox="0 0 ${W} ${H}">${g}</svg>`;
 }
 
-/** Fill the full width: scale the drawing up and spread the notes out; very long songs scroll sideways. */
-export function mountStaff(el: HTMLElement, notes: number[], cur: number, done: number, names = true) {
+/** Fill the full width: scale the drawing up and spread the notes out; very long songs scroll sideways. `reveal` = how many notes to draw (default all). */
+export function mountStaff(el: HTMLElement, notes: number[], cur: number, done: number, names = true, reveal = Infinity) {
   const cw = el.clientWidth || 600, sc = Math.min(2.6, Math.max(0.6, Math.min(cw / 380, innerHeight * 0.3 / 118))), vw = cw / sc;
   const dx = Math.max(32, Math.min(150, (vw - 62) / notes.length));
-  el.innerHTML = staffSVG(notes, cur, done, dx, vw, sc, names);
+  el.innerHTML = staffSVG(notes, cur, done, dx, vw, sc, names, reveal);
   el.scrollLeft = Math.max(0, (52 + dx * (Math.max(cur, 0) + 0.5)) * sc - cw / 2);
 }

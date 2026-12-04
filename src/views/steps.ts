@@ -6,8 +6,7 @@ import { sameNote } from '../input';
 import { flash, keyEls, setTargets } from '../keyboard';
 import { nav } from '../nav';
 import { noteName, pick } from '../music';
-import { recordResult } from '../state';
-import { state } from '../state';
+import { persist, recordResult, state } from '../state';
 import { mountStaff } from '../staff';
 import type { Guided, Step } from '../types';
 import { bindSpeed, speedControl } from '../speed';
@@ -124,17 +123,28 @@ export function runSteps(def: Guided) {
   // ear: a short random tune is played, the learner plays it back
   function showEar(s: Extract<Step, { type: 'ear' }>) {
     let n = 0, idx = 0, wrong = 0, mel: number[] = [], locked = false;
-    const hear = () => listen(mel, 0.6 / state.speed);
+    // the tune on the staff: notes appear while they are heard, then stay as the thing to play back (can be switched off for a harder game)
+    const drawStaff = (reveal: number) => { const el = document.getElementById('staff'); if (el && state.earHints) mountStaff(el, mel, idx, idx, true, reveal); else if (el) el.innerHTML = ''; };
+    const hear = () => {
+      drawStaff(0);
+      listen(mel, 0.6 / state.speed, (i) => { drawStaff(i + 1); return null; }, () => drawStaff(mel.length));
+    };
     const draw = () => {
       const f = document.getElementById('prog'); if (f) f.textContent = mel.map((_, k) => (k < idx ? '●' : '○')).join(' ');
+      drawStaff(mel.length);
     };
+    const hintsLabel = () => `👁 Notes: ${state.earHints ? 'on' : 'off'}`;
     const ask = () => {
       if (n >= s.count) return next();
       mel = []; for (let k = 0; k < s.len; k++) { let m: number; do { m = pick(s.pool); } while (k && m === mel[k - 1] && s.pool.length > 1); mel.push(m); }
       idx = 0; wrong = 0; locked = false; setTargets([]); setHand(null);
       panel(`<div class="row"><div class="grow"><h2>Listen ${n + 1}/${s.count}</h2><p>${s.text}</p><p>Play the tune back.</p><div class="big" id="prog" style="font-size:32px"></div><div id="fb"></div></div>
-        <div class="side"><button id="listen" class="alt">🔊 Hear again</button></div></div>${dots()}`);
-      $('#listen').onclick = hear; draw(); later(hear, 350);
+        <div class="side">${speedControl()}<button id="hints" class="alt">${hintsLabel()}</button><button id="listen" class="alt">🔊 Hear again</button></div></div>
+        <div class="staff" id="staff"></div>${dots()}`);
+      bindSpeed();
+      $('#listen').onclick = hear;
+      $('#hints').onclick = () => { state.earHints = !state.earHints; persist(); $('#hints').textContent = hintsLabel(); drawStaff(mel.length); };
+      draw(); later(hear, 350);
     };
     ask();
     state.handler = (m) => {
