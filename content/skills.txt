@@ -1,0 +1,385 @@
+# Skills curriculum (treble clef, right hand, C4-A5). Syntax: see content/README.md
+# Each skill (unit) = 1 lesson, several exercises, 1 quiz (test), 2 concerts.
+
+# ---------------------------------------------------------------- 1
+unit s1 "1 · Middle C" blurb="Find Middle C and meet your five fingers."
+
+lesson l1 "Lesson 1: Meet Middle C"
+  info "Look for a group of <b>two black keys</b>. The white key just to the <b>left</b> of them is called <b>C</b>. This one in the middle (★) is “Middle C”. Press it and listen!" show="C4" hand="right C4"
+  play "Play the glowing C with your right thumb." notes="C4"
+  play "Now C – D – E, walking up. Use fingers 1-2-3." notes="C4 D4 E4"
+  play "And walk back down: E – D – C." notes="E4 D4 C4"
+  quiz "Check time! Find the note without help." pool="C4 D4 E4" count=6
+  play "Hot Cross Buns. You know all these notes already." title="Your first song!" notes="E4 D4 C4 E4 D4 C4 C4 C4 C4 C4 D4 D4 D4 D4 E4 D4 C4"
+
+lesson l2 "Lesson 2: Five Fingers"
+  info "Put your thumb on C. Each finger gets one key: <b>C D E F G</b>. Keep your hand curved, like holding a small ball." show="C4 D4 E4 F4 G4" hand="right C4"
+  play "Go up: 1-2-3-4-5." notes="C4 D4 E4 F4 G4"
+  play "Now come down." notes="G4 F4 E4 D4 C4"
+  quiz "Check time! Find the note without help." pool="C4 D4 E4 F4 G4" count=8
+  play "Mary Had a Little Lamb." title="Song time!" notes="E4 D4 C4 D4 E4 E4 E4 D4 D4 D4 E4 G4 G4"
+
+exercise e1 "Note finder"
+  quiz "Find the note as fast as you can." pool="C4 D4 E4 F4 G4 A4 B4 C5" count=10
+
+exercise e2 "Up and down"
+  play "A whole scale, up and back." notes="C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4" hand="right" fingers="1 2 3 1 2 3 4 5 4 3 2 1 3 2 1"
+
+exercise e3 "Jumps"
+  play "Skip a key each time: C E G." notes="C4 E4 G4 E4 C4 G4 E4 C4"
+
+exercise e6 "Steps and repeats"
+  play "Every note twice. Keep the beat steady." notes="C4 C4 D4 D4 E4 E4 F4 F4 G4 G4 F4 F4 E4 E4 D4 D4 C4"
+
+quiz q1 "Test: Middle C and five fingers"
+  info "Show what you know! First find the notes, then listen and play back." show="C4 D4 E4 F4 G4" hand="right C4"
+  quiz "Find the note with this name." pool="C4 D4 E4 F4 G4" count=6
+  ear "Listen to the tune, then play it back." pool="C4 D4 E4" len=3 count=3
+
+concert c1 "Ode to Joy" bpm=84
+  notes E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | E4/1.5 D4/.5 D4/2
+
+concert c8 "Mary Had a Little Lamb" bpm=96 hand="right C4"
+  notes E4 D4 C4 D4 | E4 E4 E4/2 | D4 D4 D4/2 | E4 G4 G4/2
+  notes E4 D4 C4 D4 | E4 E4 E4 E4 | D4 D4 E4 D4 | C4/4
+
+# ---------------------------------------------------------------- 2
+unit s2 "2 · Keyboard map" blurb="Black keys show you where every white key lives."
+
+lesson l3 "Lesson 3: The Keyboard Map"
+  info "The black keys come in little families: groups of <b>2</b> and groups of <b>3</b>. They repeat all the way along the piano. They are your map!" show="C4 D4 E4 F4 G4 A4 B4"
+  info "<b>C</b> lives just left of the group of <b>2</b> black keys. <b>F</b> lives just left of the group of <b>3</b>." show="C4 F4"
+  play "Find every C on the keyboard: low C, then high C. Same name, higher sound! (Skip over seven white keys.)" notes="C4 C5"
+  play "Find the F's: just left of the three black keys." notes="F4 F5"
+  play "G sits just right of F, between the first and second black key of the group of 3. Find both G's." notes="G4 G5"
+  quiz "Check time! Use the black keys to find the note (any octave counts)." pool="C4 F4 G4" count=6
+  play "Row, Row, Row Your Boat. It starts on C and jumps up to a high C!" title="Your song!" notes="C4 C4 C4 D4 E4 E4 D4 E4 F4 G4 C5 C5 C5 G4 G4 G4 E4 E4 E4 C4 C4 C4 G4 F4 E4 D4 C4"
+
+exercise e7 "Octave jumps"
+  play "Jump up one octave each time: same name, higher sound." notes="C4 C5 D4 D5 E4 E5 F4 F5 G4 G5"
+
+exercise e11 "Two or three?"
+  quiz "C, F and G are easy to find with the black keys. Press the note!" pool="C4 F4 G4 C5 F5 G5" count=8
+
+exercise e12 "Between the blacks"
+  play "D sits between the two black keys of the group of 2. E is on the right side." notes="D4 D5 E4 E5 D4 D5 E4 E5"
+
+exercise e13 "Walk across the keyboard"
+  play "A long walk up the white keys, all the way to A." notes="C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5"
+
+quiz q2 "Test: Keyboard map"
+  info "Use the black keys to find your way. Any octave counts for the name quiz." show="C4 D4 E4 F4 G4 A4 B4"
+  quiz "Lower half: find the note." pool="C4 D4 E4 F4 G4 A4 B4" count=6
+  quiz "Higher half: find the note." pool="C5 D5 E5 F5 G5 A5" count=4
+
+concert c9 "Row, Row, Row Your Boat" bpm=96
+  notes C4 C4 C4/.75 D4/.25 E4 | E4/.75 D4/.25 E4/.75 F4/.25 G4/2
+  notes C5/.5 C5/.5 C5/.5 G4/.5 G4/.5 G4/.5 E4/.5 E4/.5 E4/.5 C4/.5 C4/.5 C4/.5 | G4/.75 F4/.25 E4/.75 D4/.25 C4/2
+
+concert c10 "Au Clair de la Lune" bpm=88
+  notes C4 C4 C4 D4 | E4/2 D4/2 | C4 E4 D4 D4 | C4/4
+
+# ---------------------------------------------------------------- 3
+unit s3 "3 · Reading the staff" blurb="Read notes on lines and spaces without any help."
+
+lesson l4 "Lesson 4: Lines and Spaces"
+  info "Music is written on a <b>staff</b>: five lines and four spaces between them. A note sits on a line, or in a space. The higher it sits, the higher it sounds." show="E4 G4 B4 D5 F5"
+  info "The notes on the lines, from the bottom: <b>E G B D F</b>. A trick: <b>E</b>very <b>G</b>ood <b>B</b>oy <b>D</b>oes <b>F</b>ine." show="E4 G4 B4 D5 F5"
+  play "Play the line notes, going up." notes="E4 G4 B4 D5 F5"
+  info "The notes in the spaces, from the bottom: <b>F A C E</b>. It spells the word <b>FACE</b>!" show="F4 A4 C5 E5"
+  play "Play the space notes, going up." notes="F4 A4 C5 E5"
+  info "Middle C sits <b>below</b> the staff, on its own little line (a ledger line)." show="C4"
+  read "Check time! A note is drawn on the staff. Which key is it?" pool="E4 G4 B4 F4 A4 C5" count=6
+  play "Hot Cross Buns, read from the staff." title="Your song!" notes="B4 A4 G4 B4 A4 G4 G4 G4 G4 G4 A4 A4 A4 A4 B4 A4 G4"
+
+exercise e14 "Notes on lines"
+  read "The note sits on a line. Press its key!" pool="E4 G4 B4 D5 F5" count=8
+
+exercise e15 "Notes in spaces"
+  read "The note sits in a space. Press its key!" pool="F4 A4 C5 E5" count=8
+
+exercise e16 "Line or space?"
+  read "Lines and spaces mixed. Take your time!" pool="E4 F4 G4 A4 B4 C5 D5 E5 F5" count=10
+
+exercise e17 "Read and play"
+  play "Read the notes from the staff: first the lines, then the spaces." notes="E4 G4 B4 D5 F5 D5 B4 G4 E4 F4 A4 C5 E5 C5 A4 F4"
+
+quiz q3 "Test: Reading the staff"
+  info "Read each note from the staff. The octave matters!" show="C4 D4 E4 F4 G4 A4 B4"
+  read "Low notes: which key is it?" pool="C4 D4 E4 F4 G4 A4" count=6
+  read "Higher notes: which key is it?" pool="B4 C5 D5 E5 F5 G5 A5" count=6
+
+concert c11 "London Bridge" bpm=100
+  notes G4/1.5 A4/.5 G4 F4 | E4 F4 G4/2 | D4 E4 F4/2 | E4 F4 G4/2
+  notes G4/1.5 A4/.5 G4 F4 | E4 F4 G4 D4 | G4 E4 C4/2
+
+concert c12 "Old MacDonald" bpm=100
+  notes C4 C4 C4 G4 | A4 A4 G4/2 | E4 E4 D4 D4 | C4/4
+
+# ---------------------------------------------------------------- 4
+unit s4 "4 · Steps, skips and repeats" blurb="Notes can stay, walk, or jump. Learn to see each move."
+
+lesson l5 "Lesson 5: Stay, Walk, Jump"
+  info "Notes move in three ways. <b>Repeat</b>: the same note again. <b>Step</b>: to the very next white key. <b>Skip</b>: jump over one key (a 3rd). A bigger jump from thumb to little finger is a <b>5th</b>." show="C4 D4 E4 G4"
+  play "Repeat: the same key three times." notes="C4 C4 C4"
+  play "Steps: next door each time." notes="C4 D4 E4 F4 G4"
+  play "Skips: miss one key each time." notes="C4 E4 G4"
+  play "A 5th: from thumb to little finger in one jump!" notes="C4 G4 C4 G4"
+  quiz "Check time! Find the note." pool="C4 D4 E4 F4 G4" count=5
+  play "Twinkle, Twinkle: it starts with a repeat and a big jump." title="Your song!" notes="C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4"
+
+exercise e18 "Steps"
+  play "Walk up and down, one key at a time." notes="E4 F4 G4 A4 G4 F4 E4 D4 C4 D4 E4"
+
+exercise e19 "Skips (3rds)"
+  play "Skip one key. Notice the pattern: skip up, step back, skip up." notes="C4 E4 D4 F4 E4 G4 F4 A4 G4"
+
+exercise e20 "Big leaps (5ths and octaves)"
+  play "Big jumps! Stay relaxed and look where you are going." notes="C4 G4 C5 G4 C4 D4 A4 D5 A4 D4"
+
+exercise e21 "Repeat, step or skip?"
+  play "A tune with all three moves. Watch for the repeats!" notes="E4 E4 F4 G4 G4 E4 C4 E4 G4 G4 F4 E4 D4 D4 C4"
+
+quiz q4 "Test: Steps, skips and repeats"
+  info "Skips and steps will help you find the notes." show="C4 E4 G4 C5"
+  read "Skip notes: C, E, G, C. Which key is it?" pool="C4 E4 G4 C5" count=4
+  quiz "Find the note." pool="D4 F4 A4 B4" count=4
+  ear "Listen. Is it a step, skip or repeat? Play it back!" pool="C4 D4 E4 F4 G4" len=3 count=3
+
+concert c2 "Twinkle Twinkle" bpm=90
+  notes C4 C4 G4 G4 | A4 A4 G4/2 | F4 F4 E4 E4 | D4 D4 C4/2
+
+concert c13 "Lightly Row" bpm=96
+  notes G4 E4 E4/2 | F4 D4 D4/2 | C4 D4 E4 F4 | G4 G4 G4/2
+  notes G4 E4 E4/2 | F4 D4 D4/2 | C4 E4 G4 G4 | C4/4
+
+# ---------------------------------------------------------------- 5
+unit s5 "5 · Rhythm" blurb="Long and short notes: count the beats and keep time."
+
+lesson l6 "Lesson 6: How Long?"
+  info "Every note has a length. Count the beats: a <b>quarter note</b> = 1 beat, a <b>half note</b> = 2 beats, a <b>dotted half note</b> = 3 beats, a <b>whole note</b> = 4 beats." show="C4"
+  play "Quarter notes: tap them evenly. 1 - 1 - 1 - 1." notes="C4 C4 C4 C4"
+  play "A half note: hold the key and count 1-2." notes="C4 C4 E4/2"
+  play "A dotted half note lasts 3 beats: count 1-2-3." notes="C4 D4 E4/3"
+  info "A <b>rest</b> is a silence with a length too. A quarter rest is 1 beat of nothing. Listen to the quiet and keep counting!" show="E4"
+  quiz "Check time! Find the note." pool="C4 D4 E4" count=4
+  play "Jingle Bells (just the start)." title="Your song!" notes="E4 E4 E4/2 E4 E4 E4/2 E4 G4 C4/1.5 D4/.5 E4/4"
+
+exercise e22 "Quarter notes"
+  play "Steady beat! One key for every count." notes="C4 D4 E4 F4 E4 D4 C4 E4 G4 E4 C4"
+
+exercise e23 "Half notes"
+  play "Hold each key for two counts." notes="C4/2 E4/2 G4/2 E4/2 C4/4"
+
+exercise e24 "Dotted half notes"
+  play "Three counts for each long note, then one short step." notes="E4/3 D4 C4/3 D4 E4/3 E4 E4/4"
+
+exercise e25 "Mixed lengths"
+  play "Short, short, long. Count out loud!" notes="C4 C4 D4/2 C4 C4 E4/2 C4 C4 G4 E4 C4/4"
+
+quiz q5 "Test: Rhythm"
+  info "Keep the beat steady while you play: quarter = 1, half = 2, dotted half = 3, whole = 4." show="C4 D4 E4"
+  play "Play this rhythm with the right lengths." notes="C4 C4 D4/2 E4 E4 F4/2 G4/4"
+  quiz "Find the note." pool="C4 D4 E4 F4 G4" count=5
+  read "Which key is it?" pool="C4 E4 G4 D4" count=5
+
+concert c14 "Silent Night" bpm=80
+  notes G4/1.5 A4/.5 G4 | E4/3 | G4/1.5 A4/.5 G4 | E4/3
+  notes D5/2 D5 | B4/3 | C5/2 C5 | G4/3
+  notes A4/2 A4 | C5/1.5 B4/.5 A4 | G4/1.5 A4/.5 G4 | E4/3
+  notes A4/2 A4 | C5/1.5 B4/.5 A4 | G4/1.5 A4/.5 G4 | E4/3
+  notes D5/2 D5 | F5/1.5 D5/.5 B4 | C5/3 | E5/3
+  notes C5 G4 E4 | G4/1.5 F4/.5 D4 | C4/3
+
+concert c3 "Jingle Bells" bpm=110
+  notes E4 E4 E4/2 | E4 E4 E4/2 | E4 G4 C4/1.5 D4/.5 | E4/4
+
+# ---------------------------------------------------------------- 6
+unit s6 "6 · Black keys" blurb="Sharps and flats: the black keys have two names."
+
+lesson l7 "Lesson 7: Sharps and Flats"
+  info "A <b>sharp</b> (♯) means: play the very next key to the <b>right</b>, usually a black key. A <b>flat</b> (♭) means: the next key to the <b>left</b>. So C♯ is the black key right of C." show="C#4"
+  play "Play C, then C♯, then D: three keys right next to each other." notes="C4 C#4 D4"
+  info "One black key has two names! C♯ and D♭ are the <b>same key</b>. Which name you see depends on the song." show="C#4"
+  play "Same key, two names: first F♯, then G♭. Press the black key between F and G." notes="F#4 Gb4"
+  quiz "Check time! Find the black key (♯ = sharp)." pool="C#4 D#4 F#4 G#4 A#4" count=5
+  play "Greensleeves (just the start) uses a G♯." title="Your song!" notes="A4 C5 D5 E5 F5 E5 D5 B4 G4 A4 B4 C5 A4 A4 G#4 A4 B4 G#4"
+
+exercise e4 "Black keys quiz"
+  quiz "Find the black key with this name (♯ = sharp)." pool="C#4 D#4 F#4 G#4 A#4" count=8
+
+exercise e5 "Black key tune"
+  play "Only black keys! F♯ G♯ A♯ C♯ D♯ and back." notes="F#4 G#4 A#4 C#5 D#5 C#5 A#4 G#4 F#4"
+
+exercise e26 "Flats"
+  play "Flats go to the left. Watch for B♭ and E♭!" notes="Bb4 A4 G4 A4 Bb4 Bb4 Bb4 Eb4 D4 Eb4"
+
+exercise e10 "Mixed quiz"
+  quiz "All 12 notes! White and black keys." pool="C4 C#4 D4 D#4 E4 F4 F#4 G4 G#4 A4 A#4 B4" count=12
+
+quiz q6 "Test: Black keys"
+  info "Sharps and flats: find them all!" show="C#4 D#4 F#4 G#4 A#4"
+  quiz "Find the sharp." pool="C#4 D#4 F#4 G#4 A#4" count=5
+  quiz "Find the flat." pool="Db4 Eb4 Gb4 Ab4 Bb4" count=4
+  read "Which black key is drawn?" pool="F#4 C#5 G#4 D#5" count=3
+
+concert c7 "Für Elise (start)" bpm=120
+  notes E5/.5 D#5/.5 E5/.5 D#5/.5 E5/.5 B4/.5 D5/.5 C5/.5 A4/1.5 R/.5
+  notes C4/.5 E4/.5 A4/.5 B4/1.5 R/.5 E4/.5 G#4/.5 B4/.5 C5/1.5
+
+concert c15 "Greensleeves" bpm=100
+  notes A4 | C5/2 D5 | E5/1.5 F5/.5 E5 | D5/2 B4 | G4/1.5 A4/.5 B4 | C5/2 A4 | A4/1.5 G#4/.5 A4 | B4/2 G#4
+  notes E4/2 A4 | C5/2 D5 | E5/1.5 F5/.5 E5 | D5/2 B4 | G4/1.5 A4/.5 B4 | C5/1.5 B4/.5 A4 | G#4/1.5 F#4/.5 G#4 | A4/3
+
+# ---------------------------------------------------------------- 7
+unit s7 "7 · Chords" blurb="Play three notes at once and make your first chords."
+
+lesson l8 "Lesson 8: Your First Chords"
+  info "A <b>chord</b> is three notes played at the same time. Take a note, skip a key, take the next, skip a key, take the next. The <b>C chord</b> is <b>C – E – G</b>: fingers 1, 3 and 5." show="C4 E4 G4" hand="right C4"
+  chord "Press C, E and G together." notes="C4 E4 G4" hand="right C4"
+  info "The <b>F chord</b> is <b>F – A – C</b>. The <b>G chord</b> is <b>G – B – D</b>. Same shape, new place!" show="F4 A4 C5"
+  chord "Press the F chord." notes="F4 A4 C5" hand="right F4"
+  chord "Press the G chord." notes="G4 B4 D5" hand="right G4"
+  play "Now play the C chord one note at a time. This is called an <b>arpeggio</b> (broken chord)." notes="C4 E4 G4 E4 C4"
+  quiz "Check time! Find the note." pool="C4 E4 G4" count=4
+  play "Brahms Lullaby (start): it hops around the C chord." title="Your song!" notes="E4 E4 G4 E4 E4 G4 E4 G4 C5"
+
+exercise e8 "Chords as arpeggios"
+  play "C chord, F chord, G chord, one note at a time." notes="C4 E4 G4 C5 G4 E4 C4 F4 A4 C5 A4 F4 G4 B4 D5 B4 G4"
+
+exercise e27 "The C chord"
+  chord "Press C, E and G together." notes="C4 E4 G4" hand="right C4"
+  chord "Again, with a steady hand." notes="C4 E4 G4" hand="right C4"
+
+exercise e28 "F and G chords"
+  chord "The F chord: F, A, C." notes="F4 A4 C5" hand="right F4"
+  chord "The G chord: G, B, D." notes="G4 B4 D5" hand="right G4"
+
+exercise e29 "Chord changes"
+  chord "C chord." notes="C4 E4 G4" hand="right C4"
+  chord "F chord." notes="F4 A4 C5" hand="right F4"
+  chord "G chord." notes="G4 B4 D5" hand="right G4"
+  chord "Back home: C chord." notes="C4 E4 G4" hand="right C4"
+
+quiz q7 "Test: Chords"
+  info "Chord notes are every other white key: 1-3-5." show="C4 E4 G4"
+  quiz "Find the note." pool="C4 E4 G4 F4 A4 B4 D4" count=4
+  read "Which key is it?" pool="C4 E4 G4 A4 C5 B4 D5" count=4
+  chord "Press the G chord." notes="G4 B4 D5" hand="right G4"
+
+concert c16 "Brahms Lullaby (start)" bpm=84
+  notes E4 E4 G4 | E4 E4 G4 | E4 G4 C5 | B4 A4 A4 | G4/3
+
+concert c6 "When the Saints" bpm=110
+  notes C4 E4 F4 G4/3 | C4 E4 F4 G4/3 | C4 E4 F4 G4/2 E4/2 | C4/2 D4/2 C4/4
+
+# ---------------------------------------------------------------- 8
+unit s8 "8 · Scales" blurb="Climb the C and G major scales with the right fingers."
+
+lesson l9 "Lesson 9: Major Scales"
+  info "A <b>scale</b> is a ladder of notes. Between neighbors there is a <b>whole step</b> (skip a key) or a <b>half step</b> (the very next key, black or white). In C major the half steps are E–F and B–C." show="C4 D4 E4 F4 G4 A4 B4 C5"
+  play "C major, going up. After finger 3, tuck your thumb under to play F. Fingers 1-2-3-1-2-3-4-5." notes="C4 D4 E4 F4 G4 A4 B4 C5" hand="right" fingers="1 2 3 1 2 3 4 5"
+  info "G major uses the same pattern, but it needs one black key: <b>F♯</b>, so the half step is where it should be (F♯ – G)." show="G4 A4 B4 C5 D5 E5 F#5 G5"
+  play "G major, going up." notes="G4 A4 B4 C5 D5 E5 F#5 G5" hand="right" fingers="1 2 3 1 2 3 4 5"
+  quiz "Check time! Find the note." pool="F#5 G5 E5 D5" count=4
+  play "Ode to Joy in G major." title="Your song!" notes="B4 B4 C5 D5 D5 C5 B4 A4 G4 G4 A4 B4 B4 A4 A4"
+
+exercise e30 "C major scale"
+  play "Up and down, with the thumb tuck. Keep the notes even." notes="C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4" hand="right" fingers="1 2 3 1 2 3 4 5 4 3 2 1 3 2 1"
+
+exercise e31 "Half steps and whole steps"
+  play "E to F and B to C are half steps. Feel how close they are." notes="E4 F4 E4 F4 B4 C5 B4 C5"
+
+exercise e9 "G major scale"
+  play "Watch out: this scale has an F♯ (black key)!" notes="G4 A4 B4 C5 D5 E5 F#5 G5 F#5 E5 D5 C5 B4 A4 G4" hand="right" fingers="1 2 3 1 2 3 4 5 4 3 2 1 3 2 1"
+
+exercise e32 "Scale in thirds"
+  play "Skip up, step back: a fancy scale pattern." notes="C4 E4 D4 F4 E4 G4 F4 A4 G4 B4 A4 C5"
+
+quiz q8 "Test: Scales"
+  info "C major and G major. Remember the F♯!" show="G4 A4 B4 C5 D5 E5 F#5 G5"
+  quiz "C scale: find the note." pool="C4 D4 E4 F4 G4 A4 B4 C5" count=4
+  quiz "G scale: find the note." pool="G4 A4 B4 C5 D5 E5 F#5 G5" count=4
+  read "Which key is it?" pool="F#5 G5 E5 B4" count=3
+
+concert c18 "Ode to Joy in G" bpm=84
+  notes B4 B4 C5 D5 | D5 C5 B4 A4 | G4 G4 A4 B4 | B4/1.5 A4/.5 A4/2
+  notes B4 B4 C5 D5 | D5 C5 B4 A4 | G4 G4 A4 B4 | A4/1.5 G4/.5 G4/2
+
+concert c5 "Frère Jacques" bpm=100
+  notes C4 D4 E4 C4 | C4 D4 E4 C4 | E4 F4 G4/2 | E4 F4 G4/2
+  notes G4/.5 A4/.5 G4/.5 F4/.5 E4 C4 | G4/.5 A4/.5 G4/.5 F4/.5 E4 C4 | C4 G4 C4/2 | C4 G4 C4/2
+
+# ---------------------------------------------------------------- 9
+unit s9 "9 · Ear training" blurb="Listen closely and play back what you hear."
+
+lesson l10 "Lesson 10: Listen and Play"
+  info "Good musicians use their <b>ears</b>. Notes that go <b>up</b> sound higher, notes that go <b>down</b> sound lower. Steps sound close together, skips and leaps sound far apart." show="C4 G4"
+  play "Listen as you play: low C, then high G. Hear the difference?" notes="C4 G4"
+  play "Now down: from high to low." notes="G4 C4"
+  ear "Your turn! Listen to two notes, then play them back." pool="C4 D4 E4" len=2 count=2
+  ear "Three notes this time. Listen carefully!" pool="C4 D4 E4 F4 G4" len=3 count=2
+  play "Hot Cross Buns: you can play it by ear too." title="Your song!" notes="E4 D4 C4 E4 D4 C4 C4 C4 C4 C4 D4 D4 D4 D4 E4 D4 C4"
+
+exercise e33 "Echo: two notes"
+  ear "Listen, then echo the two notes." pool="C4 D4 E4 F4 G4" len=2 count=4
+
+exercise e34 "Echo: three notes"
+  ear "Three notes. Hum them in your head first!" pool="C4 D4 E4 F4 G4" len=3 count=4
+
+exercise e35 "Higher or lower?"
+  ear "Far apart notes are easy to hear: high or low?" pool="C4 G4 C5" len=2 count=4
+
+exercise e36 "Steps and skips by ear"
+  ear "Listen for steps and skips, then play the tune." pool="C4 D4 E4 G4 A4" len=4 count=3
+
+quiz q9 "Test: Ear training"
+  info "Listen carefully. Each tune plays once, then you play it back." show="C4 D4 E4 F4 G4"
+  ear "Two notes." pool="C4 E4 G4 C5" len=2 count=3
+  ear "Three notes." pool="C4 D4 E4 F4 G4" len=3 count=4
+  ear "Four notes." pool="C4 D4 E4 F4 G4 A4" len=4 count=3
+
+concert c19 "Hot Cross Buns" bpm=96
+  notes E4 D4 C4/2 | E4 D4 C4/2
+  notes C4/.5 C4/.5 C4/.5 C4/.5 D4/.5 D4/.5 D4/.5 D4/.5 | E4 D4 C4/2
+
+concert c20 "Twinkle in G" bpm=90
+  notes G4 G4 D5 D5 | E5 E5 D5/2 | C5 C5 B4 B4 | A4 A4 G4/2
+
+# ---------------------------------------------------------------- 10
+unit s10 "10 · Moving around" blurb="Slide your hand to new places and play bigger songs."
+
+lesson l11 "Lesson 11: Moving Your Hand"
+  info "So far your thumb stayed on C. Now we <b>move</b>! Lift your hand and place your thumb on <b>G</b>. The five fingers now play <b>G A B C D</b>." show="G4 A4 B4 C5 D5" hand="right G4"
+  play "Thumb on G. Play up the five notes." notes="G4 A4 B4 C5 D5" hand="right G4"
+  play "Back in the old C position: C D E F G. Then slide to G and go up again." notes="C4 D4 E4 F4 G4 G4 A4 B4 C5 D5"
+  read "Check time! Which key is it?" pool="G4 A4 B4 C5 D5" count=4
+  play "Mary Had a Little Lamb, now starting on B in the G position." title="Your song!" notes="B4 A4 G4 A4 B4 B4 B4 A4 A4 A4 B4 D5 D5"
+
+exercise e37 "From C to G position"
+  play "Play five notes, lift, slide your thumb to G, play five more." notes="C4 D4 E4 F4 G4 G4 A4 B4 C5 D5" fingers="1 2 3 4 5 1 2 3 4 5"
+
+exercise e38 "Hand leaps"
+  play "Big leaps up and down. Watch the keys, trust your hand." notes="C4 G4 C5 G4 D4 A4 D5 A4 E4 B4 E5 B4"
+
+exercise e39 "Read in two positions"
+  read "Notes from both hand positions. Keep your eyes on the staff!" pool="C4 D4 E4 F4 G4 A4 B4 C5 D5" count=10
+
+exercise e40 "High and low"
+  play "Climb to the top of the range, then back to the bottom." notes="C4 E4 G4 C5 E5 G5 A5 G5 E5 C5 G4 E4 C4"
+
+quiz q10 "Test: Moving around"
+  info "The whole range from C4 to A5. Find, read and listen!" show="C4 G4 C5 A5"
+  read "Read the note." pool="A4 B4 C5 D5 E5 F5 G5 A5" count=4
+  quiz "Find the note." pool="A4 B4 C5 D5 E5 F5 G5 A5" count=4
+  ear "Listen and play back." pool="G4 A4 B4 C5 D5" len=3 count=3
+
+concert c4 "Happy Birthday" bpm=100
+  notes G4/.75 G4/.25 A4 G4 C5 B4/2
+  notes G4/.75 G4/.25 A4 G4 D5 C5/2
+  notes G4/.75 G4/.25 G5 E5 C5 B4 A4
+  notes F5/.75 F5/.25 E5 C5 D5 C5/2
+
+concert c17 "Mary Had a Little Lamb (G position)" bpm=96
+  notes B4 A4 G4 A4 | B4 B4 B4/2 | A4 A4 A4/2 | B4 D5 D5/2
+  notes B4 A4 G4 A4 | B4 B4 B4 B4 | A4 A4 B4 A4 | G4/4
