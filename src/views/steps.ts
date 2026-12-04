@@ -50,6 +50,7 @@ export function runSteps(def: Guided) {
       case 'slide': return showSlide(s);
       case 'walk': return showWalk(s);
       case 'octave': return showOctave(s);
+      case 'near': return showNear(s);
       case 'quiz': case 'read': return showAsk(s);
       case 'ear': return showEar(s);
     }
@@ -101,6 +102,31 @@ export function runSteps(def: Guided) {
       if (locked) return;
       if (sameNote(m, keyOf(f))) { locked = true; flash(m, 'good'); fb('Yes! ✓', 'good'); n++; later(ask, 500); }
       else { run.mistakes++; wrong++; flash(m, 'bad'); fb(`That was ${noteName(m)}. Which finger is number ${f}?`, 'bad'); if (wrong >= 2) setTargets([keyOf(f)]); }
+    };
+  }
+
+  // near: a note is shown on the staff; play the white key 1 (or 2) steps above or below it. Trains finding a note from its neighbour.
+  function showNear(s: Extract<Step, { type: 'near' }>) {
+    let n = 0, last = -1, cur = 0, up = true, wrong = 0, locked = false;
+    const word = s.steps === 1 ? 'one key' : `${s.steps} keys`;
+    const aim = () => WHITES[wIdx(cur) + (up ? s.steps : -s.steps)];
+    const ask = () => {
+      if (n >= s.count) return next();
+      do { cur = pick(s.pool); } while (cur === last && s.pool.length > 1);
+      last = cur; wrong = 0; locked = false; setTargets([]); setHand(null);
+      up = s.dir === 'up' ? true : s.dir === 'down' ? false : Math.random() < 0.5;
+      panel(`<div class="row"><div class="grow"><h2>Neighbour ${n + 1}/${s.count}</h2><p>${s.text}</p>
+        <p>Play the white key <b>${word} ${up ? 'to the right ➡' : 'to the left ⬅'}</b> of this note.</p><div class="staff" id="staff"></div><div id="fb"></div></div></div>${dots()}`);
+      mountStaff($('#staff'), [cur], -1, 0, true);
+      flash(cur, 'good', 900);
+    };
+    $('#kb').classList.add('nolabels');
+    ask();
+    state.handler = (m) => {
+      if (locked) return;
+      if (sameNote(m, aim())) { locked = true; flash(m, 'good'); fb(`Yes! That is ${noteName(m)} ✓`, 'good'); n++; later(ask, 700); return; }
+      run.mistakes++; wrong++; flash(m, 'bad'); fb(`That was ${noteName(m)}. Start from the note on the staff and move ${word} ${up ? 'right' : 'left'}.`, 'bad');
+      if (wrong >= 2) setTargets([aim()]);
     };
   }
 

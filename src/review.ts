@@ -12,14 +12,14 @@ export interface ReviewInput {
   maxItems?: number;
 }
 
-const QUESTION = new Set<Step['type']>(['quiz', 'read', 'ear', 'finger', 'octave']);
+const QUESTION = new Set<Step['type']>(['quiz', 'read', 'ear', 'finger', 'octave', 'near']);
 const isGuided = (x: Item): x is Guided => x.kind !== 'concert';
 
 /** Up to 2 short steps from an item: questions with fewer repeats, or (if it has none) its first short play step. */
 export function sampleSteps(item: Guided): Step[] {
   const q = item.steps.filter((s) => QUESTION.has(s.type)).slice(0, 2).map((s): Step => {
     if (s.type === 'ear') return { ...s, count: Math.min(s.count, 2) };
-    if (s.type === 'quiz' || s.type === 'read' || s.type === 'finger' || s.type === 'octave') return { ...s, count: Math.min(s.count, 3) };
+    if (s.type === 'quiz' || s.type === 'read' || s.type === 'finger' || s.type === 'octave' || s.type === 'near') return { ...s, count: Math.min(s.count, 3) };
     return s;
   });
   if (q.length) return q;

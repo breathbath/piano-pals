@@ -33,6 +33,10 @@ exercise e6 "Steps and repeats"
 exercise e42 "Which finger?"
   finger "Look at the glowing finger on the hand. Which key is under it?" hand="right C4" count=10
 
+exercise e58 "Next door"
+  near "Find a note from its neighbour." pool="D4 E4 F4" dir=both steps=1 count=8
+  near "Now skip one key." pool="C4 D4 E4" dir=up steps=2 count=6
+
 exercise e43 "Finger patterns" optional
   play "Two fingers back and forth: 1-2-1-2." notes="C4 D4 C4 D4 C4 D4 C4" hand="right" fingers="1 2 1 2 1 2 1"
   play "Now 1-3-5, the hand stays still." notes="C4 E4 G4 E4 C4" hand="right" fingers="1 3 5 3 1"
@@ -76,6 +80,9 @@ lesson l13 "Lesson 13: Slide your hand"
 
 exercise e1 "Note finder"
   quiz "Find the note as fast as you can." pool="C4 D4 E4 F4 G4 A4 B4 C5" count=10
+
+exercise e59 "Neighbours all over" optional
+  near "Left or right? Read the arrow." pool="D4 E4 F4 G4 A4 B4" dir=both steps=1 count=10
 
 exercise e47 "Hop and slide"
   play "Fingers 1-3-5, then slide and do it again!" notes="C4 E4 G4 G4 B4 D5" hand="right" fingers="1 3 5 1 3 5"

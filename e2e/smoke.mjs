@@ -171,6 +171,26 @@ for (let i = 0; i < 40 && !(await page.locator('#nextItem').count()); i++) {
 ok(octDone >= 12 && (await page.locator('#nextItem').count()) === 1, `octave game finished with the right octave keys (${octDone} answers)`);
 await page.click('#homeBtn');
 
+// neighbour drill: play the white key 1-2 steps right/left of the shown note
+await page.locator('.skill[data-skill="s1"]').click();
+await page.locator('.node[data-id="e58"]').click();
+let nearDone = 0;
+const WH = [0, 2, 4, 5, 7, 9, 11];
+for (let i = 0; i < 40 && !(await page.locator('#nextItem').count()); i++) {
+  const info = await page.evaluate(() => {
+    const txt = document.querySelector('#panel')?.textContent ?? '';
+    return { label: document.querySelector('#staff svg text:last-of-type')?.textContent ?? '', right: /to the right/.test(txt), two: /2 keys/.test(txt) };
+  });
+  const m = /^([A-G])(\d)$/.exec(info.label);
+  if (m) {
+    const pc = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]], idx = WH.indexOf(pc) + 7 * (+m[2] + 1) + (info.right ? 1 : -1) * (info.two ? 2 : 1);
+    await page.locator(`.key[data-m="${WH[((idx % 7) + 7) % 7] + 12 * Math.floor(idx / 7)}"]`).click({ force: true }); nearDone++;
+  }
+  await page.waitForTimeout(800);
+}
+ok(nearDone >= 14 && (await page.locator('#nextItem').count()) === 1, `neighbour drill finished (${nearDone} answers)`);
+await page.click('#homeBtn');
+
 // review: a card on the home screen offers a warm-up from finished items, with links back to lessons
 ok((await page.locator('.review [data-warm]').count()) === 1, 'home offers a warm-up');
 ok((await page.locator('.review .chip').count()) >= 1, 'warm-up card links to lessons');
