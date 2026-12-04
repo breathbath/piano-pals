@@ -27,7 +27,7 @@ body[data-view=concert] #panel{flex:none;max-height:34%}
 @media (orientation:portrait) and (max-width:700px){#rotate{display:flex}}
 
 .staff{background:linear-gradient(#fffef8,#fbf6e6);border-radius:18px;overflow-x:auto;overflow-y:hidden;max-width:100%;margin:8px 0;line-height:0;box-shadow:0 8px 18px #0004,inset 0 0 0 2px #ffffffaa}
-.key span small{font-size:9px;opacity:.7}
+.key span small{font-size:12px;font-weight:900;opacity:.9}
 .many .key.white{font-size:10px;padding-bottom:4px}
 .many .key.black span{display:none}
 .many .key i{font-size:9px}

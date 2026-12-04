@@ -28,6 +28,10 @@ lesson <id> "<title>"          # or: exercise <id> "<title>"  or: quiz <id> "<ti
 - `quiz`: "play the note named X" without hints (any octave counts); `count` questions.
 - `read`: a note is drawn on the staff without its name; the learner presses it. `read "<text>" pool="C4 E4 G4" count=6`. The octave matters (a C5 is not a C4).
 - `ear`: the app plays a short random tune made from `pool`; the learner plays it back. `ear "<text>" pool="C4 D4 E4" len=3 count=4` (`len` notes per tune, `count` tunes).
+- `finger`: a finger number glows on the drawn hand, the learner presses the key under it. `finger "<text>" hand="right C4" count=10` (`hand` = side + the key under the thumb, or the little finger for the left hand).
+- `slide`: an animated hand that glides between positions (loops until Next). `slide "<text>" hand="right" stops="C4 G4 C4" caps="caption 1|caption 2|caption 3" title="Watch the hand"`.
+- Bonus exercises: add `optional` after the title (`exercise e43 "Finger patterns" optional`). They are drawn dashed on the skill path, never count for "skill done" or the "Next!" marker, and offer a "Skip this bonus" button. Use them for extra practice.
+- Notes below middle C (all notes of a tune < C4) are drawn on the bass clef automatically; use `hand="left C3"` for the left hand.
 - `chord`: press all the notes together, in any order. `chord "<text>" notes="C4 E4 G4" hand="right C4"`.
 - Optional on `info` and `play`: `hand="right C4"` (or `"left"`, `"left C3"`) = which hand, and where the thumb (right) / little finger (left) rests;
   `fingers="1 2 3 1 2 3 4 5"` = finger (1 thumb ... 5 little) for every note, so the drawn hand follows real fingering (scales etc.).

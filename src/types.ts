@@ -12,6 +12,8 @@ export type Step =
   | ({ type: 'info'; text: string; show?: number[] } & HandOpts)
   | ({ type: 'play'; text: string; title?: string; notes: number[] } & HandOpts)
   | ({ type: 'chord'; text: string; title?: string; notes: number[] } & HandOpts)
+  | { type: 'finger'; text: string; side: Side; pos: number; count: number }   // a finger number is shown -> press the key under it
+  | { type: 'slide'; text: string; title?: string; side: Side; stops: number[]; caps: string[] } // animated hand moving between positions
   | { type: 'quiz'; text: string; pool: number[]; count: number }   // note name shown -> press the key
   | { type: 'read'; text: string; pool: number[]; count: number }   // note drawn on the staff -> press the key
   | { type: 'ear'; text: string; pool: number[]; len: number; count: number }; // listen to a short tune -> play it back
@@ -20,7 +22,8 @@ export interface Unit { id: string; title: string; blurb: string }
 
 export type ItemKind = 'lesson' | 'exercise' | 'quiz' | 'concert';
 
-interface ItemBase { id: string; title: string; unit: Unit | null }
+/** optional = a bonus: extra practice that can be skipped (never blocks anything) */
+interface ItemBase { id: string; title: string; unit: Unit | null; optional?: boolean }
 export interface Guided extends ItemBase { kind: 'lesson' | 'exercise' | 'quiz'; steps: Step[] }
 export interface Concert extends ItemBase { kind: 'concert'; bpm: number; notes: NoteLen[]; hand?: HandSpec; fingers?: number[] }
 export type Item = Guided | Concert;

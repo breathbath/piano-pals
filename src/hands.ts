@@ -2,11 +2,11 @@
 import { $ } from './dom';
 import { placeHand } from './fingering';
 import { WHITES, wIdx } from './keyboard';
-import { isBlack, noteName } from './music';
+import { isBlack, noteLabel } from './music';
 import { state, type HandView } from './state';
 import type { HandOpts, Side } from './types';
 
-const FINGER = ['', 'thumb', 'index', 'middle', 'ring', 'little'];
+export const FINGER = ['', 'thumb', 'index', 'middle', 'ring', 'little'];
 const sideName = (x: Side) => (x === 'left' ? 'Left' : 'Right');
 
 /** Which finger plays notes[i], and where the hand sits. */
@@ -30,7 +30,7 @@ export function handRest(opts: HandOpts, notes?: number[]): HandView | null {
   const side: Side = opts.hand?.side || 'right';
   const pos = opts.hand && opts.hand.pos != null ? opts.hand.pos : notes && notes.length ? Math.min(...notes) : null;
   if (pos == null || isBlack(pos)) return null;
-  return { side, wpos: wIdx(pos), active: null, tip: `${sideName(side)} hand: ${side === 'right' ? 'thumb (1)' : 'little finger (5)'} on ${noteName(pos)}` };
+  return { side, wpos: wIdx(pos), active: null, tip: `${sideName(side)} hand: ${side === 'right' ? 'thumb (1)' : 'little finger (5)'} on ${noteLabel(pos)}` };
 }
 
 /** Quiz questions: the hand sits over the quiz notes if they fit under five white keys, otherwise it moves so the asked note is under the middle finger. */
@@ -38,7 +38,8 @@ export function handForQuiz(cur: number, pool: number[]): HandView | null {
   const idx = pool.map(wIdx), lo = Math.min(...idx), hi = Math.max(...idx);
   const wpos = Math.max(0, Math.min(WHITES.length - 5, hi - lo <= 4 ? lo : wIdx(cur) - 2)), col = wIdx(cur) - wpos;
   if (col < 0 || col > 4) return null;
-  return { side: 'right', wpos, active: col + 1, tip: `Right hand · finger ${col + 1} (${FINGER[col + 1]})` };
+  const side: Side = Math.max(...pool) < 60 ? 'left' : 'right', f = side === 'right' ? col + 1 : 5 - col; // notes below middle C = left hand
+  return { side, wpos, active: f, tip: `${sideName(side)} hand · finger ${f} (${FINGER[f]})` };
 }
 
 // hand.png: a right hand seen from the player's seat, drawn in Figma. Finger positions inside the picture (pixels):
@@ -52,8 +53,7 @@ export function applyHand() {
   const spec = state.handSpec, on = !!(state.hands && spec), kb = $('#kb'), el = $('#hand');
   kb.classList.toggle('handon', on);
   const tip = document.getElementById('handtip'); if (tip) tip.textContent = on ? spec!.tip : '';
-  el.innerHTML = '';
-  if (!on || !spec) return;
+  if (!on || !spec) { el.innerHTML = ''; return; }
   // A picture of a curled right hand (thumb on the left); the left hand is the same picture mirrored. Index finger over the 2nd key, thumb over the 1st.
   const n = WHITES.length, kp = kb.clientWidth / n, H = kb.clientHeight, W = 5 * kp, I = HAND_IMG, s = kp / I.per, mir = spec.side === 'left';
   const ix = 1.5 * kp - I.x0 * s, iy = H * 0.3 - I.top * s, fade0 = H * 0.72, a = spec.active, F = I.fing;
@@ -67,5 +67,8 @@ export function applyHand() {
   }
   const lx = ix + 235 * s, ly = iy + 300 * s; // which hand: written on the back of the hand
   g += `<text x="${mir ? W - lx : lx}" y="${ly}" text-anchor="middle" font-size="${Math.max(12, kp * .3)}" font-weight="800" letter-spacing="1" fill="#fff" style="paint-order:stroke;stroke:#a8764f;stroke-width:2.5px;stroke-linejoin:round">${mir ? 'LEFT' : 'RIGHT'}</text>`;
-  el.innerHTML = `<svg style="position:absolute;left:${spec.wpos * kp}px;top:0;overflow:visible" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`;
+  // the same picture is reused when the hand only moves, so the move is animated (CSS transition on left)
+  const old = el.querySelector('svg');
+  if (old) { old.setAttribute('width', String(W)); old.setAttribute('height', String(H)); old.setAttribute('viewBox', `0 0 ${W} ${H}`); old.innerHTML = g; old.style.left = `${spec.wpos * kp}px`; return; }
+  el.innerHTML = `<svg style="position:absolute;left:${spec.wpos * kp}px;top:0;overflow:visible;transition:left .6s ease" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`;
 }

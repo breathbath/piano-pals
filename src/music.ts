@@ -1,6 +1,8 @@
 // Music theory helpers and keyboard range.
 export const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 export const noteName = (m: number) => NAMES[m % 12];
+/** letter + octave number (C3, C4, E4): tells apart the same note in different octaves */
+export const noteLabel = (m: number) => NAMES[m % 12] + (Math.floor(m / 12) - 1);
 const BLACK_PCS = [1, 3, 6, 8, 10];
 export const isBlack = (m: number) => BLACK_PCS.includes(m % 12);
 export const isSharp = isBlack;

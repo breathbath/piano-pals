@@ -60,3 +60,8 @@
 .node .ok{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--mint);color:var(--navy);font:800 14px/22px var(--head);text-align:center;box-shadow:0 2px 0 var(--mint-d)}
 .node .nstars em{font:700 12px var(--body);font-style:normal;opacity:.7;letter-spacing:0}
 .node.todo .dot{opacity:.7;filter:saturate(.7)}
+
+/* bonus (optional) items: a dashed ring and a small tag, so they read as "extra, skip if you like" */
+.node.bonus .dot{outline:3px dashed #ffe27a;outline-offset:3px}
+.node .bn{display:block;font:800 10px var(--head);font-style:normal;letter-spacing:1px;text-transform:uppercase;color:#ffe27a}
+.lg.bonus{background:none;outline:2px dashed #ffe27a;outline-offset:-2px}

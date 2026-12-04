@@ -1,11 +1,12 @@
 // Guided steps: info / play (waits for each right note) / chord / quiz (name -> key) / read (staff -> key) / ear (hear -> play back).
 import { audio, tone } from '../audio';
 import { $ } from '../dom';
-import { handFor, handForQuiz, handRest, setHand } from '../hands';
+import { FINGER, handFor, handForQuiz, handRest, setHand } from '../hands';
 import { sameNote } from '../input';
-import { flash, keyEls, setTargets } from '../keyboard';
+import { WHITES, flash, keyEls, setTargets, wIdx } from '../keyboard';
 import { nav } from '../nav';
 import { noteName, pick } from '../music';
+import type { HandView } from '../state';
 import { persist, recordResult, state } from '../state';
 import { mountStaff } from '../staff';
 import type { Guided, Step } from '../types';
@@ -27,12 +28,17 @@ export const stars = (mistakes: number) => (mistakes <= 1 ? 3 : mistakes <= 4 ? 
 
 export function runSteps(def: Guided) {
   const run = { i: 0, mistakes: 0 };
-  const dots = () => `<div class="dots">${def.steps.map((_, k) => (k < run.i ? '●' : k === run.i ? '◉' : '○')).join(' ')}</div>`;
+  const dots = () => `<div class="dots">${def.steps.map((_, k) => (k < run.i ? '●' : k === run.i ? '◉' : '○')).join(' ')}</div>${def.optional && run.i === 0 ? '<button id="skipBonus" class="alt skipbonus">Skip this bonus ▶▶</button>' : ''}`;
   const next = () => { run.i++; show(); };
   const fb = (t: string, cls?: string) => { const f = document.getElementById('fb'); if (f) { f.textContent = t; f.className = cls || ''; } };
   const pcKeys = (n: number) => Object.keys(keyEls).map(Number).filter((k) => k % 12 === n % 12);
 
   function show() {
+    render();
+    const sk = document.getElementById('skipBonus'); if (sk) sk.onclick = () => nav.next(def, true);
+  }
+
+  function render() {
     const s = def.steps[run.i];
     setView('lesson', def.title); setTargets([]);
     if (!s) return finish();
@@ -40,6 +46,8 @@ export function runSteps(def: Guided) {
       case 'info': return showInfo(s);
       case 'play': return showPlay(s);
       case 'chord': return showChord(s);
+      case 'finger': return showFinger(s);
+      case 'slide': return showSlide(s);
       case 'quiz': case 'read': return showAsk(s);
       case 'ear': return showEar(s);
     }
@@ -72,6 +80,41 @@ export function runSteps(def: Guided) {
         else { setTargets([s.notes[idx]]); setHand(handFor(s, s.notes, idx)); }
       } else { run.mistakes++; flash(m, 'bad'); fb(`That was ${noteName(m)}. Look for the glowing ${noteName(t)}.`, 'bad'); }
     };
+  }
+
+  // finger: a finger number glows on the drawn hand, press the key under it (no note names: it trains the hand, not the eyes)
+  function showFinger(s: Extract<Step, { type: 'finger' }>) {
+    const base = wIdx(s.pos), right = s.side === 'right', keyOf = (f: number) => WHITES[base + (right ? f - 1 : 5 - f)];
+    let n = 0, last = 0, f = 1, wrong = 0, locked = false;
+    const ask = () => {
+      if (n >= s.count) return next();
+      do { f = 1 + Math.floor(Math.random() * 5); } while (f === last);
+      last = f; wrong = 0; locked = false; setTargets([]);
+      const view: HandView = { side: s.side, wpos: base, active: f, tip: `${right ? 'Right' : 'Left'} hand · finger ${f} (${FINGER[f]})` };
+      panel(`<div class="row"><div class="grow"><h2>Finger ${n + 1}/${s.count}</h2><p>${s.text}</p><p>Press the key under finger <b class="bigf">${f}</b> (${FINGER[f]}).</p><div id="fb"></div></div></div>${dots()}`);
+      setHand(view);
+    };
+    ask();
+    state.handler = (m) => {
+      if (locked) return;
+      if (sameNote(m, keyOf(f))) { locked = true; flash(m, 'good'); fb('Yes! ✓', 'good'); n++; later(ask, 500); }
+      else { run.mistakes++; wrong++; flash(m, 'bad'); fb(`That was ${noteName(m)}. Which finger is number ${f}?`, 'bad'); if (wrong >= 2) setTargets([keyOf(f)]); }
+    };
+  }
+
+  // slide: the hand glides from one position to the next, over and over, with a few words under it
+  function showSlide(s: Extract<Step, { type: 'slide' }>) {
+    panel(`<div class="row"><div class="grow"><h2>${s.title || 'Watch the hand'}</h2><p>${s.text}</p><p class="cap" id="cap">&nbsp;</p></div>
+      <div class="side"><button id="go">Next ▶</button></div></div>${dots()}`);
+    $('#go').onclick = next;
+    let k = 0;
+    const move = () => {
+      const pos = s.stops[k % s.stops.length], w = wIdx(pos);
+      setTargets(WHITES.slice(w, w + 5)); setHand({ side: s.side, wpos: w, active: null, tip: '' });
+      const cap = document.getElementById('cap'); if (cap) cap.textContent = s.caps[k % s.caps.length] || '';
+      tone(pos, 0.5); k++; later(move, 2300);
+    };
+    move();
   }
 
   // chord: press every note of the chord, in any order

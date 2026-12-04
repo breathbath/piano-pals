@@ -80,7 +80,7 @@ export function parseContent(text: string): Parsed {
         if (!curSkill) { curSkill = { id: '', title: '', blurb: '', items: [] }; skills.push(curSkill); }
         const unit: Unit | null = curSkill.id ? curSkill : null;
         if (kw === 'lesson' || kw === 'exercise' || kw === 'quiz') {
-          cur = { kind: kw, id, title, unit, steps: [] } as Guided;
+          cur = { kind: kw, id, title, unit, steps: [], optional: pos[2]?.str === 'optional' || undefined } as Guided;
         } else if (kw === 'concert') {
           const bpm = +(opt.bpm || 90); if (!(bpm > 0)) throw new Error('bpm must be a number');
           cur = { kind: 'concert', id, title, unit, bpm, notes: [], hand: opt.hand ? parseHand(opt.hand) : undefined } as Concert;
@@ -106,10 +106,16 @@ export function parseContent(text: string): Parsed {
       } else if (kw === 'quiz' || kw === 'read') {
         if (!opt.pool) throw new Error(`${kw} needs pool="..."`);
         cur.steps.push({ type: kw, text: text1, pool: justNotes(opt.pool), count: +(opt.count || 8) });
+      } else if (kw === 'finger') {
+        const h = hand ?? { side: 'right' as const, pos: null }; if (h.pos == null) throw new Error('finger needs hand="right C4" (side and the note under the thumb / little finger)');
+        cur.steps.push({ type: 'finger', text: text1, side: h.side, pos: h.pos, count: +(opt.count || 10) });
+      } else if (kw === 'slide') {
+        if (!opt.stops) throw new Error('slide needs stops="C4 G4 ..."');
+        cur.steps.push({ type: 'slide', text: text1, title: opt.title, side: hand?.side || 'right', stops: justNotes(opt.stops), caps: (opt.caps || '').split('|').map((x) => x.trim()).filter(Boolean) });
       } else if (kw === 'ear') {
         if (!opt.pool) throw new Error('ear needs pool="..."');
         cur.steps.push({ type: 'ear', text: text1, pool: justNotes(opt.pool), len: +(opt.len || 3), count: +(opt.count || 4) });
-      } else throw new Error(`unknown step "${kw}" (use info, play, chord, quiz, read or ear)`);
+      } else throw new Error(`unknown step "${kw}" (use info, play, chord, finger, slide, quiz, read or ear)`);
     } catch (e) { err(ln, (e as Error).message); }
   });
 

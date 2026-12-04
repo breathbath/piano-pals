@@ -6,6 +6,7 @@ import { sameNote } from '../input';
 import { flash, keyEls, setTargets } from '../keyboard';
 import { nav } from '../nav';
 import { bindSpeed, speedControl } from '../speed';
+import { BOTTOM_LINE, isBass } from '../staff';
 import { HIGH, LOW, diatonic, isBlack, isSharp, noteName } from '../music';
 import { persist, recordResult, state } from '../state';
 import type { Concert } from '../types';
@@ -46,6 +47,7 @@ export function runConcert(song: Concert) {
     let b = 0; const notes: Ev[] = []; // R (rest, m = null) only advances time
     for (const [m, d] of song.notes) { if (m !== null) notes.push({ m, t: b * beat, d: d * beat, st: 0 }); b += d; }
     const midis = notes.map((n) => n.m); let lastK = -2;
+    const bass = isBass(midis), bottom = bass ? BOTTOM_LINE.bass : BOTTOM_LINE.treble;
     // Notes are sorted by time, so each frame only walks the notes that can be on screen (lo..hi) instead of the whole song.
     let lo = 0, open = 0; // lo: first note that may still be visible; open: first note not yet hit / missed / played
     let t0 = performance.now() / 1000 + lead; const win = state.input === 'mic' ? 0.6 : 0.35;
@@ -102,7 +104,7 @@ export function runConcert(song: Concert) {
         if (!n.st && n.t - now < 1 && n.t - now > -win) soon.push(n.m);
         if (staffMode) {
           const x = hitX + (n.t - now) * sx; if (x < -30 || x > W + 30) continue;
-          const p = diatonic(n.m) - 30, y = yP(p), col = n.st === 1 ? '#2fa56c' : n.st === 2 ? '#bbb' : '#222';
+          const p = diatonic(n.m) - bottom, y = yP(p), col = n.st === 1 ? '#2fa56c' : n.st === 2 ? '#bbb' : '#222';
           ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2;
           for (let q = -2; q >= p; q -= 2) { ctx.beginPath(); ctx.moveTo(x - gap, yP(q)); ctx.lineTo(x + gap, yP(q)); ctx.stroke(); }
           for (let q = 10; q <= p; q += 2) { ctx.beginPath(); ctx.moveTo(x - gap, yP(q)); ctx.lineTo(x + gap, yP(q)); ctx.stroke(); }
@@ -133,7 +135,7 @@ export function runConcert(song: Concert) {
       }
       if (staffMode) { // clef area hides notes that already passed; then the "play now" line
         ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, clefW, H); staffLines(0, clefW);
-        ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.font = `${gap * 6.6}px 'Noto Music','Apple Symbols','Segoe UI Symbol',serif`; ctx.fillText('\u{1D11E}', 4, yb + gap * 0.8);
+        ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.font = `${gap * 6.6}px 'Noto Music','Apple Symbols','Segoe UI Symbol',serif`; if (bass) ctx.fillText('\u{1D122}', 6, yb - gap * 1.2); else ctx.fillText('\u{1D11E}', 4, yb + gap * 0.8);
         ctx.fillStyle = '#ffd23faa'; ctx.fillRect(hitX - 2, 0, 4, H);
       } else { // "play now" line: a note is played when it touches this line (right above the keys)
         const gl = ctx.createLinearGradient(0, H - 34, 0, H); gl.addColorStop(0, '#ffd23f00'); gl.addColorStop(1, '#ffd23f55');

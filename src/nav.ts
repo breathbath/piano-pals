@@ -7,6 +7,6 @@ export const nav = {
   /** start a lesson / exercise / quiz / concert */
   run: (_item: Item): void => {},
   /** open the item after `item` inside its skill (or the skill page when it was the last one) */
-  next: (_item: Item): void => {},
+  next: (_item: Item, _skipBonus?: boolean): void => {},
   renderHome: (): void => {},
 };

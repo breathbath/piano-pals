@@ -6,7 +6,7 @@ export interface Progress { seen: number; total: number; stars: number; maxStars
 
 export function progressOf(items: Item[]): Progress {
   const seen = items.filter((x) => isSeen(x.id)).length;
-  return { seen, total: items.length, stars: items.reduce((t, x) => t + starsOf(x.id), 0), maxStars: items.length * 3, done: items.length > 0 && seen === items.length };
+  return { seen, total: items.length, stars: items.reduce((t, x) => t + starsOf(x.id), 0), maxStars: items.length * 3, done: items.length > 0 && items.filter((x) => !x.optional).every((x) => isSeen(x.id)) };
 }
 export const skillProgress = (s: Skill) => progressOf(s.items);
 
@@ -18,7 +18,7 @@ export function byKind(s: Skill): { kind: ItemKind; items: Item[]; progress: Pro
 }
 
 /** First item not visited yet (a suggestion only, never a gate). */
-export const firstUnseen = (items: Item[]) => items.find((x) => !isSeen(x.id));
+export const firstUnseen = (items: Item[]) => items.find((x) => !x.optional && !isSeen(x.id));
 export const firstUnfinishedSkill = (skills: Skill[]) => skills.find((s) => !skillProgress(s).done);
 
 export const KIND_LABEL: Record<ItemKind, string> = { lesson: 'Lesson', exercise: 'Practice', quiz: 'Quiz', concert: 'Concert' };

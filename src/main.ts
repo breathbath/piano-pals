@@ -23,9 +23,9 @@ nav.home = goHome;
 nav.openSkill = openSkill;
 nav.renderHome = renderHome;
 nav.run = (item) => { if (item.kind === 'concert') runConcert(item); else runSteps(item); };
-nav.next = (item) => {
+nav.next = (item, skipBonus = false) => {
   const skill = skillOf(item); if (!skill) return goHome();
-  const nxt = skill.items[skill.items.indexOf(item) + 1];
+  const nxt = skill.items.slice(skill.items.indexOf(item) + 1).find((x) => !(skipBonus && x.optional));
   if (nxt) nav.run(nxt); else openSkill(skill.id);
 };
 

@@ -26,10 +26,10 @@ export function drawSkillPath(skill: Skill) {
   staff += `<text class="clef" x="${off + 12}" y="${BOT + 20}">\u{1D11E}</text>`;
 
   const nodes = list.map((x, i) => {
-    const seen = isSeen(x.id), cls = x === next ? 'next' : seen ? 'done' : 'todo';
+    const seen = isSeen(x.id), cls = (x === next ? 'next' : seen ? 'done' : 'todo') + (x.optional ? ' bonus' : '');
     return `<button class="node k-${x.kind} ${cls}" style="left:${off + xs[i]}px" data-kind="${x.kind}" data-id="${x.id}" aria-label="${KIND_LABEL[x.kind]}: ${escapeHtml(x.title)}${seen ? ' (visited)' : ' (not visited yet)'}">
       <span class="dot" style="top:${ny(i) - DOT / 2}px">${KIND_ICON[x.kind]}${seen ? '<span class="ok">✓</span>' : ''}${x === next ? '<span class="here">Next!</span>' : ''}</span>
-      <span class="nm" style="top:${BOT + 16}px">${escapeHtml(shortTitle(x))}</span>
+      <span class="nm" style="top:${BOT + 16}px">${x.optional ? '<i class="bn">bonus</i>' : ''}${escapeHtml(shortTitle(x))}</span>
       <span class="nstars" style="top:${BOT + 50}px">${seen ? starStr(x.id) : '<em>not yet</em>'}</span></button>`;
   }).join('');
   tr.innerHTML = `<div class="road" style="width:${W}px;height:${H}px"><svg width="${W}" height="${H}">${staff}</svg>${nodes}</div>`;
@@ -43,5 +43,5 @@ export function skillHeader(skill: Skill): string {
   const p = skillProgress(skill);
   const kinds = (['lesson', 'exercise', 'quiz', 'concert'] as const).filter((k) => skill.items.some((x) => x.kind === k));
   return `<div class="skhead"><div><h2>${escapeHtml(skill.title)}</h2><p>${escapeHtml(skill.blurb)}</p></div>
-    <div class="sklegend">${kinds.map((k) => `<span class="lg k-${k}">${KIND_ICON[k]} ${KIND_LABEL[k]}</span>`).join('')}<span class="lg">✓ visited ${p.seen}/${p.total} · ★ ${p.stars}/${p.maxStars}</span></div></div>`;
+    <div class="sklegend">${kinds.map((k) => `<span class="lg k-${k}">${KIND_ICON[k]} ${KIND_LABEL[k]}</span>`).join('')}${skill.items.some((x) => x.optional) ? '<span class="lg bonus" title="Extra practice. Skip it if you feel ready, play it if you want more.">🌟 bonus = optional</span>' : ''}<span class="lg">✓ visited ${p.seen}/${p.total} · ★ ${p.stars}/${p.maxStars}</span></div></div>`;
 }

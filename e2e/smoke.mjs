@@ -123,6 +123,38 @@ await page.click('#hints');
 ok((await page.locator('#staff svg ellipse').count()) === 0, 'ear: "Notes: off" hides the tune');
 await page.click('#homeBtn');
 
+// slide lesson: the hand glides between positions with a caption; finger game; bonus items can be skipped; left hand is on the bass clef
+await page.locator('.skill[data-skill="s1b"]').click();
+await page.locator('.node[data-id="l13"]').click();
+await page.waitForSelector('#cap');
+const left0 = await page.evaluate(() => parseFloat(document.querySelector('#hand svg').style.left));
+await page.waitForTimeout(3200);
+const left1 = await page.evaluate(() => parseFloat(document.querySelector('#hand svg').style.left));
+ok(left1 > left0, `slide: the hand moved right (${left0} -> ${left1})`);
+ok((await page.locator('#cap').innerText()).length > 3, 'slide: caption shown');
+await page.click('#homeBtn');
+await page.locator('.skill[data-skill="s1"]').click();
+ok((await page.locator('.node.bonus').count()) >= 3, 'bonus items are marked on the skill path');
+await page.locator('.node[data-id="e42"]').click();
+for (let i = 0; i < 12 && !(await page.locator('#nextItem').count()); i++) {
+  const f = await page.evaluate(() => document.querySelector('.bigf')?.textContent ?? null);
+  if (f) await page.locator(`.key[data-m="${[60, 62, 64, 65, 67][+f - 1]}"]`).click({ force: true }); // right hand, thumb on C4: finger n = n-th white key from C4
+  await page.waitForTimeout(40);
+}
+await page.click('#homeBtn');
+await page.locator('.skill[data-skill="s1"]').click();
+await page.locator('.node[data-id="e43"]').click();
+ok((await page.locator('#skipBonus').count()) === 1, 'bonus exercise offers "Skip this bonus"');
+await page.click('#skipBonus');
+ok((await page.locator('h2').first().innerText()).length > 0, 'skipping a bonus goes on to the next item');
+await page.click('#homeBtn');
+await page.locator('.skill[data-skill="s1c"]').click();
+await page.locator('.node[data-id="l14"]').click();
+await page.click('#go');
+ok((await page.locator('#staff svg').innerHTML()).includes('C3'), 'left hand staff shows the octave: C3');
+await page.screenshot({ path: `${SHOTS}/7-left-hand.png` });
+await page.click('#homeBtn');
+
 // progress transfer: settings show a QR code; its link brings the progress to a brand-new device (empty storage)
 await page.click('#gearBtn');
 await page.waitForSelector('#qr svg');
@@ -131,14 +163,15 @@ await page.screenshot({ path: `${SHOTS}/6-transfer.png` });
 await page.click('#copylink');
 const link = await page.evaluate(() => navigator.clipboard.readText());
 ok(/#p=1\./.test(link), `link carries the progress (${link.length} chars)`);
+const mine = await page.evaluate(() => Object.keys(JSON.parse(localStorage.pianoPals).seen).length);
 const other = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
 other.on('pageerror', (e) => errors.push(e.message));
 await other.route(/esm\.sh|fonts\.g/, (r) => r.abort());
 await other.goto(link);
 await other.waitForSelector('.toast');
-ok((await other.locator('.toast').innerText()).startsWith('Progress added: 3'), 'new device: toast says progress was added');
+ok((await other.locator('.toast').innerText()).startsWith(`Progress added: ${mine}`), 'new device: toast says progress was added');
 const got = await other.evaluate(() => Object.keys(JSON.parse(localStorage.pianoPals).seen).length);
-ok(got === 3, `new device has the 3 visited items (${got})`);
+ok(got === mine, `new device has all ${mine} visited items (${got})`);
 ok(!(await other.evaluate(() => location.hash)), 'the address bar is cleaned after import');
 await other.goto('about:blank'); await other.goto(link); // scanning the same picture again changes nothing
 await other.waitForSelector('.toast');
