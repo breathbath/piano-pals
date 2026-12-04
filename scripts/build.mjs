@@ -32,7 +32,8 @@ const minifyHtml = (h) => h.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '>
 async function writePages(result, images, buildId) {
   const outs = Object.keys(result.metafile.outputs).map((p) => p.replace(/^dist\//, ''));
   const js = outs.find((n) => n.endsWith('.js')), css = outs.find((n) => n.endsWith('.css'));
-  const html = (await readFile('public/index.html', 'utf8')).replace('%CSS%', css).replace('%JS%', js);
+  let html = (await readFile('public/index.html', 'utf8')).replace('%CSS%', css).replace('%JS%', js);
+  if (process.env.PP_PREVIEW) html = html.replace('<title>Piano Pals</title>', `<title>Piano Pals [preview: ${process.env.PP_PREVIEW}]</title>`); // test builds are easy to tell apart
   await writeFile(join(OUT, 'index.html'), WATCH ? html : minifyHtml(html));
   const sw = (await readFile('public/sw.js', 'utf8')).replace('%BUILD%', buildId);
   await writeFile(join(OUT, 'sw.js'), sw);

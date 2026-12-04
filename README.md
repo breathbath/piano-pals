@@ -45,16 +45,20 @@ Tests (`src/*.test.ts`, vitest): parser, content sanity (every skill complete, u
 ### Build and caching
 `scripts/build.mjs` minifies JS and CSS, puts a content hash in every file name (`app-<hash>.js`, `.css`, `hand-<hash>.webp`), converts `assets/*.png` to WebP and fills the names into `index.html`. A new build therefore has new file names, so no stale cache. `sw.js` serves hashed files cache-first, and `index.html` and `content/` network-first (offline fallback). The home Settings screen has "Force refresh" as a last resort.
 
-## Host on GitHub Pages (built locally, no GitHub Actions)
-This is a one-person project, so the site is built on your machine and only the finished result is pushed; there is no CI to wait for.
+## Workflow and hosting (GitHub Pages, built locally, no GitHub Actions)
+One-person project: the site is built on your machine and only the finished result is pushed, so there is no CI to wait for.
+
+1. **Feature**: create a branch, work, and check it with `npm run dev` (watch + http://localhost:8077).
+2. **Big change that needs real-device testing**: `npm run preview` publishes the branch to its own URL
+   `https://<user>.github.io/<repo>/preview/<branch>/` (tab title says `[preview: <branch>]`). Production is untouched.
+3. **Done**: merge the branch into `main`, `git push`, then on `main` run `npm run deploy` (check + production build -> the site root).
+4. `npm run preview:prune` removes previews of branches that no longer exist.
+
+Rules the scripts enforce: `deploy` runs only on a committed `main` that equals `origin/main` (what is live is what is on GitHub); `preview` refuses `main`; both refuse uncommitted changes. Add `--dry-run` (`node scripts/deploy.mjs preview --dry-run`) to build the commit without pushing.
+Everything goes to the `gh-pages` branch with normal pushes (history kept, never forced); a deploy replaces everything except `preview/`.
+Note: all previews and the main site share one origin, so they share the browser's saved progress and settings.
 Web MIDI and the microphone need HTTPS, which Pages provides.
 
-```
-git commit ...            # the source is pushed normally (git push) so nothing gets lost
-npm run deploy            # runs check + build, then publishes dist/ as the `gh-pages` branch
-```
-`npm run deploy` refuses to run with uncommitted changes (the live site always matches a commit). `node scripts/deploy.mjs --dry-run` builds the site commit without pushing.
-The `gh-pages` branch holds only build output and is replaced on each deploy.
 **One-time setting:** repo Settings → Pages → Source = *Deploy from a branch* → branch `gh-pages`, folder `/ (root)`.
 
 ## Libraries (loaded from esm.sh at runtime)
