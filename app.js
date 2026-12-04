@@ -606,6 +606,12 @@ function runConcert(song) {
         ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.font = `${gap * 6.6}px 'Noto Music','Apple Symbols','Segoe UI Symbol',serif`; ctx.fillText('\u{1D11E}', 4, yb + gap * 0.8);
         ctx.fillStyle = '#ffd23faa'; ctx.fillRect(hitX - 2, 0, 4, H);
       }
+      if (!staffMode) { // "play now" line: a note is played when it touches this line (right above the keys)
+        const gl = ctx.createLinearGradient(0, H - 34, 0, H); gl.addColorStop(0, '#ffd23f00'); gl.addColorStop(1, '#ffd23f55');
+        ctx.fillStyle = gl; ctx.fillRect(0, H - 34, W, 34);
+        ctx.shadowColor = '#ffd23f'; ctx.shadowBlur = 8; ctx.fillStyle = '#ffd23f'; ctx.fillRect(0, H - 5, W, 4); ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffd23f'; ctx.font = '800 12px system-ui'; ctx.textAlign = 'right'; ctx.fillText('▼ PLAY HERE ▼', W - 10, H - 12);
+      }
       if (!demo) setTargets(soon);
       const k = demo ? notes.findIndex((n) => now >= n.t && now < n.t + n.d) : notes.findIndex((n) => !n.st && !n.played);
       if (k !== lastK && !(demo && k < 0)) { lastK = k; const hs = k < 0 ? null : handFor(song, midis, k);
