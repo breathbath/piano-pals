@@ -191,6 +191,21 @@ for (let i = 0; i < 40 && !(await page.locator('#nextItem').count()); i++) {
 ok(nearDone >= 14 && (await page.locator('#nextItem').count()) === 1, `neighbour drill finished (${nearDone} answers)`);
 await page.click('#homeBtn');
 
+// beat drill: notes must be pressed on the metronome clicks (speed slider is at 160% here: 1 beat = 0.47s... read it from the page)
+await page.locator('.skill[data-skill="s1"]').click();
+await page.locator('.node[data-id="e60"]').click();
+await page.click('#start');
+const spbMs = await page.evaluate(() => 60000 / (50 * JSON.parse(localStorage.pianoPals).speed));
+await page.waitForTimeout(4 * spbMs - 120);
+for (let i = 0; i < 5; i++) {
+  const m = await page.evaluate(() => document.querySelector('.key.target')?.dataset.m ?? null);
+  if (m) await page.locator(`.key[data-m="${m}"]`).click({ force: true });
+  await page.waitForTimeout(spbMs);
+}
+await page.waitForTimeout(300);
+ok((await page.locator('#fb').innerText()).startsWith('In time: 5 of 5'), 'beat drill: 5 of 5 notes in time');
+await page.click('#homeBtn');
+
 // review: a card on the home screen offers a warm-up from finished items, with links back to lessons
 ok((await page.locator('.review [data-warm]').count()) === 1, 'home offers a warm-up');
 ok((await page.locator('.review .chip').count()) >= 1, 'warm-up card links to lessons');

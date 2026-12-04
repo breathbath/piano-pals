@@ -37,6 +37,10 @@ exercise e58 "Next door"
   near "Find a note from its neighbour." pool="D4 E4 F4" dir=both steps=1 count=8
   near "Now skip one key." pool="C4 D4 E4" dir=up steps=2 count=6
 
+exercise e60 "Keep the beat"
+  beat "Listen to the clicks. Press each note exactly on a click." title="In time: slow" notes="C4 D4 E4 D4 C4" bpm=50 hand="right C4"
+  beat "Same idea, a little faster." title="In time: steady" notes="C4 E4 G4 E4 C4 D4 E4 F4 G4" bpm=64 hand="right C4"
+
 exercise e43 "Finger patterns" optional
   play "Two fingers back and forth: 1-2-1-2." notes="C4 D4 C4 D4 C4 D4 C4" hand="right" fingers="1 2 1 2 1 2 1"
   play "Now 1-3-5, the hand stays still." notes="C4 E4 G4 E4 C4" hand="right" fingers="1 3 5 3 1"
@@ -87,6 +91,9 @@ exercise e59 "Neighbours all over" optional
 exercise e47 "Hop and slide"
   play "Fingers 1-3-5, then slide and do it again!" notes="C4 E4 G4 G4 B4 D5" hand="right" fingers="1 3 5 1 3 5"
   play "Now back down: slide first, then come home." notes="D5 B4 G4 G4 E4 C4" hand="right" fingers="5 3 1 5 3 1"
+
+exercise e61 "Slide in time" optional
+  beat "Press on every click, even when the hand slides." notes="C4 D4 E4 F4 G4 G4 A4 B4 C5 D5" bpm=56 hand="right" fingers="1 2 3 4 5 1 2 3 4 5"
 
 exercise e48 "Twinkle twinkle" optional
   play "Twinkle, Twinkle: the hand slides up for the A, then goes home." notes="C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4" hand="right C4"

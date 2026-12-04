@@ -113,6 +113,9 @@ export function parseContent(text: string): Parsed {
         if (!opt.pool) throw new Error('octave needs pool="..."');
         const dir = opt.dir || 'up'; if (dir !== 'up' && dir !== 'down' && dir !== 'both') throw new Error('dir must be up, down or both');
         cur.steps.push({ type: 'octave', text: text1, pool: justNotes(opt.pool), count: +(opt.count || 6), dir });
+      } else if (kw === 'beat') {
+        if (!opt.notes) throw new Error('beat needs notes="..."');
+        cur.steps.push({ type: 'beat', text: text1, title: opt.title, notes: justNotes(opt.notes), bpm: +(opt.bpm || 60), hand });
       } else if (kw === 'near') {
         if (!opt.pool) throw new Error('near needs pool="..."');
         const dir = opt.dir || 'both'; if (dir !== 'up' && dir !== 'down' && dir !== 'both') throw new Error('dir must be up, down or both');
@@ -126,7 +129,7 @@ export function parseContent(text: string): Parsed {
       } else if (kw === 'ear') {
         if (!opt.pool) throw new Error('ear needs pool="..."');
         cur.steps.push({ type: 'ear', text: text1, pool: justNotes(opt.pool), len: +(opt.len || 3), count: +(opt.count || 4) });
-      } else throw new Error(`unknown step "${kw}" (use info, play, chord, finger, slide, walk, octave, near, quiz, read or ear)`);
+      } else throw new Error(`unknown step "${kw}" (use info, play, chord, finger, slide, walk, octave, near, beat, quiz, read or ear)`);
     } catch (e) { err(ln, (e as Error).message); }
   });
 

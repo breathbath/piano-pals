@@ -51,6 +51,7 @@ export function runSteps(def: Guided) {
       case 'walk': return showWalk(s);
       case 'octave': return showOctave(s);
       case 'near': return showNear(s);
+      case 'beat': return showBeat(s);
       case 'quiz': case 'read': return showAsk(s);
       case 'ear': return showEar(s);
     }
@@ -102,6 +103,35 @@ export function runSteps(def: Guided) {
       if (locked) return;
       if (sameNote(m, keyOf(f))) { locked = true; flash(m, 'good'); fb('Yes! ✓', 'good'); n++; later(ask, 500); }
       else { run.mistakes++; wrong++; flash(m, 'bad'); fb(`That was ${noteName(m)}. Which finger is number ${f}?`, 'bad'); if (wrong >= 2) setTargets([keyOf(f)]); }
+    };
+  }
+
+  // beat: a metronome counts in, then every note must be pressed on its beat (right key AND right moment)
+  function showBeat(s: Extract<Step, { type: 'beat' }>) {
+    panel(`<div class="row"><div class="grow"><h2>${s.title || 'In time!'}</h2><p>${s.text}</p><p class="handtip" id="handtip"></p><div class="big" id="cnt" style="font-size:42px">&nbsp;</div><div id="fb"></div></div>
+      <div class="side">${speedControl()}<button id="start">▶ Start</button></div></div><div class="staff" id="staff"></div>${dots()}`);
+    bindSpeed();
+    mountStaff($('#staff'), s.notes, 0, 0); setHand(handFor(s, s.notes, 0));
+    $('#start').onclick = () => {
+      $('#start').setAttribute('disabled', 'true');
+      const spb = 60 / (s.bpm * state.speed), win = Math.max(0.2, spb * 0.3), t0 = performance.now() / 1000 + 4 * spb;
+      let idx = 0, hits = 0, done = false;
+      const cnt = (t: string) => { const c = document.getElementById('cnt'); if (c) c.textContent = t; };
+      for (let k = 0; k < 4 + s.notes.length; k++) later(() => { tone(k % 4 === 0 ? 96 : 91, 0.08); if (k < 4) cnt(String(k + 1)); else cnt('♪'.repeat(1)); }, k * spb * 1000);
+      const advance = () => {
+        idx++; mountStaff($('#staff'), s.notes, idx, idx);
+        if (idx >= s.notes.length) { done = true; setTargets([]); state.handler = null; fb(`In time: ${hits} of ${s.notes.length} ⭐`, hits === s.notes.length ? 'good' : ''); cnt(' '); later(next, 1400); }
+        else { setTargets([s.notes[idx]]); setHand(handFor(s, s.notes, idx)); }
+      };
+      s.notes.forEach((_, i) => later(() => { if (!done && idx === i) { run.mistakes++; fb('Missed it. Keep the beat going!', 'bad'); advance(); } }, (t0 - performance.now() / 1000 + i * spb + win) * 1000));
+      setTargets([s.notes[0]]);
+      state.handler = (m) => {
+        if (done) return;
+        const d = performance.now() / 1000 - (t0 + idx * spb);
+        if (d < -win) { run.mistakes++; flash(m, 'bad'); fb(d < -spb ? 'Wait for the count-in…' : 'Too early! Wait for the beat.', 'bad'); return; }
+        if (!sameNote(m, s.notes[idx])) { run.mistakes++; flash(m, 'bad'); fb(`That was ${noteName(m)}. Look for the glowing ${noteName(s.notes[idx])}.`, 'bad'); return; }
+        flash(m, 'good'); hits++; fb(Math.abs(d) < win / 2 ? 'Perfect timing! ✓' : d < 0 ? 'A little early ✓' : 'A little late ✓', 'good'); advance();
+      };
     };
   }
 
