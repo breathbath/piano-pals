@@ -9,7 +9,7 @@ import { bindSpeed, speedControl } from '../speed';
 import { HIGH, LOW, diatonic, isBlack, isSharp, noteName } from '../music';
 import { persist, recordResult, state } from '../state';
 import type { Concert } from '../types';
-import { panel, setView } from '../ui';
+import { ctlBar, finishButtons, ibtn, panel, setView } from '../ui';
 
 interface Ev { m: number; t: number; d: number; st: number; played?: boolean }
 
@@ -57,17 +57,16 @@ export function runConcert(song: Concert) {
       const t = performance.now() / 1000;
       if (!paused) { paused = true; pauseAt = t; state.ignore = true; }
       else { t0 += t - pauseAt + 2 * beat; paused = false; state.ignore = false; }
-      const b = document.getElementById('pause'); if (b) b.textContent = paused ? '▶ Resume' : '⏸ Pause';
+      const b = document.getElementById('pause'); if (b) { b.textContent = paused ? '▶️' : '⏸️'; b.title = b.ariaLabel = paused ? 'Resume' : 'Pause'; }
     };
     const onKey = (e: KeyboardEvent) => { if (e.code === 'Space') { e.preventDefault(); togglePause(); } };
     addEventListener('keydown', onKey);
     state.cleanup = () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); removeEventListener('keydown', onKey); };
     const pps = geo.H / 3 * state.speed; // falling speed follows the tempo: a faster setting also shortens the wait for notes to arrive
-    let hits = 0, msg = '', msgT = 0, done = false;
+    let shownHits = 0, hits = 0, msg = '', msgT = 0, done = false;
     state.ignore = demo; setTargets([]);
     const a = audio();
-    panel(`<div class="row"><div class="grow"><h2>${demo ? 'Listen…' : 'Play!'}</h2><div id="fb"></div></div>
-      <div class="side">${demo ? '' : '<button id="pause" class="alt">⏸ Pause</button>'}<button id="stop" class="alt">■ Stop</button></div></div>`);
+    panel(ctlBar((demo ? '' : ibtn('pause', '⏸️', 'Pause')) + ibtn('stop', '⏹️', 'Stop'), demo ? 'Listen…' : `<span class="score" id="score">⭐ 0/${notes.length}</span>`));
     $('#stop').onclick = () => { done = true; removeEventListener('keydown', onKey); state.ignore = false; menu(); };
     if (!demo) $('#pause').onclick = togglePause;
     if (!demo) state.handler = (m) => {
@@ -150,7 +149,7 @@ export function runConcert(song: Concert) {
       if (now < 0) { ctx.font = '700 64px system-ui'; ctx.fillText(String(Math.ceil(-now / beat)), W / 2, H / 2); }
       else if (msg && now - msgT < 0.8) { ctx.font = '700 28px system-ui'; ctx.fillText(msg, W / 2, 40); }
       ctx.font = '600 14px system-ui'; ctx.textAlign = 'left';
-      if (!demo) ctx.fillText(`⭐ ${hits}/${notes.length}`, 10, 20);
+      if (!demo && hits !== shownHits) { shownHits = hits; const sc = document.getElementById('score'); if (sc) sc.textContent = `⭐ ${hits}/${notes.length}`; } // the score is real page text (readable on any background)
       if (paused) { ctx.fillStyle = '#0008'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = '800 34px system-ui'; ctx.fillText('⏸ Paused', W / 2, H / 2); ctx.font = '600 15px system-ui'; ctx.fillText('Resume (or press Space) to continue', W / 2, H / 2 + 30); }
       const lastN = notes[notes.length - 1];
       if (open >= notes.length && now > lastN.t + lastN.d + 0.5) return end();
@@ -163,8 +162,7 @@ export function runConcert(song: Concert) {
       if (demo) return menu();
       const pct = Math.round((hits / notes.length) * 100), st = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
       recordResult(song.id, st);
-      panel(`<h2>${'★'.repeat(st)}${'☆'.repeat(3 - st)} ${pct}%</h2><p>${hits} of ${notes.length} notes on time. ${st === 3 ? 'Standing ovation! 👏' : 'Practise a bit more and try again!'}</p>
-        <div class="setup"><button id="nextItem">Next ▶</button><button id="again" class="alt">Again</button><button id="skill" class="alt">Skill map</button></div>`);
+      panel(ctlBar(finishButtons(), `<span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span> ${pct}%<small>${hits} of ${notes.length} notes on time. ${st === 3 ? 'Standing ovation! 👏' : 'Practise a bit more and try again!'}</small>`));
       $('#nextItem').onclick = () => nav.next(song); $('#again').onclick = menu;
       $('#skill').onclick = () => (song.unit ? nav.openSkill(song.unit.id) : nav.home());
     }

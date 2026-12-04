@@ -26,3 +26,11 @@ export function toast(message: string, ms = 4500) {
   const el = document.createElement('div'); el.className = 'toast'; el.textContent = message; el.setAttribute('role', 'status');
   document.body.appendChild(el); setTimeout(() => el.remove(), ms);
 }
+
+/** Icon-only round button (the label is the tooltip and the screen-reader name). */
+export const ibtn = (id: string, icon: string, label: string, primary = false) =>
+  `<button id="${id}" class="ibtn${primary ? '' : ' alt'}" title="${label}" aria-label="${label}">${icon}</button>`;
+/** One row: control buttons on the left, text (score / result) on the right. */
+export const ctlBar = (buttons: string, stat: string) => `<div class="ctlbar"><div class="ibtns">${buttons}</div><div class="stat">${stat}</div></div>`;
+/** Next / Again / Skill map, the buttons every finish screen has. */
+export const finishButtons = () => ibtn('nextItem', '⏭️', 'Next', true) + ibtn('again', '🔁', 'Again') + ibtn('skill', '🗺️', 'Skill map');
