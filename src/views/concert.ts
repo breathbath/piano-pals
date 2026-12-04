@@ -1,0 +1,157 @@
+// Concert mode: a timed song with falling notes or moving sheet music; graded on timing.
+import { audio, tone } from '../audio';
+import { $ } from '../dom';
+import { handFor, setHand } from '../hands';
+import { sameNote } from '../input';
+import { flash, keyEls, setTargets } from '../keyboard';
+import { nav } from '../nav';
+import { bindSpeed, speedControl } from '../speed';
+import { HIGH, LOW, diatonic, isBlack, isSharp, noteName } from '../music';
+import { persist, recordResult, state } from '../state';
+import type { Concert } from '../types';
+import { panel, setView } from '../ui';
+
+interface Ev { m: number; t: number; d: number; st: number; played?: boolean }
+
+export function runConcert(song: Concert) {
+  let raf = 0;
+  const geo: { W: number; H: number; keys: Record<number, { x: number; w: number }> } = { W: 0, H: 0, keys: {} };
+  const cv = $<HTMLCanvasElement>('#fall'), ctx = cv.getContext('2d')!;
+  setView('concert', 'Concert: ' + song.title);
+
+  const menu = () => {
+    cancelAnimationFrame(raf); state.handler = null; state.ignore = false; setTargets([]); ctx.clearRect(0, 0, cv.width, cv.height);
+    panel(`<div class="row"><div class="grow"><h2>${song.title}</h2><p>${state.concertView === 'staff' ? 'Play each note when it reaches the yellow line.' : 'Play each note when it reaches the keyboard.'}</p>
+      <div class="setup">${speedControl()}
+        <button class="${state.concertView !== 'staff' ? 'sel' : 'alt'}" data-v="drops">💧 Falling notes</button><button class="${state.concertView === 'staff' ? 'sel' : 'alt'}" data-v="staff">🎼 Sheet music</button></div></div>
+      <div class="side"><button id="play">▶ Play</button><button id="demo" class="alt">👂 Listen</button></div></div>`);
+    bindSpeed();
+    $('#panel').querySelectorAll<HTMLElement>('[data-v]').forEach((b) => (b.onclick = () => { state.concertView = b.dataset.v as 'drops' | 'staff'; persist(); menu(); }));
+    $('#play').onclick = () => start(false); $('#demo').onclick = () => start(true);
+  };
+
+  const resize = () => {
+    const d = devicePixelRatio || 1, st = $('#stage');
+    cv.width = st.clientWidth * d; cv.height = st.clientHeight * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    geo.W = st.clientWidth; geo.H = st.clientHeight;
+    const o = cv.getBoundingClientRect().left;
+    for (const m in keyEls) { const r = keyEls[m].getBoundingClientRect(); geo.keys[+m] = { x: r.left - o, w: r.width }; }
+  };
+  addEventListener('resize', resize);
+  state.cleanup = () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); };
+
+  function start(demo: boolean) {
+    resize();
+    const beat = 60 / (song.bpm * state.speed), lead = 4 * beat;
+    let b = 0; const notes: Ev[] = []; // R (rest, m = null) only advances time
+    for (const [m, d] of song.notes) { if (m !== null) notes.push({ m, t: b * beat, d: d * beat, st: 0 }); b += d; }
+    const midis = notes.map((n) => n.m); let lastK = -2;
+    // Notes are sorted by time, so each frame only walks the notes that can be on screen (lo..hi) instead of the whole song.
+    let lo = 0, open = 0; // lo: first note that may still be visible; open: first note not yet hit / missed / played
+    const t0 = performance.now() / 1000 + lead, win = state.input === 'mic' ? 0.6 : 0.35;
+    const pps = geo.H / 3 * state.speed; // falling speed follows the tempo: a faster setting also shortens the wait for notes to arrive
+    let hits = 0, msg = '', msgT = 0, done = false;
+    state.ignore = demo; setTargets([]);
+    const a = audio();
+    panel(`<div class="row"><div class="grow"><h2>${demo ? 'Listen…' : 'Play!'}</h2><div id="fb"></div></div>
+      <div class="side"><button id="stop" class="alt">■ Stop</button></div></div>`);
+    $('#stop').onclick = () => { done = true; menu(); };
+    if (!demo) state.handler = (m) => {
+      const now = performance.now() / 1000 - t0;
+      let best: Ev | null = null;
+      for (const n of notes) if (!n.st && sameNote(m, n.m) && Math.abs(n.t - now) <= win && (!best || Math.abs(n.t - now) < Math.abs(best.t - now))) best = n;
+      if (best) {
+        best.st = 1; hits++; const dt = now - best.t; flash(best.m, 'good');
+        msg = Math.abs(dt) < 0.12 ? 'Perfect!' : dt < 0 ? 'A bit early' : 'A bit late'; msgT = now;
+      } else { flash(m, 'bad'); msg = 'Oops'; msgT = now; }
+    };
+    if (demo) notes.forEach((n) => tone(n.m, n.d * 0.95, a.currentTime + lead + n.t));
+
+    const frame = () => {
+      if (done) return;
+      const now = performance.now() / 1000 - t0, { W, H } = geo;
+      ctx.clearRect(0, 0, W, H);
+      const staffMode = state.concertView === 'staff', soon: number[] = [];
+      const gap = Math.min(H / 10, 22), yb = H * 0.68, hitX = Math.max(gap * 9.5, W * 0.22), sx = W / 5 * state.speed, clefW = gap * 6;
+      const yP = (p: number) => yb - p * gap / 2;
+      const staffLines = (x1: number, x2: number) => { ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2; for (let p = 0; p <= 8; p += 2) { ctx.beginPath(); ctx.moveTo(x1, yP(p)); ctx.lineTo(x2, yP(p)); ctx.stroke(); } };
+      if (staffMode) { ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, W, H); staffLines(0, W); }
+      else { ctx.fillStyle = '#ffffff10'; for (let m = LOW; m <= HIGH; m++) if (!isBlack(m) && geo.keys[m]) ctx.fillRect(geo.keys[m].x, 0, 1, H); }
+      while (lo < notes.length && notes[lo].t + notes[lo].d < now - 3) lo++;
+      while (open < notes.length && (notes[open].st || notes[open].played)) open++;
+      const nextN = notes[open];
+      for (let i = lo; i < notes.length; i++) {
+        const n = notes[i];
+        if (n.t - now > 6) break; // too far ahead to be visible or playable
+        if (!n.st && now > n.t + win) n.st = 2;
+        if (demo && !n.played && now >= n.t) { n.played = true; flash(n.m, 'good', n.d * 1000); }
+        if (!n.st && n.t - now < 1 && n.t - now > -win) soon.push(n.m);
+        if (staffMode) {
+          const x = hitX + (n.t - now) * sx; if (x < -30 || x > W + 30) continue;
+          const p = diatonic(n.m) - 30, y = yP(p), col = n.st === 1 ? '#2fa56c' : n.st === 2 ? '#bbb' : '#222';
+          ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2;
+          for (let q = -2; q >= p; q -= 2) { ctx.beginPath(); ctx.moveTo(x - gap, yP(q)); ctx.lineTo(x + gap, yP(q)); ctx.stroke(); }
+          for (let q = 10; q <= p; q += 2) { ctx.beginPath(); ctx.moveTo(x - gap, yP(q)); ctx.lineTo(x + gap, yP(q)); ctx.stroke(); }
+          const hot = demo ? (now >= n.t && now < n.t + n.d) : n === nextN; // the note that is sounding now / the one to play next
+          if (hot) { ctx.fillStyle = '#ffd23f99'; ctx.beginPath(); ctx.arc(x, y, gap * 1.7, 0, 7); ctx.fill(); }
+          // note shape shows the length: whole (hollow, no stem), half (hollow + stem), quarter (filled + stem), eighth (+ flag), dot = +50%
+          const db = n.d / beat, whole = db >= 3.9, hollow = db >= 1.9, dotted = (db >= 2.9 && db < 3.9) || (db >= 1.4 && db < 1.9) || (db >= 0.7 && db < 0.9);
+          const flags = db >= 0.9 ? 0 : db >= 0.45 ? 1 : 2, stemUp = p < 4;
+          ctx.lineWidth = 1.8; ctx.strokeStyle = col; ctx.beginPath(); ctx.ellipse(x, y, gap * 0.78, gap * 0.54, whole ? 0 : -0.35, 0, 7);
+          if (hollow) { ctx.fillStyle = n.st === 1 ? '#d6f5e5' : '#fffdf5'; ctx.fill(); ctx.lineWidth = 2.2; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); }
+          if (!whole) {
+            const sxp = x + (stemUp ? 1 : -1) * gap * 0.74, ye = y + (stemUp ? -3 : 3) * gap;
+            ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(sxp, y); ctx.lineTo(sxp, ye); ctx.stroke();
+            for (let f = 0; f < flags; f++) { const o = f * gap * 0.7 * (stemUp ? 1 : -1); ctx.beginPath(); ctx.moveTo(sxp, ye + o); ctx.quadraticCurveTo(sxp + gap * 0.9, ye + o + (stemUp ? 1 : -1) * gap * 0.6, sxp + gap * 0.7, ye + o + (stemUp ? 1 : -1) * gap * 1.4); ctx.stroke(); }
+          }
+          if (dotted) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x + gap * 1.25, y + (p % 2 === 0 ? -gap * 0.5 : 0), gap * 0.18, 0, 7); ctx.fill(); }
+          ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.font = `700 ${Math.max(11, gap * 0.9)}px system-ui`;
+          if (isSharp(n.m)) ctx.fillText('♯', x - gap * 1.6, y + gap * 0.4);
+          ctx.fillText(noteName(n.m), x, H - 4);
+          continue;
+        }
+        const g = geo.keys[n.m]; if (!g) continue;
+        const yB = H - (n.t - now) * pps, h = Math.max(n.d * pps - 4, 10);
+        if (yB - h > H || yB < 0) continue;
+        const bw = isBlack(n.m) ? g.w * 0.9 : g.w * 0.8;
+        ctx.fillStyle = n.st === 1 ? '#6ee7a8' : n.st === 2 ? '#ffffff30' : isBlack(n.m) ? '#a78bfa' : '#ffd23f';
+        ctx.beginPath(); ctx.roundRect(g.x + (g.w - bw) / 2, yB - h, bw, h, 8); ctx.fill();
+      }
+      if (staffMode) { // clef area hides notes that already passed; then the "play now" line
+        ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, clefW, H); staffLines(0, clefW);
+        ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.font = `${gap * 6.6}px 'Noto Music','Apple Symbols','Segoe UI Symbol',serif`; ctx.fillText('\u{1D11E}', 4, yb + gap * 0.8);
+        ctx.fillStyle = '#ffd23faa'; ctx.fillRect(hitX - 2, 0, 4, H);
+      } else { // "play now" line: a note is played when it touches this line (right above the keys)
+        const gl = ctx.createLinearGradient(0, H - 34, 0, H); gl.addColorStop(0, '#ffd23f00'); gl.addColorStop(1, '#ffd23f55');
+        ctx.fillStyle = gl; ctx.fillRect(0, H - 34, W, 34);
+        ctx.fillStyle = '#ffd23f44'; ctx.fillRect(0, H - 8, W, 10); ctx.fillStyle = '#ffd23f'; ctx.fillRect(0, H - 5, W, 4); // glow without shadowBlur (which is slow every frame)
+        ctx.fillStyle = '#ffd23f'; ctx.font = '800 12px system-ui'; ctx.textAlign = 'right'; ctx.fillText('▼ PLAY HERE ▼', W - 10, H - 12);
+      }
+      if (!demo) setTargets(soon);
+      let k = open < notes.length ? open : -1;
+      if (demo) { k = -1; for (let i = lo; i < notes.length && notes[i].t <= now; i++) if (now < notes[i].t + notes[i].d) { k = i; break; } }
+      if (k !== lastK && !(demo && k < 0)) { lastK = k; setHand(k < 0 ? null : handFor(song, midis, k)); } // the hand shows the finger for the next note; the keyboard shows what was pressed
+      ctx.fillStyle = staffMode ? '#333' : '#fff'; ctx.textAlign = 'center';
+      if (now < 0) { ctx.font = '700 64px system-ui'; ctx.fillText(String(Math.ceil(-now / beat)), W / 2, H / 2); }
+      else if (msg && now - msgT < 0.8) { ctx.font = '700 28px system-ui'; ctx.fillText(msg, W / 2, 40); }
+      ctx.font = '600 14px system-ui'; ctx.textAlign = 'left';
+      if (!demo) ctx.fillText(`⭐ ${hits}/${notes.length}`, 10, 20);
+      const lastN = notes[notes.length - 1];
+      if (open >= notes.length && now > lastN.t + lastN.d + 0.5) return end();
+      raf = requestAnimationFrame(frame);
+    };
+
+    function end() {
+      state.handler = null; state.ignore = false; setTargets([]);
+      if (demo) return menu();
+      const pct = Math.round((hits / notes.length) * 100), st = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
+      recordResult(song.id, st);
+      panel(`<h2>${'★'.repeat(st)}${'☆'.repeat(3 - st)} ${pct}%</h2><p>${hits} of ${notes.length} notes on time. ${st === 3 ? 'Standing ovation! 👏' : 'Practise a bit more and try again!'}</p>
+        <div class="setup"><button id="nextItem">Next ▶</button><button id="again" class="alt">Again</button><button id="skill" class="alt">Skill map</button></div>`);
+      $('#nextItem').onclick = () => nav.next(song); $('#again').onclick = menu;
+      $('#skill').onclick = () => (song.unit ? nav.openSkill(song.unit.id) : nav.home());
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  menu();
+}

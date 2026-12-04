@@ -1,0 +1,47 @@
+// Entry point: wires the modules together and boots the app.
+import './styles/base.css';
+import './styles/home.css';
+import './styles/keyboard.css';
+import './styles/topbar.css';
+import './styles/trail.css';
+import { audio, loadPiano } from './audio';
+import { content, loadContent, skillOf } from './content';
+import { $ } from './dom';
+import { applyHand } from './hands';
+import { startSavedInput, noteOn, updateBadge } from './input';
+import { addKeyHints, bindKeyboardInput, buildKeyboard } from './keyboard';
+import { nav } from './nav';
+import { persist, state } from './state';
+import { bindHome, goHome, openSkill, renderHome } from './views/home';
+import { runConcert } from './views/concert';
+import { runSteps } from './views/steps';
+
+nav.home = goHome;
+nav.openSkill = openSkill;
+nav.renderHome = renderHome;
+nav.run = (item) => { if (item.kind === 'concert') runConcert(item); else runSteps(item); };
+nav.next = (item) => {
+  const skill = skillOf(item); if (!skill) return goHome();
+  const nxt = skill.items[skill.items.indexOf(item) + 1];
+  if (nxt) nav.run(nxt); else openSkill(skill.id);
+};
+
+// the page HTML can be an old cached copy: create the hands button if it is missing
+if (!document.getElementById('handBtn')) {
+  const b = document.createElement('button'); b.id = 'handBtn'; b.title = 'Show / hide hand hints'; b.textContent = '✋'; $('header').insertBefore(b, $('#badge'));
+}
+$('#lblBtn').onclick = () => { state.labels = !state.labels; persist(); $('#kb').classList.toggle('nolabels', !state.labels); $('#lblBtn').classList.toggle('sel', state.labels); };
+$('#lblBtn').classList.toggle('sel', state.labels);
+$('#handBtn').onclick = () => { state.hands = !state.hands; persist(); $('#handBtn').classList.toggle('sel', state.hands); applyHand(); };
+$('#handBtn').classList.toggle('sel', state.hands);
+document.addEventListener('pointerdown', () => audio(), { once: true }); // unlock audio on the first tap
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((e) => console.warn('no service worker', e));
+
+buildKeyboard(); addKeyHints(); bindKeyboardInput(noteOn); bindHome();
+renderHome(); updateBadge(); void loadContent(renderHome); startSavedInput();
+void loadPiano(updateBadge); // start loading the piano samples right away (a suspended AudioContext can still decode); gestures resume it later
+setInterval(updateBadge, 1000);
+
+// handy for tests and debugging in the browser console
+(window as unknown as { __pp: unknown }).__pp = { content, state };

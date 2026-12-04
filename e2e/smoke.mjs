@@ -1,0 +1,96 @@
+// Browser smoke test: builds nothing, serves dist/ and drives the real app in headless Chrome with a bot that plays the lessons.
+// Usage: npm run build && node e2e/smoke.mjs   (set CHROME=/path/to/chrome if it is not the macOS default; SHOTS=dir to keep screenshots)
+import { chromium } from 'playwright-core';
+import { createServer } from 'node:http';
+import { mkdir, readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+
+const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const SHOTS = process.env.SHOTS || 'e2e/shots';
+await mkdir(SHOTS, { recursive: true });
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.webp': 'image/webp', '.map': 'application/json' };
+const server = createServer(async (req, res) => {
+  try {
+    let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    if (p.endsWith('/')) p += 'index.html';
+    const body = await readFile(join('dist', p));
+    res.writeHead(200, { 'content-type': types[extname(p)] || 'application/octet-stream' }).end(body);
+  } catch { res.writeHead(404).end(); }
+}).listen(0);
+const url = `http://localhost:${server.address().port}/`;
+
+let failed = 0;
+const ok = (cond, msg) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${msg}`); if (!cond) failed++; };
+
+const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('console', (m) => { if (m.type() === 'error' && !/esm\.sh|fonts\.g|net::ERR/.test(m.text())) errors.push(m.text()); });
+await page.route(/esm\.sh|fonts\.g/, (r) => r.abort()); // no network needed: the app falls back to the synth
+
+await page.goto(url);
+await page.waitForSelector('.skill');
+const skills = await page.locator('.skill').count();
+ok(skills >= 8, `home lists ${skills} skills`);
+ok((await page.locator('.skill .pips .pip').count()) >= skills * 3, 'each skill card shows lesson / practice / quiz / concert progress');
+await page.screenshot({ path: `${SHOTS}/1-home.png` });
+
+// open the 2nd skill (nothing is locked, no need to finish skill 1 first)
+await page.locator('.skill').nth(1).click();
+await page.waitForSelector('.node');
+const nodes = await page.locator('.node').count();
+const kinds = await page.locator('.node').evaluateAll((els) => [...new Set(els.map((e) => e.dataset.kind))]);
+ok(nodes >= 8, `skill page shows ${nodes} items`);
+ok(['lesson', 'exercise', 'quiz', 'concert'].every((k) => kinds.includes(k)), `all kinds present: ${kinds.join(', ')}`);
+ok((await page.locator('.node.todo, .node.next').count()) === nodes, 'nothing visited yet: every item is "not yet"');
+await page.screenshot({ path: `${SHOTS}/2-skill.png` });
+
+// a bot that plays whatever the app asks for
+async function botFinish(label) {
+  for (let i = 0; i < 600; i++) {
+    if (await page.locator('#nextItem').count()) return true;
+    if (await page.locator('#go').count()) { await page.click('#go'); continue; }
+    const m = await page.evaluate(() => document.querySelector('.key.target')?.dataset.m ?? null);
+    // no highlighted key: press C4 on purpose - after 2 misses the app highlights the answer
+    await page.locator(`.key[data-m="${m ?? 60}"]`).click({ force: true, timeout: 2000 }).catch(() => {});
+    await page.waitForTimeout(40);
+  }
+  ok(false, `${label}: bot did not finish`); return false;
+}
+
+// free navigation: jump straight to the QUIZ of this skill, then a practice item, then the lesson
+for (const kind of ['quiz', 'exercise', 'lesson']) {
+  await page.locator(`.node[data-kind="${kind}"]`).first().click();
+  ok(await botFinish(kind), `played a ${kind} to the end`);
+  await page.screenshot({ path: `${SHOTS}/3-done-${kind}.png` });
+  await page.click('#skill');
+  await page.waitForSelector('.node');
+}
+ok((await page.locator('.node.done, .node.next').count()) >= 3, 'visited items are marked');
+ok((await page.locator('.node .ok').count()) === 3, 'exactly the 3 played items carry a tick');
+const seen = await page.evaluate(() => Object.keys(JSON.parse(localStorage.pianoPals).seen).length);
+ok(seen === 3, `progress saved (${seen} visited)`);
+
+// concert: open directly, change speed, play a few seconds
+await page.locator('.node[data-kind="concert"]').first().click();
+await page.waitForSelector('#play');
+await page.locator('.speed input').evaluate((el) => { el.value = '1.6'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+ok((await page.locator('.sval').first().innerText()) === '160%', 'speed slider shows 160%');
+await page.click('#play');
+await page.waitForTimeout(5500);
+await page.screenshot({ path: `${SHOTS}/4-concert.png` });
+await page.click('#stop');
+
+// reload: speed + progress are remembered
+await page.reload();
+await page.waitForSelector('.skill');
+const saved = await page.evaluate(() => JSON.parse(localStorage.pianoPals));
+ok(saved.speed === 1.6, `speed remembered after reload (${saved.speed})`);
+ok(Object.keys(saved.seen).length === 3, 'progress remembered after reload');
+await page.screenshot({ path: `${SHOTS}/5-home-after.png` });
+
+ok(errors.length === 0, `no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
+await browser.close(); server.close();
+console.log(failed ? `\n${failed} check(s) FAILED` : '\nall browser checks passed');
+process.exit(failed ? 1 : 0);

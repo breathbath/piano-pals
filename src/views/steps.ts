@@ -1,0 +1,163 @@
+// Guided steps: info / play (waits for each right note) / chord / quiz (name -> key) / read (staff -> key) / ear (hear -> play back).
+import { audio, tone } from '../audio';
+import { $ } from '../dom';
+import { handFor, handForQuiz, handRest, setHand } from '../hands';
+import { sameNote } from '../input';
+import { flash, keyEls, setTargets } from '../keyboard';
+import { nav } from '../nav';
+import { noteName, pick } from '../music';
+import { recordResult } from '../state';
+import { state } from '../state';
+import { mountStaff } from '../staff';
+import type { Guided, Step } from '../types';
+import { bindSpeed, speedControl } from '../speed';
+import { later } from '../timers';
+import { panel, setView } from '../ui';
+
+/** Play notes as a demo; handOf(i) gives the hand for the i-th note, restore() puts the hand back afterwards. */
+export function listen(notes: number[], step = 0.55 / state.speed, handOf?: (i: number) => ReturnType<typeof handFor>, restore?: () => void) {
+  const a = audio(); state.ignore = true;
+  notes.forEach((m, i) => {
+    tone(m, step * 0.9, a.currentTime + 0.05 + i * step);
+    later(() => { flash(m, 'good', 350); if (handOf) setHand(handOf(i)); }, 50 + i * step * 1000);
+  });
+  later(() => { state.ignore = false; restore?.(); }, notes.length * step * 1000 + 300);
+}
+
+export const stars = (mistakes: number) => (mistakes <= 1 ? 3 : mistakes <= 4 ? 2 : 1);
+
+export function runSteps(def: Guided) {
+  const run = { i: 0, mistakes: 0 };
+  const dots = () => `<div class="dots">${def.steps.map((_, k) => (k < run.i ? '●' : k === run.i ? '◉' : '○')).join(' ')}</div>`;
+  const next = () => { run.i++; show(); };
+  const fb = (t: string, cls?: string) => { const f = document.getElementById('fb'); if (f) { f.textContent = t; f.className = cls || ''; } };
+  const pcKeys = (n: number) => Object.keys(keyEls).map(Number).filter((k) => k % 12 === n % 12);
+
+  function show() {
+    const s = def.steps[run.i];
+    setView('lesson', def.title); setTargets([]);
+    if (!s) return finish();
+    switch (s.type) {
+      case 'info': return showInfo(s);
+      case 'play': return showPlay(s);
+      case 'chord': return showChord(s);
+      case 'quiz': case 'read': return showAsk(s);
+      case 'ear': return showEar(s);
+    }
+  }
+
+  function showInfo(s: Extract<Step, { type: 'info' }>) {
+    setTargets(s.show || []);
+    panel(`<div class="row"><div class="grow"><h2>Let’s learn</h2><p>${s.text}</p><p class="handtip" id="handtip"></p></div>
+      <div class="side"><button id="go">Next ▶</button></div></div>
+      ${s.show ? '<div class="staff" id="staff"></div>' : ''}${dots()}`);
+    if (s.show) mountStaff($('#staff'), s.show, -1, 0);
+    if (s.hand || s.show) setHand(handRest(s, s.show));
+    $('#go').onclick = next;
+  }
+
+  function showPlay(s: Extract<Step, { type: 'play' }>) {
+    let idx = 0;
+    panel(`<div class="row"><div class="grow"><h2>${s.title || 'Your turn!'}</h2><p>${s.text}</p><p class="handtip" id="handtip"></p><div id="fb"></div></div>
+      <div class="side">${speedControl()}<button id="listen" class="alt">🔊 Listen</button></div></div>
+      <div class="staff" id="staff"></div>${dots()}`);
+    bindSpeed();
+    $('#listen').onclick = () => listen(s.notes, undefined, (i) => handFor(s, s.notes, i), () => setHand(handFor(s, s.notes, idx)));
+    mountStaff($('#staff'), s.notes, 0, 0);
+    setTargets([s.notes[0]]); setHand(handFor(s, s.notes, 0));
+    state.handler = (m) => {
+      const t = s.notes[idx];
+      if (sameNote(m, t)) {
+        flash(t, 'good'); idx++; mountStaff($('#staff'), s.notes, idx, idx);
+        if (idx >= s.notes.length) { setTargets([]); state.handler = null; fb('Great job! ⭐', 'good'); later(next, 900); }
+        else { setTargets([s.notes[idx]]); setHand(handFor(s, s.notes, idx)); }
+      } else { run.mistakes++; flash(m, 'bad'); fb(`That was ${noteName(m)}. Look for the glowing ${noteName(t)}.`, 'bad'); }
+    };
+  }
+
+  // chord: press every note of the chord, in any order
+  function showChord(s: Extract<Step, { type: 'chord' }>) {
+    const got = new Set<number>();
+    panel(`<div class="row"><div class="grow"><h2>${s.title || 'Chord time!'}</h2><p>${s.text}</p><p class="handtip" id="handtip"></p><div id="fb"></div></div>
+      <div class="side"><button id="listen" class="alt">🔊 Listen</button></div></div>
+      <div class="staff" id="staff"></div>${dots()}`);
+    const sound = () => { state.ignore = true; s.notes.forEach((m) => { tone(m, 1.2); flash(m, 'good', 700); }); later(() => { state.ignore = false; }, 800); };
+    $('#listen').onclick = sound;
+    mountStaff($('#staff'), s.notes, -1, 0);
+    setTargets(s.notes); setHand(handRest(s, s.notes));
+    state.handler = (m) => {
+      const t = s.notes.find((n) => sameNote(m, n) && !got.has(n));
+      if (t !== undefined) {
+        got.add(t); flash(t, 'good');
+        setTargets(s.notes.filter((n) => !got.has(n)));
+        if (got.size >= s.notes.length) { state.handler = null; fb('Lovely chord! ⭐', 'good'); later(next, 900); }
+        else fb(`${got.size} of ${s.notes.length}…`, 'good');
+      } else if (!s.notes.some((n) => sameNote(m, n))) { run.mistakes++; flash(m, 'bad'); fb(`That was ${noteName(m)}. Press the glowing keys.`, 'bad'); }
+    };
+  }
+
+  // quiz: the name is shown, press the key (any octave). read: the note is drawn on the staff, press exactly that key.
+  function showAsk(s: Extract<Step, { type: 'quiz' | 'read' }>) {
+    const read = s.type === 'read';
+    let n = 0, last = -1, wrong = 0, cur = 0, locked = false;
+    const ask = () => {
+      if (n >= s.count) return next();
+      do { cur = pick(s.pool); } while (cur === last && s.pool.length > 1);
+      last = cur; wrong = 0; locked = false; setTargets([]); setHand(handForQuiz(cur, s.pool));
+      panel(`<div class="row"><div class="grow"><h2>${read ? 'Read' : 'Check'} ${n + 1}/${s.count}</h2><p>${s.text}</p><p>${read ? 'Which key is this note?' : 'Play this note:'}</p>
+        ${read ? '<div class="staff" id="staff"></div>' : `<div class="big">${noteName(cur)}</div>`}<div id="fb"></div></div></div>${dots()}`);
+      if (read) mountStaff($('#staff'), [cur], -1, 0, false);
+    };
+    $('#kb').classList.add('nolabels');
+    ask();
+    state.handler = (m) => {
+      if (locked) return;
+      const ok = read ? sameNote(m, cur) : m % 12 === cur % 12;
+      if (ok) { locked = true; flash(m, 'good'); fb('Yes! ✓', 'good'); n++; later(ask, 600); }
+      else {
+        run.mistakes++; wrong++; flash(m, 'bad'); fb(`That was ${noteName(m)}, try again.`, 'bad');
+        if (wrong >= 2) setTargets(read ? [cur] : pcKeys(cur));
+      }
+    };
+  }
+
+  // ear: a short random tune is played, the learner plays it back
+  function showEar(s: Extract<Step, { type: 'ear' }>) {
+    let n = 0, idx = 0, wrong = 0, mel: number[] = [], locked = false;
+    const hear = () => listen(mel, 0.6 / state.speed);
+    const draw = () => {
+      const f = document.getElementById('prog'); if (f) f.textContent = mel.map((_, k) => (k < idx ? '●' : '○')).join(' ');
+    };
+    const ask = () => {
+      if (n >= s.count) return next();
+      mel = []; for (let k = 0; k < s.len; k++) { let m: number; do { m = pick(s.pool); } while (k && m === mel[k - 1] && s.pool.length > 1); mel.push(m); }
+      idx = 0; wrong = 0; locked = false; setTargets([]); setHand(null);
+      panel(`<div class="row"><div class="grow"><h2>Listen ${n + 1}/${s.count}</h2><p>${s.text}</p><p>Play the tune back.</p><div class="big" id="prog" style="font-size:32px"></div><div id="fb"></div></div>
+        <div class="side"><button id="listen" class="alt">🔊 Hear again</button></div></div>${dots()}`);
+      $('#listen').onclick = hear; draw(); later(hear, 350);
+    };
+    ask();
+    state.handler = (m) => {
+      if (locked) return;
+      if (sameNote(m, mel[idx])) {
+        flash(m, 'good'); idx++; draw(); setTargets([]);
+        if (idx >= mel.length) { locked = true; fb('Great ears! ✓', 'good'); n++; later(ask, 800); }
+      } else {
+        run.mistakes++; wrong++; flash(m, 'bad'); fb(`That was ${noteName(m)}. Listen again!`, 'bad');
+        if (wrong >= 2) setTargets([mel[idx]]);
+      }
+    };
+  }
+
+  function finish() {
+    const st = stars(run.mistakes);
+    recordResult(def.id, st);
+    setView('lesson', def.title);
+    panel(`<h2>All done! ${'★'.repeat(st)}${'☆'.repeat(3 - st)}</h2>
+      <p>${run.mistakes} mistake${run.mistakes === 1 ? '' : 's'}. ${st === 3 ? 'Perfect!' : 'Try again for more stars.'}</p>
+      <div class="setup"><button id="nextItem">Next ▶</button><button id="again" class="alt">Again</button><button id="skill" class="alt">Skill map</button></div>`);
+    $('#nextItem').onclick = () => nav.next(def); $('#again').onclick = () => runSteps(def);
+    $('#skill').onclick = () => (def.unit ? nav.openSkill(def.unit.id) : nav.home());
+  }
+  show();
+}

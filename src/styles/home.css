@@ -1,0 +1,52 @@
+/* ---------- home: three big mode cards ---------- */
+body[data-view=home] #kb{display:none}
+.modes{display:flex;gap:16px;height:100%;min-height:200px;max-height:380px;margin:auto 0;padding:4px 4px 12px}
+#panel:has(.modes){display:flex;flex-direction:column}
+.mode{flex:1;position:relative;overflow:hidden;border-radius:26px;padding:16px 14px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:#fff;
+  background:linear-gradient(165deg,var(--c1),var(--c2));box-shadow:0 8px 0 var(--c3),0 18px 26px #0005,inset 0 0 0 2.5px #ffffff55}
+.mode::before{content:"";position:absolute;inset:0 0 40% 0;background:linear-gradient(160deg,#ffffff44,#ffffff00 70%);border-radius:26px 26px 60% 60%/26px 26px 30% 30%;pointer-events:none}
+.mode:active{transform:translateY(4px);box-shadow:0 4px 0 var(--c3),0 10px 18px #0005,inset 0 0 0 2.5px #ffffff55}
+.mode .ico{width:92px;height:92px;border-radius:50%;background:#00000026;display:grid;place-items:center;flex:none}
+.mode .ico svg{width:64px;height:64px}
+.mode .ttl{font:800 28px/1 var(--head);text-shadow:0 2px 0 #0003}
+.mode .sub{font-size:13px;font-weight:700;opacity:.92}
+.mode .stars,.item .stars{color:#fff;letter-spacing:3px;font-size:17px;text-shadow:0 2px 0 #0003}
+.mode .cta{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px;width:100%}
+.mode .play{background:var(--yellow);color:var(--navy);border-radius:16px;padding:8px 20px;font:800 19px var(--head);box-shadow:0 4px 0 var(--yellow-d);display:inline-flex;align-items:center;gap:8px}
+.mode .arrow{width:38px;height:38px;border-radius:50%;background:#ffffff40;display:grid;place-items:center}
+.m-learn{--c1:#37d3c1;--c2:#1fa89a;--c3:#13786e}
+.m-ex{--c1:#ffae55;--c2:#ee8a2b;--c3:#b3600f}
+.m-song{--c1:#f27fb5;--c2:#dd5495;--c3:#a22d6c}
+/* list screens (lessons / exercises / concerts) */
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;padding:4px 2px 12px}
+.item{position:relative;overflow:hidden;border-radius:20px;padding:12px 14px 10px;text-align:left;color:#fff;display:flex;flex-direction:column;gap:4px;min-height:92px;
+  background:linear-gradient(165deg,var(--c1),var(--c2));box-shadow:0 6px 0 var(--c3),0 12px 18px #0004,inset 0 0 0 2px #ffffff55;font:800 18px/1.15 var(--head)}
+.item .num{position:absolute;right:10px;top:8px;width:30px;height:30px;border-radius:50%;background:#00000026;display:grid;place-items:center;font-size:14px}
+.item .stars{margin-top:auto}
+.item:active{transform:translateY(3px);box-shadow:0 3px 0 var(--c3),0 6px 10px #0004,inset 0 0 0 2px #ffffff55}
+.back{display:inline-flex;align-items:center;gap:6px;margin:2px 0 8px;padding:6px 14px;font-size:14px;flex:none}
+/* settings */
+.set{background:#00000026;border-radius:20px;padding:12px 14px;margin:0 0 12px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.set h3{margin-top:0!important}
+
+
+/* ---------- skills: one card per skill, progress at a glance ---------- */
+.overall{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 8px;font:800 18px var(--head)}
+.overall span{font:800 14px var(--body);color:#ffe27a}
+.skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;padding:4px 4px 14px}
+.skill{position:relative;overflow:hidden;text-align:left;display:flex;flex-direction:column;gap:5px;min-height:150px;padding:12px 14px;border-radius:22px;color:#fff;
+  background:linear-gradient(165deg,#5b45c9,#3b2d8c);box-shadow:0 6px 0 #231a66,0 14px 20px #0004,inset 0 0 0 2px #ffffff40;font:700 14px/1.25 var(--body)}
+.skill:active{transform:translateY(3px);box-shadow:0 3px 0 #231a66,0 6px 10px #0004,inset 0 0 0 2px #ffffff40}
+.skill.cont{box-shadow:0 6px 0 #231a66,0 0 0 4px var(--yellow),0 0 18px 4px #ffd84a66,inset 0 0 0 2px #ffffff40}
+.skill.done{background:linear-gradient(165deg,#2fae82,#1c7d5c);box-shadow:0 6px 0 #11553e,0 14px 20px #0004,inset 0 0 0 2px #ffffff55}
+.skill .sn{align-self:flex-start;background:#0003;border-radius:99px;padding:1px 10px;font:800 13px var(--head)}
+.skill .st{font:800 20px/1.1 var(--head)}
+.skill .sb{opacity:.9;font-size:13px}
+.skill .pips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.pip{background:#00000030;border-radius:99px;padding:1px 8px;font:800 12px var(--head);opacity:.85}
+.pip.full{background:var(--mint);color:var(--navy);opacity:1}
+.skill .bar{display:block;height:8px;border-radius:99px;background:#0004;overflow:hidden;margin-top:auto}
+.skill .bar i{display:block;height:100%;background:var(--yellow);border-radius:99px}
+.skill .sc{font:800 12px var(--body);color:#ffe27a}
+.ribbon{position:absolute;right:10px;top:10px;background:var(--yellow);color:var(--navy);font:800 12px var(--head);padding:2px 10px;border-radius:99px;box-shadow:0 2px 0 var(--yellow-d)}
+.ribbon.ok{background:var(--mint)}

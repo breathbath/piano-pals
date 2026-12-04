@@ -1,47 +1,56 @@
-# Piano Pals (proof of concept)
+# Piano Pals
 
-Piano trainer for kids (~10). Static site, no build step. Open on Android Chrome, **landscape**.
+Piano trainer for kids (~10). A static site: TypeScript source in `src/`, bundled by esbuild into `dist/`. Open on Android Chrome, **landscape**.
+
+## Learning model
+The app is a list of **skills** (Middle C, keyboard map, reading the staff, steps & skips, rhythm, black keys, chords, scales, ear training, moving around).
+Every skill has the same path: **lesson → practice (several exercises) → quiz → concerts**. Nothing is locked: open any skill, any item, in any order.
+Items you have finished are ticked and show their stars; the rest say "not yet". Skill cards show visited/total and stars.
+Content is plain text in `content/` (format: `content/README.md`), so adding a song or exercise is an edit, not a code change.
+
+- Exercise/quiz step types: play the notes, press a chord, find a named note, read a note from the staff, repeat a tune by ear.
+- **Speed**: one slider (40%–200%, remembered) for concert tempo, how fast notes fall, and the "Listen" demos.
+- Concerts: falling notes or moving sheet music, timing score.
 
 ## Input modes
-- **Keyboard (MIDI)**: USB keyboard via OTG cable, Web MIDI (Chrome Android). Tick "Play sound here" if the keyboard has no speaker.
-- **Piano sound (mic)**: listens to an acoustic piano and detects one note at a time (pitchy). Octave errors are forgiven, since the mic often confuses octaves.
-- **Screen keys**: tap the on-screen keyboard, or on a computer use the **computer keyboard** (works in any mode, letters are shown on the keys):
-  bottom row `Z X C V B N M , . /` = white keys C4–E5 with `S D G H J L ;` as black keys; top row `Q W E R T Y U I` = white keys C5–C6 with `2 3 5 6 7` as black keys.
+- **Keyboard (MIDI)**: USB keyboard via OTG cable, Web MIDI (Chrome Android). "Play sound here" if the keyboard has no speaker.
+- **Piano sound (mic)**: one note at a time (pitchy); octave errors are forgiven.
+- **Screen keys**: tap, or use the computer keyboard (bottom row `Z X C V B N M , . /` = C4–E5 with `S D G H J L ;` as black keys; top row `Q W E R T Y U I` = C5–C6 with `2 3 5 6 7`).
 
-## Content
-Lessons, exercises and concerts are plain text files in `content/` (format: `content/README.md`), read by a small parser (`dsl.js`). The engine (`app.js`) has no hard-coded lessons: to add a song, edit `content/concerts.txt` and push. Content files are fetched uncached, so a normal reload shows the change.
+## Develop
+```
+npm install
+npm run dev        # watch + serve http://localhost:8077
+npm run check      # typecheck + unit tests
+npm run e2e        # build, then drive the real app in headless Chrome (needs Chrome; CHROME=/path to override)
+npm run build      # production build into dist/
+```
 
-- **Learn**: 2 guided lessons (explain, play-along that waits for the right note, then a no-help check, then a song).
-- Notes are shown on a treble-clef staff; the keyboard has 61 keys on wide screens, 37 on phones.
-- **Exercises**: note finder quiz, scale, jumps.
-- **Concert**: switch between falling notes and moving sheet music, slow/normal tempo, timing score; "Listen" plays a demo.
-- Stars are saved in the browser (localStorage).
+### Code map (`src/`)
+| module | job |
+| --- | --- |
+| `main.ts` | entry, wires modules together |
+| `dsl.ts`, `types.ts` | parser for the content files, content types |
+| `content.ts` | loads and merges content files |
+| `progress.ts`, `state.ts` | progress maths; settings + stars + visited (localStorage) |
+| `audio.ts`, `input.ts` | sampled piano / synth; screen, MIDI and mic input |
+| `keyboard.ts`, `hands.ts`, `staff.ts` | keyboard widget, drawn hands, treble staff |
+| `views/home.ts`, `views/skill.ts` | skills list, one skill's path, settings |
+| `views/steps.ts`, `views/concert.ts` | guided steps, concert player (canvas) |
+| `speed.ts`, `timers.ts`, `nav.ts`, `ui.ts` | speed slider, cancelable timers, navigation hooks, panel/view helpers |
+| `styles/*.css` | styles, bundled into one CSS file |
 
-## Libraries (loaded from esm.sh)
-- [smplr](https://github.com/danigb/smplr) for sampled grand piano (falls back to a simple synth if it can't load)
-- [pitchy](https://github.com/ianprime0509/pitchy) for microphone pitch detection
+Tests (`src/*.test.ts`, vitest): parser, content sanity (every skill complete, unique ids), progress logic, and `legacy.test.ts`, which re-parses the pre-skills content with the original parser and checks nothing was lost.
+
+### Build and caching
+`scripts/build.mjs` minifies JS and CSS, puts a content hash in every file name (`app-<hash>.js`, `.css`, `hand-<hash>.webp`), converts `assets/*.png` to WebP and fills the names into `index.html`. A new build therefore has new file names, so no stale cache. `sw.js` serves hashed files cache-first, and `index.html` and `content/` network-first (offline fallback). The home Settings screen has "Force refresh" as a last resort.
 
 ## Host on GitHub Pages
-Web MIDI and the microphone require HTTPS, which Pages provides.
-1. Push this folder to a GitHub repo.
-2. Settings → Pages → Deploy from branch → `main` / root.
-3. Open `https://<user>.github.io/<repo>/` on the phone.
+Web MIDI and the microphone need HTTPS, which Pages provides. The workflow `.github/workflows/pages.yml` runs the checks, builds and deploys `dist/` on every push to `main`.
+**One-time setting:** repo Settings → Pages → Source = **GitHub Actions** (it used to be "Deploy from branch").
 
-## Test locally
-```
-python3 -m http.server 8077
-```
-On the phone, `chrome://inspect` → port forward 8077 → open `http://localhost:8077` (localhost counts as secure).
+## Libraries (loaded from esm.sh at runtime)
+[smplr](https://github.com/danigb/smplr) (sampled grand piano, synth fallback) and [pitchy](https://github.com/ianprime0509/pitchy) (mic pitch detection).
 
-## Next ideas
-Sheet-music staff display, left hand, more lessons/songs (MIDI file import), note-length checking, chords.
-
-## Cache
-GitHub Pages caches files for ~10 min and cannot be configured. Workarounds in place:
-- `index.html` loads `app.js`/`dsl.js`/`style.css` with a fresh timestamp each visit; content files are fetched with `cache: 'no-store'`.
-- `sw.js` (service worker) fetches every file network-first, falling back to a cached copy only when offline (so the app also works offline after one visit).
-- If something looks stale: the home screen has a "🔄 Force refresh" button (clears caches and service worker).
-
-## Hand hints
-The ✋ button in the header toggles drawn hands above the keyboard (finger numbers 1-5, current finger highlighted).
-Automatic for tunes that fit under 5 white keys; otherwise give `hand="right"` / `fingers="1 2 3 ..."` in the content files (see `content/README.md`).
+## Not done yet
+Bass clef / left hand, note-length checking in exercises (concerts do grade timing), MIDI file import.

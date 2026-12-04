@@ -1,0 +1,50 @@
+/* Piano Pals look: deep indigo background, glossy colourful cards, chunky yellow buttons. Layout idea: header bar, one big scene, keyboard at the bottom. */
+:root{
+  --bg1:#1d1650;--bg2:#4b2fa3;--ink:#fff;--soft:#ffffff1f;--line:#ffffff2e;
+  --yellow:#ffd84a;--yellow-d:#d9a400;--navy:#2a1f6b;
+  --teal:#2cc4b4;--teal-d:#16897d;--orange:#f59a42;--orange-d:#c46d17;--pink:#ea6fa8;--pink-d:#b13f78;--mint:#6ee7a8;--mint-d:#2f9f6b;
+  --head:'Baloo 2','Nunito',system-ui,sans-serif;--body:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d1650;color:var(--ink);font-family:var(--body);touch-action:manipulation;user-select:none}
+body{display:flex;flex-direction:column;height:100dvh;position:relative;
+  background:radial-gradient(900px 520px at 90% -10%,#7a52e8aa,transparent),radial-gradient(700px 420px at -10% 110%,#2f7fe055,transparent),linear-gradient(160deg,var(--bg1),var(--bg2))}
+body::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='360' fill='%23ffffff' fill-opacity='.07'><path transform='translate(40 210) scale(2.2)' d='M9 3v11.3A3.5 3.5 0 1 0 11 17.5V7.6l8-1.8v6.5a3.5 3.5 0 1 0 2 3.2V3z'/><path transform='translate(330 40) scale(1.6) rotate(12)' d='M9 3v11.3A3.5 3.5 0 1 0 11 17.5V7.6l8-1.8v6.5a3.5 3.5 0 1 0 2 3.2V3z'/><path transform='translate(430 250) scale(1.4)' d='M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z'/><path transform='translate(210 30) scale(1.1)' d='M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z'/></svg>") 0 0/520px 360px}
+body>*{position:relative}
+header{display:flex;align-items:center;gap:10px;padding:6px 12px;height:50px;flex:none}
+header h1{font:800 21px/1 var(--head);margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
+#badge{font-size:11px;font-weight:700;opacity:.8;background:var(--soft);padding:4px 10px;border-radius:99px;white-space:nowrap}
+button{font:800 15px var(--head);border:0;border-radius:16px;padding:9px 18px;background:var(--yellow);color:var(--navy);
+  box-shadow:0 4px 0 var(--yellow-d),0 8px 14px #0003;cursor:pointer;transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--yellow-d)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.alt{background:var(--soft);color:#fff;box-shadow:0 3px 0 #0003,inset 0 0 0 1.5px var(--line)}
+button.sel{background:var(--mint);color:var(--navy);box-shadow:0 4px 0 var(--mint-d)}
+#homeBtn{padding:0;background:none;box-shadow:none}
+.logo-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(160deg,#ffe780,#ffc93a);box-shadow:0 3px 0 var(--yellow-d)}
+#homeBtn:active .logo-mark{transform:translateY(2px)}
+#handBtn,#lblBtn,#gearBtn{background:var(--soft);color:#fff;box-shadow:0 3px 0 #0003,inset 0 0 0 1.5px var(--line)}
+#handBtn.sel,#lblBtn.sel{background:var(--mint);color:var(--navy);box-shadow:0 3px 0 var(--mint-d)}
+#gearBtn{display:none}
+body[data-view=home] #gearBtn{display:inline-flex}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+#panel{flex:1;overflow:auto;padding:6px 16px 10px;min-height:0}
+#panel h2{margin:0 0 4px;font:800 24px var(--head)}
+#panel h3{margin:12px 0 6px;font:800 13px var(--body);opacity:.75;text-transform:uppercase;letter-spacing:.1em}
+#panel p{margin:4px 0;font-size:16px;line-height:1.35}
+.row{display:flex;gap:14px;align-items:flex-start}
+.grow{flex:1}
+.side{display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.chip{background:var(--soft);border-radius:10px;padding:2px 9px;font-weight:800;font-size:14px}
+.chip.done{background:var(--mint-d)}
+.chip.cur{background:var(--yellow);color:var(--navy)}
+.dots{font-size:12px;opacity:.7;letter-spacing:3px;margin-top:6px}
+.big{font:800 64px/1 var(--head);color:var(--yellow);text-shadow:0 4px 0 #0004}
+#fb{min-height:24px;font-weight:800}
+#fb.good{color:var(--mint)}#fb.bad{color:#ff9aa2}
+.setup{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{font-size:13px;opacity:.85}
+.handtip{font-weight:800;color:var(--yellow)}
+
