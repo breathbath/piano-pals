@@ -97,6 +97,19 @@ ok(saved.speed === 1.6, `speed remembered after reload (${saved.speed})`);
 ok(Object.keys(saved.seen).length === 3, 'progress remembered after reload');
 await page.screenshot({ path: `${SHOTS}/5-home-after.png` });
 
+// the hand must also show when the note to play is the upper C (an octave above the hand)
+await page.locator('.skill[data-skill="s2"]').click();
+await page.locator('.node[data-id="e7"]').click();
+let upperHand = 0, upperSeen = 0;
+for (let i = 0; i < 40 && !(await page.locator('#nextItem').count()); i++) {
+  const m = await page.evaluate(() => document.querySelector('.key.target')?.dataset.m ?? null);
+  if (m === '72') { upperSeen++; if (await page.locator('#hand svg').count()) upperHand++; }
+  if (m) await page.locator(`.key[data-m="${m}"]`).click({ force: true });
+  await page.waitForTimeout(60);
+}
+ok(upperSeen > 0 && upperHand === upperSeen, `hand shown for the upper C (${upperHand}/${upperSeen} times)`);
+await page.click('#homeBtn');
+
 // progress transfer: settings show a QR code; its link brings the progress to a brand-new device (empty storage)
 await page.click('#gearBtn');
 await page.waitForSelector('#qr svg');

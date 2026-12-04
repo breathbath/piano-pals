@@ -1,5 +1,6 @@
 // Drawn hands above the keyboard: which finger plays which note, and the hand picture itself.
 import { $ } from './dom';
+import { placeHand } from './fingering';
 import { WHITES, wIdx } from './keyboard';
 import { isBlack, noteName } from './music';
 import { state, type HandView } from './state';
@@ -16,11 +17,10 @@ export function handFor(opts: HandOpts, notes: number[], i: number): HandView | 
   if (opts.fingers) {
     f = opts.fingers[i]; if (!f) return null;
     wpos = wIdx(n) - (side === 'right' ? f - 1 : 5 - f);
-  } else { // automatic: one fixed hand position, only for tunes that fit under five white keys
+  } else { // automatic: the hand rests at the start position and moves when a note is out of reach (see placeHand)
     if (notes.some(isBlack)) return null;
-    wpos = opts.hand && opts.hand.pos != null ? wIdx(opts.hand.pos) : Math.min(...notes.map(wIdx));
-    const off = wIdx(n) - wpos; if (off < 0 || off > 4) return null;
-    f = side === 'right' ? off + 1 : 5 - off;
+    const anchor = opts.hand && opts.hand.pos != null ? wIdx(opts.hand.pos) : Math.min(...notes.map(wIdx));
+    ({ wpos, finger: f } = placeHand(wIdx(n), anchor, side, WHITES.length));
   }
   return { side, wpos, active: f, tip: `${sideName(side)} hand · finger ${f} (${FINGER[f]})` };
 }
