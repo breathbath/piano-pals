@@ -45,9 +45,17 @@ Tests (`src/*.test.ts`, vitest): parser, content sanity (every skill complete, u
 ### Build and caching
 `scripts/build.mjs` minifies JS and CSS, puts a content hash in every file name (`app-<hash>.js`, `.css`, `hand-<hash>.webp`), converts `assets/*.png` to WebP and fills the names into `index.html`. A new build therefore has new file names, so no stale cache. `sw.js` serves hashed files cache-first, and `index.html` and `content/` network-first (offline fallback). The home Settings screen has "Force refresh" as a last resort.
 
-## Host on GitHub Pages
-Web MIDI and the microphone need HTTPS, which Pages provides. The workflow `.github/workflows/pages.yml` runs the checks, builds and deploys `dist/` on every push to `main`.
-**One-time setting:** repo Settings → Pages → Source = **GitHub Actions** (it used to be "Deploy from branch").
+## Host on GitHub Pages (built locally, no GitHub Actions)
+This is a one-person project, so the site is built on your machine and only the finished result is pushed; there is no CI to wait for.
+Web MIDI and the microphone need HTTPS, which Pages provides.
+
+```
+git commit ...            # the source is pushed normally (git push) so nothing gets lost
+npm run deploy            # runs check + build, then publishes dist/ as the `gh-pages` branch
+```
+`npm run deploy` refuses to run with uncommitted changes (the live site always matches a commit). `node scripts/deploy.mjs --dry-run` builds the site commit without pushing.
+The `gh-pages` branch holds only build output and is replaced on each deploy.
+**One-time setting:** repo Settings → Pages → Source = *Deploy from a branch* → branch `gh-pages`, folder `/ (root)`.
 
 ## Libraries (loaded from esm.sh at runtime)
 [smplr](https://github.com/danigb/smplr) (sampled grand piano, synth fallback) and [pitchy](https://github.com/ianprime0509/pitchy) (mic pitch detection).
