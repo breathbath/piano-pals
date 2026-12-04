@@ -43,7 +43,7 @@ npm run build      # production build into dist/
 Tests (`src/*.test.ts`, vitest): parser, content sanity (every skill complete, unique ids), progress logic, and `legacy.test.ts`, which re-parses the pre-skills content with the original parser and checks nothing was lost.
 
 ### Build and caching
-`scripts/build.mjs` minifies JS and CSS, puts a content hash in every file name (`app-<hash>.js`, `.css`, `hand-<hash>.webp`), converts `assets/*.png` to WebP and fills the names into `index.html`. A new build therefore has new file names, so no stale cache. `sw.js` serves hashed files cache-first, and `index.html` and `content/` network-first (offline fallback). The home Settings screen has "Force refresh" as a last resort.
+`scripts/build.mjs` minifies JS and CSS, puts a content hash in every file name (`app-<hash>.js`, `.css`, `hand-<hash>.webp`), converts `assets/*.png` to WebP and fills the names into `index.html`. The hash comes from the file content (esbuild `[hash]`), not from the clock: rebuilding without changes gives identical names, an edited file gets a new URL, an untouched one keeps its cached URL (editing only JS keeps the CSS name; editing CSS renames both). Content files are requested with `?v=<hash of content/>`. So a new deploy can never be hidden by an old cache. `sw.js` serves hashed files cache-first, and `index.html` and `content/` network-first (offline fallback). The home Settings screen has "Force refresh" as a last resort.
 
 ## Workflow and hosting (GitHub Pages, built locally, no GitHub Actions)
 One-person project: the site is built on your machine and only the finished result is pushed, so there is no CI to wait for.

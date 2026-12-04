@@ -35,7 +35,7 @@ async function writePages(result, images, buildId) {
   let html = (await readFile('public/index.html', 'utf8')).replace('%CSS%', css).replace('%JS%', js);
   if (process.env.PP_PREVIEW) html = html.replace('<title>Piano Pals</title>', `<title>Piano Pals [preview: ${process.env.PP_PREVIEW}]</title>`); // test builds are easy to tell apart
   await writeFile(join(OUT, 'index.html'), WATCH ? html : minifyHtml(html));
-  const sw = (await readFile('public/sw.js', 'utf8')).replace('%BUILD%', buildId);
+  const sw = (await readFile('public/sw.js', 'utf8')).replace(/%BUILD%/g, hash(outs.join() + Object.values(images).join() + buildId));
   await writeFile(join(OUT, 'sw.js'), sw);
   // drop hashed files from earlier watch rebuilds
   for (const n of await readdir(OUT)) if (/^app-[A-Z0-9]+\.(js|css)(\.map)?$/i.test(n) && !outs.includes(n) && !outs.includes(n.replace(/\.map$/, ''))) await rm(join(OUT, n));
@@ -46,14 +46,15 @@ await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 await cp('content', join(OUT, 'content'), { recursive: true });
 const images = await optimizeImages();
-const buildId = Date.now().toString(36);
+// Versions are derived from file CONTENT, never from the clock: an untouched file keeps its URL (and stays cached), a changed one gets a new URL.
+const contentVersion = hash(Buffer.concat(await Promise.all((await readdir('content')).sort().map((f) => readFile(join('content', f))))));
 
 let current;
 const options = {
   entryPoints: { app: 'src/main.ts' }, outdir: OUT, entryNames: '[name]-[hash]', bundle: true, format: 'iife', target: 'es2022',
   minify: !WATCH, sourcemap: true, metafile: true, logLevel: 'warning',
-  define: { __BUILD_ID__: JSON.stringify(buildId), __HAND_URL__: JSON.stringify(images.hand) },
-  plugins: [{ name: 'pages', setup(b) { b.onEnd(async (r) => { if (!r.errors.length) { current = r; await writePages(r, images, buildId); } }); } }],
+  define: { __BUILD_ID__: JSON.stringify(contentVersion), __HAND_URL__: JSON.stringify(images.hand) },
+  plugins: [{ name: 'pages', setup(b) { b.onEnd(async (r) => { if (!r.errors.length) { current = r; await writePages(r, images, contentVersion); } }); } }],
 };
 
 if (!WATCH) {
@@ -62,7 +63,7 @@ if (!WATCH) {
   const ctx = await context(options);
   await ctx.watch();
   watch('content', { recursive: true }, () => cp('content', join(OUT, 'content'), { recursive: true }).catch(console.error));
-  watch('public', { recursive: true }, () => current && writePages(current, images, buildId).catch(console.error));
+  watch('public', { recursive: true }, () => current && writePages(current, images, contentVersion).catch(console.error));
 }
 
 if (args.has('--serve')) {
