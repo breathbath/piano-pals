@@ -76,8 +76,8 @@ ok(seen === 3, `progress saved (${seen} visited)`);
 // concert: open directly, change speed, play a few seconds
 await page.locator('.node[data-kind="concert"]').first().click();
 await page.waitForSelector('#play');
-await page.locator('.speed input').evaluate((el) => { el.value = '1.6'; el.dispatchEvent(new Event('input', { bubbles: true })); });
-ok((await page.locator('.sval').first().innerText()) === '160%', 'speed slider shows 160%');
+await page.locator('.speed input').evaluate((el) => { el.value = '0.75'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+ok((await page.locator('.sval').first().innerText()) === '75%', 'speed slider shows 75%');
 await page.click('#play');
 await page.waitForTimeout(5500);
 await page.screenshot({ path: `${SHOTS}/4-concert.png` });
@@ -93,7 +93,7 @@ await page.click('#stop');
 await page.reload();
 await page.waitForSelector('.skill');
 const saved = await page.evaluate(() => JSON.parse(localStorage.pianoPals));
-ok(saved.speed === 1.6, `speed remembered after reload (${saved.speed})`);
+ok(saved.speed === 0.75, `speed remembered after reload (${saved.speed})`);
 ok(Object.keys(saved.seen).length === 3, 'progress remembered after reload');
 await page.screenshot({ path: `${SHOTS}/5-home-after.png` });
 
@@ -196,7 +196,7 @@ for (let i = 0; i < 40 && !(await page.locator('#nextItem').count()); i++) {
 ok(nearDone >= 14 && (await page.locator('#nextItem').count()) === 1, `neighbour drill finished (${nearDone} answers)`);
 await page.click('#homeBtn');
 
-// beat drill: notes must be pressed on the metronome clicks (speed slider is at 160% here: 1 beat = 0.47s... read it from the page)
+// beat drill: notes must be pressed on the metronome clicks (the speed slider is at 75% here: read the beat from the page)
 await page.locator('.skill[data-skill="s1"]').click();
 await page.locator('.node[data-id="e60"]').click();
 await page.click('#start');
@@ -205,7 +205,7 @@ await page.waitForTimeout(4 * spbMs - 120);
 for (let i = 0; i < 5; i++) {
   const m = await page.evaluate(() => document.querySelector('.key.target')?.dataset.m ?? null);
   if (m) await page.locator(`.key[data-m="${m}"]`).click({ force: true });
-  await page.waitForTimeout(spbMs);
+  if (i < 4) await page.waitForTimeout(spbMs); // (the drill moves on 1.4 s after the last note: read the result before that)
 }
 await page.waitForTimeout(300);
 ok((await page.locator('#fb').innerText()).startsWith('In time: 5 of 5'), 'beat drill: 5 of 5 notes in time');

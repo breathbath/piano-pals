@@ -1,5 +1,6 @@
-// Treble-clef staff drawing (SVG string) for lessons.
+// Staff drawing (SVG string) for lessons. Same look as the concert staff: a faint small clef, and a grand staff (treble above bass) when the "second staff" setting is on.
 import { diatonic, isSharp, noteLabel } from './music';
+import { state } from './state';
 
 /** A tune entirely below middle C is drawn on the bass clef (left hand). */
 export const isBass = (notes: number[]) => notes.length > 0 && notes.every((m) => m < 60);
@@ -7,13 +8,14 @@ export const BOTTOM_LINE = { treble: 30, bass: 18 }; // diatonic index of the bo
 
 /** notes: midi list; cur = index of the note to play now (-1 none); done = how many are already played; names = print note names under the notes */
 export function staffSVG(notes: number[], cur = -1, done = 0, dx = 30, Wmin = 0, scale = 1, names = true, reveal = Infinity): string {
-  const base = 80, half = 5, x0 = 52, H = 118, W = Math.max(x0 + dx * notes.length + 10, Wmin), pad = Math.max(0, (W - x0 - 10 - dx * notes.length) / 2);
+  const two = state.twoStaves, yT = two ? 62 : 80, yB = two ? yT + 66 : 80, half = 5, x0 = 52, H = two ? 160 : 118, W = Math.max(x0 + dx * notes.length + 10, Wmin), pad = Math.max(0, (W - x0 - 10 - dx * notes.length) / 2);
+  const bass = isBass(notes), bottom = bass ? BOTTOM_LINE.bass : BOTTOM_LINE.treble, base = bass && two ? yB : yT; // the tune sits on the bass staff (left hand) or the treble staff
   const y = (p: number) => base - p * half;
-  const bass = isBass(notes), bottom = bass ? BOTTOM_LINE.bass : BOTTOM_LINE.treble;
   let g = '';
-  for (let p = 0; p <= 8; p += 2) g += `<line x1="4" x2="${W - 4}" y1="${y(p)}" y2="${y(p)}" stroke="#333" stroke-width="1.2"/>`;
-  g += bass ? `<text x="8" y="${y(4) + 2}" font-size="58" fill="#222" font-family="'Noto Music','Apple Symbols','Segoe UI Symbol',serif">\u{1D122}</text>`
-    : `<text x="6" y="${y(0) + 8}" font-size="66" fill="#222" font-family="'Noto Music','Apple Symbols','Segoe UI Symbol',serif">\u{1D11E}</text>`;
+  const clef = (c: string, x: number, yy: number) => `<text x="${x}" y="${yy}" font-size="40" fill="#2222222e" font-family="'Noto Music','Apple Symbols','Segoe UI Symbol',serif">${c}</text>`;
+  for (const b of two ? [yT, yB] : [base]) for (let p = 0; p <= 8; p += 2) g += `<line x1="4" x2="${W - 4}" y1="${b - p * half}" y2="${b - p * half}" stroke="#333" stroke-width="1.2"/>`;
+  if (two) g += clef('\u{1D11E}', 6, yT - 7) + clef('\u{1D122}', 8, yB - 8);
+  else g += bass ? clef('\u{1D122}', 8, base - 8) : clef('\u{1D11E}', 6, base - 7);
   notes.forEach((m, k) => {
     if (k >= reveal) return; // not heard yet: its place stays empty
     const p = diatonic(m) - bottom, x = x0 + pad + dx * k + dx / 2; // 30 = E4, the bottom line
