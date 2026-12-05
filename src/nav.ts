@@ -8,5 +8,6 @@ export const nav = {
   run: (_item: Item): void => {},
   /** open the item after `item` inside its skill (or the skill page when it was the last one) */
   next: (_item: Item, _skipBonus?: boolean): void => {},
+  hasNext: (_item: Item): boolean => true,
   renderHome: (): void => {},
 };

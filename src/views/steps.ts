@@ -325,7 +325,7 @@ export function runSteps(def: Guided) {
     panel(`${grow}<div class="side">${finishButtons(def.reviewOf ? undefined : def)}<span class="stat" title="${run.mistakes} mistake${run.mistakes === 1 ? '' : 's'}">All done! <span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span> · ${run.mistakes} mistake${run.mistakes === 1 ? '' : 's'}</span></div>`);
     if (lastNotes) { $('#panel').insertAdjacentHTML('beforeend', '<div class="staff" id="staff"></div>'); mountStaff($('#staff'), lastNotes, -1, lastNotes.length); } // the tune stays on the staff, all green
     $('#nextItem').onclick = () => nav.next(def); $('#again').onclick = () => runSteps(def);
-    if (!def.reviewOf) { enterForNext(() => nav.next(def)); autoAdvance(() => nav.next(def)); }
+    if (!def.reviewOf) { enterForNext(() => nav.next(def)); if (nav.hasNext(def)) autoAdvance(() => nav.next(def)); }
     $('#skill').onclick = () => (def.unit ? nav.openSkill(def.unit.id) : nav.home());
   }
   show();

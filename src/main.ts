@@ -30,6 +30,8 @@ nav.next = (item, skipBonus = false) => {
   if (nxt) nav.run(nxt); else openSkill(skill.id);
 };
 
+nav.hasNext = (item) => { const skill = skillOf(item); return !!skill && skill.items.indexOf(item) < skill.items.length - 1; }; // the last item of a unit does not jump anywhere by itself
+
 // the page HTML can be an old cached copy: create the hands button if it is missing
 if (!document.getElementById('handBtn')) {
   const b = document.createElement('button'); b.id = 'handBtn'; b.className = 'ico'; b.title = 'Show / hide hand hints'; b.textContent = '✋'; $('#toolbar').insertBefore(b, $('#badge'));

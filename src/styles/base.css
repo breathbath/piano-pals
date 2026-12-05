@@ -56,8 +56,10 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .cap{font:800 20px var(--head);color:#ffe27a;min-height:1.4em}
 
 /* falling-notes concerts: the next notes on a small staff, so the note you play is still seen as a note */
-.mini{position:fixed;right:12px;top:92px;width:380px;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px #0006;z-index:5;pointer-events:none}
-.mini .staff,.mini{background:#fffdf5}
+.mini{position:fixed;right:12px;top:92px;width:190px;z-index:5;pointer-events:none;opacity:.6;background:none}
+.mini .staff{background:none;box-shadow:none;border-radius:0}
+.mini svg line{stroke:#fff}
+.mini svg text{fill:#fff}
 
 /* drills with a direction: a big arrow beside the staff says where to look */
 .arrowrow{display:flex;align-items:center;gap:14px}

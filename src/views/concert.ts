@@ -161,7 +161,7 @@ export function runConcert(song: Concert) {
       if (!demo && !preview) setTargets(soon);
       let k = open < notes.length ? open : -1;
       if (demo) { k = -1; for (let i = lo; i < notes.length && notes[i].t <= now; i++) if (now < notes[i].t + notes[i].d) { k = i; break; } }
-      if (!preview && k !== lastK && !(demo && k < 0)) { lastK = k; setHand(k < 0 ? null : handFor(song, midis, k)); const mini = document.getElementById('mini'); if (mini) { if (k < 0) mini.innerHTML = ''; else mountStaff(mini, midis.slice(k, k + 3), 0, 0); } } // the hand shows the finger for the next note; the keyboard shows what was pressed
+      if (!preview && k !== lastK && !(demo && k < 0)) { lastK = k; setHand(k < 0 ? null : handFor(song, midis, k)); const mini = document.getElementById('mini'); if (mini) { if (k < 0) mini.innerHTML = ''; else mountStaff(mini, [midis[k]], 0, 0); } } // the hand shows the finger for the next note; the keyboard shows what was pressed
       ctx.fillStyle = staffMode ? '#333' : '#fff'; ctx.textAlign = 'center';
       if (now < 0) { ctx.font = '700 64px system-ui'; ctx.fillText(String(Math.ceil(-now / beat)), W / 2, H / 2); }
       else if (msg && now - msgT < 0.8) { ctx.font = '700 28px system-ui'; ctx.fillText(msg, W / 2, 40); }
@@ -184,7 +184,7 @@ export function runConcert(song: Concert) {
       recordResult(song.id, st);
       panel(`<div class="side">${finishButtons(song)}<span class="stat" title="${hits} of ${notes.length} notes on time"><span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span> ${pct}%</span></div>`);
       onResult = true; if (state.concertView === 'staff') start(false, true); // the song stays on the staff on the result screen
-      $('#nextItem').onclick = () => nav.next(song); $('#again').onclick = restart; enterForNext(() => nav.next(song)); autoAdvance(() => nav.next(song));
+      $('#nextItem').onclick = () => nav.next(song); $('#again').onclick = restart; enterForNext(() => nav.next(song)); if (nav.hasNext(song)) autoAdvance(() => nav.next(song));
       $('#skill').onclick = () => (song.unit ? nav.openSkill(song.unit.id) : nav.home());
     }
     if (preview) { paused = true; pauseAt = t0; frame(); } else raf = requestAnimationFrame(frame);
