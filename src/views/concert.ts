@@ -10,7 +10,7 @@ import { BOTTOM_LINE, isBass, mountStaff } from '../staff';
 import { HIGH, LOW, diatonic, isBlack, isSharp, noteName } from '../music';
 import { persist, recordResult, state } from '../state';
 import type { Concert } from '../types';
-import { autoAdvance, enterForNext, finishButtons, ibtn, panel, setView } from '../ui';
+import { applyKb, autoAdvance, enterForNext, finishButtons, ibtn, panel, setView } from '../ui';
 
 interface Ev { m: number; t: number; d: number; st: number; played?: boolean; sounded?: boolean }
 
@@ -21,7 +21,7 @@ export function runConcert(song: Concert) {
   setView('concert', 'Concert: ' + song.title);
 
   const menu = () => {
-    cancelAnimationFrame(raf); state.handler = null; state.ignore = false; setTargets([]); ctx.clearRect(0, 0, cv.width, cv.height);
+    cancelAnimationFrame(raf); state.handler = null; state.ignore = false; setTargets([]); ctx.clearRect(0, 0, cv.width, cv.height); applyKb();
     // every control lives in the top bar (the panel stays empty), so the stage never changes size between menu, play and result
     panel(`<div class="side">${speedControl()}
         <button class="${state.concertView !== 'staff' ? 'sel' : 'alt'}" data-v="drops">💧 Falling notes</button><button class="${state.concertView === 'staff' ? 'sel' : 'alt'}" data-v="staff">🎼 Sheet music</button>${state.concertView === 'staff' ? `<button class="${state.twoStaves ? 'sel' : 'alt'}" id="two" title="Show a second staff (bass) under the first">🎼🎼 2 staves</button>` : ''}

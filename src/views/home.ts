@@ -44,6 +44,7 @@ export function renderHome() {
           <div class="btns"><button class="alt" id="testsnd">🔊 Test sound</button><button class="alt" id="testsnd2">🔔 Basic beep</button></div>
           ${state.input === 'midi' ? sw('msnd', 'Play sound on this device', state.midiSound) : '<p class="hint">With a MIDI keyboard you can also play its sound here.</p>'}</section>
         <section class="card">${head('🖥️', 'Screen')}
+          ${sw('kbd', 'On-screen keyboard', state.showKb)}
           ${sw('lbl', 'Note names on the keys', state.labels)}
           ${sw('two', 'Second staff in concert sheet music', state.twoStaves)}
           <div class="btns"><button class="alt" id="force">🔄 Force refresh</button></div>
@@ -134,6 +135,7 @@ export function bindHome() {
     if (b.id === 'testsnd2') return basicBeep();
     if (b.id === 'force') return void forceRefresh();
     if (b.id === 'two') { state.twoStaves = !state.twoStaves; persist(); return renderHome(); }
+    if (b.id === 'kbd') { state.showKb = !state.showKb; persist(); return renderHome(); }
     if (b.id === 'lbl') { state.labels = !state.labels; persist(); return renderHome(); }
     if (b.id === 'msnd') { state.midiSound = !state.midiSound; persist(); return renderHome(); }
     if (b.id === 'savepic') return savePicture();

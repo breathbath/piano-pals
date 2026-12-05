@@ -56,7 +56,8 @@ export function applyHand() {
   if (!on || !spec) { el.innerHTML = ''; return; }
   // A picture of a curled right hand (thumb on the left); the left hand is the same picture mirrored. Index finger over the 2nd key, thumb over the 1st.
   const n = WHITES.length, kp = kb.clientWidth / n, H = kb.clientHeight, W = 5 * kp, I = HAND_IMG, s = kp / I.per, mir = spec.side === 'left';
-  const ix = 1.5 * kp - I.x0 * s, iy = H * 0.3 - I.top * s, fade0 = H * 0.72, a = spec.active, F = I.fing;
+  const ix = 1.5 * kp - I.x0 * s, iy = Math.min(H * 0.3 - I.top * s, H * 0.78 - 195 * s), // on a low keyboard the hand moves up so the lowest finger number stays inside it
+    fade0 = H * 0.72, a = spec.active, F = I.fing;
   let g = `<defs><linearGradient id="hfd" x1="0" y1="${fade0}" x2="0" y2="${H}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
     <mask id="hms"><rect x="-50" y="-50" width="${W + 100}" height="${fade0 + 50}" fill="#fff"/><rect x="-50" y="${fade0}" width="${W + 100}" height="${H - fade0 + 2}" fill="url(#hfd)"/></mask></defs>`;
   g += `<g transform="${mir ? `translate(${W} 0) scale(-1 1)` : ''}"><g mask="url(#hms)"><image href="${__HAND_URL__}" x="${ix}" y="${iy}" width="${I.w * s}" height="${I.h * s}"/></g></g>`;

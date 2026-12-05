@@ -4,7 +4,7 @@ body[data-view=concert] #stage{display:block}
 body[data-view=concert] #panel{flex:none;max-height:34%}
 #fall{position:absolute;inset:0;width:100%;height:100%}
 
-#kb{position:relative;height:34vh;min-height:110px;flex:none;margin:6px 8px calc(8px + env(safe-area-inset-bottom));touch-action:none;
+#kb{position:relative;height:24vh;min-height:84px;flex:none;margin:6px 8px calc(8px + env(safe-area-inset-bottom));touch-action:none;
   padding-top:8px;border-radius:10px 10px 8px 8px;background:linear-gradient(#3a2a2a,#1a1212);box-shadow:0 10px 22px #0007}
 .key{position:absolute;top:8px;touch-action:none}
 .key.white{height:calc(100% - 8px);background:linear-gradient(#fffefa 0%,#f4f1ea 78%,#e3ded2 100%);border:1px solid #a9a393;border-top:0;border-radius:0 0 9px 9px;color:#5b5648;
@@ -26,7 +26,7 @@ body[data-view=concert] #panel{flex:none;max-height:34%}
   text-align:center;font:800 24px var(--head)}
 @media (orientation:portrait) and (max-width:700px){#rotate{display:flex}}
 
-.staff{background:linear-gradient(#fffef8,#fbf6e6);border-radius:10px;overflow-x:auto;overflow-y:hidden;max-width:none;margin:8px -8px;line-height:0;box-shadow:0 8px 18px #0004,inset 0 0 0 2px #ffffffaa}
+.staff{background:linear-gradient(#fffef8,#fbf6e6);border-radius:10px;overflow-x:auto;overflow-y:hidden;max-width:none;margin:4px -8px;line-height:0;box-shadow:0 8px 18px #0004,inset 0 0 0 2px #ffffffaa}
 .key span small{font-size:12px;font-weight:900;opacity:.9}
 .many .key.white{font-size:10px;padding-bottom:4px}
 .many .key.black span{display:none}
@@ -41,7 +41,7 @@ body[data-view=concert] #panel{flex:none;max-height:34%}
   #panel{padding:2px 16px 6px}
   #panel h2{font-size:20px;margin:0 0 2px}
   #panel p{margin:2px 0;font-size:15px}
-  .staff{margin:4px -8px}
+  .staff{margin:2px -8px}
   .row{gap:10px}
   .big{font-size:44px!important;line-height:1.05;margin:0}
 }
@@ -52,3 +52,6 @@ body[data-view=concert] #panel{flex:none;max-height:34%}
 .mini .staff,.qrow .staff,.arrowrow .staff{margin:0}
 #panel{scrollbar-width:none}
 #panel::-webkit-scrollbar{display:none}
+
+/* keyboard hidden by the setting: the staff gets its room */
+body.nokb #kb{display:none}

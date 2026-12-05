@@ -32,7 +32,13 @@ export function iconify(root: ParentNode) {
 export function setView(v: 'home' | 'lesson' | 'concert', title?: string) {
   state.cleanup?.(); state.cleanup = null; state.handler = null; state.ignore = false; cancelAllLater();
   setTargets([]); setHand(null); document.body.dataset.view = v; $('#title').textContent = title || 'Piano Pals';
-  $('#kb').classList.toggle('nolabels', !state.labels);
+  $('#kb').classList.toggle('nolabels', !state.labels); applyKb();
+}
+
+/** Hide the on-screen keyboard when the setting says so (falling notes still need it: they land on its keys). */
+export function applyKb() {
+  const need = document.body.dataset.view === 'concert' && state.concertView === 'drops';
+  document.body.classList.toggle('nokb', !state.showKb && !need);
 }
 
 export const currentView = () => document.body.dataset.view;
