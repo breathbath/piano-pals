@@ -7,8 +7,8 @@ export const isBass = (notes: number[]) => notes.length > 0 && notes.every((m) =
 export const BOTTOM_LINE = { treble: 30, bass: 18 }; // diatonic index of the bottom line (E4 / G2)
 
 /** notes: midi list; cur = index of the note to play now (-1 none); done = how many are already played; names = print note names under the notes */
-export function staffSVG(notes: number[], cur = -1, done = 0, dx = 30, Wmin = 0, scale = 1, names = true, reveal = Infinity): string {
-  const two = state.twoStaves, yT = two ? 62 : 80, yB = two ? yT + 66 : 80, half = 5, x0 = 52, H = two ? 160 : 118, W = Math.max(x0 + dx * notes.length + 10, Wmin), pad = Math.max(0, (W - x0 - 10 - dx * notes.length) / 2);
+export function staffSVG(notes: number[], cur = -1, done = 0, dx = 30, Wmin = 0, scale = 1, names = true, reveal = Infinity, grand = state.twoStaves): string {
+  const two = grand, yT = two ? 62 : 80, yB = two ? yT + 66 : 80, half = 5, x0 = 52, H = two ? 160 : 118, W = Math.max(x0 + dx * notes.length + 10, Wmin), pad = Math.max(0, (W - x0 - 10 - dx * notes.length) / 2);
   const bass = isBass(notes), bottom = bass ? BOTTOM_LINE.bass : BOTTOM_LINE.treble, base = bass && two ? yB : yT; // the tune sits on the bass staff (left hand) or the treble staff
   const y = (p: number) => base - p * half;
   let g = '';
@@ -34,8 +34,13 @@ export function staffSVG(notes: number[], cur = -1, done = 0, dx = 30, Wmin = 0,
 
 /** Fill the full width: scale the drawing up and spread the notes out; very long songs scroll sideways. `reveal` = how many notes to draw (default all). */
 export function mountStaff(el: HTMLElement, notes: number[], cur: number, done: number, names = true, reveal = Infinity) {
-  const cw = el.clientWidth || 600, sc = Math.min(2.6, Math.max(0.6, Math.min(cw / 380, innerHeight * 0.3 / 118))), vw = cw / sc;
+  const pan = el.id === 'staff' ? document.getElementById('panel') : null;
+  // the lesson staff must fit into what is left of the panel (below the text), otherwise the lower staff is cut off.
+  // If the grand staff would have to be drawn too small to read, this staff falls back to one staff.
+  const room = pan ? pan.getBoundingClientRect().bottom - el.getBoundingClientRect().top - 28 : Infinity;
+  const grand = state.twoStaves && room / 160 >= 0.62, H = grand ? 160 : 118;
+  const cw = el.clientWidth || 600, sc = Math.min(2.6, Math.max(pan ? 0.4 : 0.6, Math.min(cw / 380, innerHeight * 0.3 / 118, room / H))), vw = cw / sc;
   const dx = Math.max(32, Math.min(150, (vw - 62) / notes.length));
-  el.innerHTML = staffSVG(notes, cur, done, dx, vw, sc, names, reveal);
+  el.innerHTML = staffSVG(notes, cur, done, dx, vw, sc, names, reveal, grand);
   el.scrollLeft = Math.max(0, (52 + dx * (Math.max(cur, 0) + 0.5)) * sc - cw / 2);
 }

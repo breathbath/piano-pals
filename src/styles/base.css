@@ -16,16 +16,16 @@ header{display:flex;align-items:center;gap:10px;padding:6px 12px;height:50px;fle
 header h1{font:800 21px/1 var(--head);margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
 #badge{font-size:11px;font-weight:700;opacity:.8;background:var(--soft);padding:4px 10px;border-radius:99px;white-space:nowrap}
 button{font:800 15px var(--head);border:0;border-radius:16px;padding:9px 18px;background:var(--yellow);color:var(--navy);
-  box-shadow:0 4px 0 var(--yellow-d),0 8px 14px #0003;cursor:pointer;transition:transform .08s,box-shadow .08s}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--yellow-d)}
+  box-shadow:none;cursor:pointer;transition:transform .08s,filter .08s}
+button:active{transform:scale(.95);filter:brightness(1.1)}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-button.alt{background:var(--soft);color:#fff;box-shadow:0 3px 0 #0003,inset 0 0 0 1.5px var(--line)}
-button.sel{background:var(--mint);color:var(--navy);box-shadow:0 4px 0 var(--mint-d)}
+button.alt{background:var(--soft);color:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
+button.sel{background:var(--mint);color:var(--navy);box-shadow:none}
 #homeBtn{padding:0;background:none;box-shadow:none}
-.logo-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(160deg,#ffe780,#ffc93a);box-shadow:0 3px 0 var(--yellow-d)}
-#homeBtn:active .logo-mark{transform:translateY(2px)}
-#handBtn,#lblBtn,#gearBtn{background:var(--soft);color:#fff;box-shadow:0 3px 0 #0003,inset 0 0 0 1.5px var(--line)}
-#handBtn.sel,#lblBtn.sel{background:var(--mint);color:var(--navy);box-shadow:0 3px 0 var(--mint-d)}
+.logo-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(160deg,#ffe780,#ffc93a);box-shadow:none}
+#homeBtn:active .logo-mark{transform:scale(.95)}
+#handBtn,#lblBtn,#gearBtn{background:var(--soft);color:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
+#handBtn.sel,#lblBtn.sel{background:var(--mint);color:var(--navy);box-shadow:none}
 #gearBtn{display:none}
 body[data-view=home] #gearBtn{display:inline-flex}
 main{flex:1;display:flex;flex-direction:column;min-height:0}
