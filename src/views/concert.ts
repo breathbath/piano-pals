@@ -10,7 +10,7 @@ import { BOTTOM_LINE, isBass, mountStaff } from '../staff';
 import { HIGH, LOW, diatonic, isBlack, isSharp, noteName } from '../music';
 import { persist, recordResult, state } from '../state';
 import type { Concert } from '../types';
-import { ctlBar, enterForNext, finishButtons, ibtn, panel, setView } from '../ui';
+import { enterForNext, finishButtons, ibtn, panel, setView } from '../ui';
 
 interface Ev { m: number; t: number; d: number; st: number; played?: boolean }
 
@@ -22,11 +22,12 @@ export function runConcert(song: Concert) {
 
   const menu = () => {
     cancelAnimationFrame(raf); state.handler = null; state.ignore = false; setTargets([]); ctx.clearRect(0, 0, cv.width, cv.height);
-    panel(`<div class="row"><div class="grow"><h2>${song.title}</h2><div class="setup">${speedControl()}
-        <button class="${state.concertView !== 'staff' ? 'sel' : 'alt'}" data-v="drops">💧 Falling notes</button><button class="${state.concertView === 'staff' ? 'sel' : 'alt'}" data-v="staff">🎼 Sheet music</button>${state.concertView === 'staff' ? `<button class="${state.twoStaves ? 'sel' : 'alt'}" id="two" title="Show a second staff (bass) under the first">🎼🎼 2 staves</button>` : ''}</div></div>
-      <div class="side"><button id="play">▶ Play</button><button id="demo" class="alt">👂 Listen</button></div></div>`);
+    // every control lives in the top bar (the panel stays empty), so the stage never changes size between menu, play and result
+    panel(`<div class="side">${speedControl()}
+        <button class="${state.concertView !== 'staff' ? 'sel' : 'alt'}" data-v="drops">💧 Falling notes</button><button class="${state.concertView === 'staff' ? 'sel' : 'alt'}" data-v="staff">🎼 Sheet music</button>${state.concertView === 'staff' ? `<button class="${state.twoStaves ? 'sel' : 'alt'}" id="two" title="Show a second staff (bass) under the first">🎼🎼 2 staves</button>` : ''}
+        <button id="demo" class="alt">👂 Listen</button><button id="play">▶ Play</button></div>`);
     bindSpeed();
-    $('#panel').querySelectorAll<HTMLElement>('[data-v]').forEach((b) => (b.onclick = () => { state.concertView = b.dataset.v as 'drops' | 'staff'; persist(); menu(); }));
+    document.querySelectorAll<HTMLElement>('#actions [data-v]').forEach((b) => (b.onclick = () => { state.concertView = b.dataset.v as 'drops' | 'staff'; persist(); menu(); }));
     const two = document.getElementById('two'); if (two) two.onclick = () => { state.twoStaves = !state.twoStaves; persist(); menu(); };
     if (state.concertView === 'staff') start(false, true); // the sheet music is shown already in the menu
     $('#play').onclick = () => start(false); $('#demo').onclick = () => start(true);
@@ -69,7 +70,7 @@ export function runConcert(song: Concert) {
     state.ignore = demo; setTargets([]);
     const a = preview ? null : audio();
     if (!preview) {
-    panel(ctlBar((demo ? '' : ibtn('pause', '⏸️', 'Pause') + ibtn('restart', '🔁', 'Restart')) + ibtn('stop', '⏹️', 'Stop') + (demo ? '' : speedControl()), demo ? 'Listen…' : `<span class="score" id="score">⭐ 0/${notes.length}</span>`));
+    panel(`<div class="side">${demo ? '' : ibtn('pause', '⏸️', 'Pause') + ibtn('restart', '🔁', 'Restart')}${ibtn('stop', '⏹️', 'Stop')}${demo ? '' : speedControl()}<span class="stat">${demo ? 'Listen…' : `<span class="score" id="score">⭐ 0/${notes.length}</span>`}</span></div>`);
     if (state.concertView !== 'staff') $('#panel').insertAdjacentHTML('beforeend', '<div class="mini" id="mini" aria-label="The next notes"></div>'); // falling notes: the next notes are still shown on a small staff
     $('#stop').onclick = () => { done = true; removeEventListener('keydown', onKey); state.ignore = false; menu(); };
     if (!demo) bindSpeed(() => { // speed change while playing: the notes' times are rescaled, the song position stays where it is
@@ -98,7 +99,7 @@ export function runConcert(song: Concert) {
       ctx.clearRect(0, 0, W, H);
       const staffMode = state.concertView === 'staff', soon: number[] = [];
       const two = state.concertView === 'staff' && state.twoStaves; // sheet music as a grand staff (treble above bass) so the second hand fits later; the setting can switch it to one staff for more room
-      const gap = Math.min(H / (two ? 15 : 10), 22), ybT = two ? gap * 6.2 : H * 0.68, ybB = ybT + gap * 6.6, yb = bass && two ? ybB : ybT, hitX = Math.max(gap * 9.5, W * 0.22), sx = W / 5 * state.speed, clefW = gap * 6;
+      const stv = state.concertView === 'staff', gap = Math.min(H / (two ? 15 : stv ? 9.4 : 10), stv ? 24 : 22), ybT = two ? gap * 6.2 : stv ? gap * 6.4 : H * 0.68, ybB = ybT + gap * 6.6, yb = bass && two ? ybB : ybT, hitX = Math.max(gap * 9.5, W * 0.22), sx = W / 5 * state.speed, clefW = gap * 6;
       const yP = (p: number) => yb - p * gap / 2;
       const staffLines = (x1: number, x2: number) => { ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2; for (const y0 of two ? [ybT, ybB] : [yb]) for (let p = 0; p <= 8; p += 2) { ctx.beginPath(); ctx.moveTo(x1, y0 - p * gap / 2); ctx.lineTo(x2, y0 - p * gap / 2); ctx.stroke(); } };
       if (staffMode) { ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, W, H); staffLines(0, W); }
@@ -145,8 +146,8 @@ export function runConcert(song: Concert) {
       }
       if (staffMode) { // clef area hides notes that already passed; then the "play now" line
         ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, clefW, H); staffLines(0, clefW);
-        ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.font = `${gap * (two ? 5.4 : 6.6)}px 'Noto Music','Apple Symbols','Segoe UI Symbol',serif`;
-        if (two) { ctx.fillText('\u{1D11E}', 4, ybT + gap * 0.7); ctx.fillText('\u{1D122}', 6, ybB - gap * 1.0); } else if (bass) ctx.fillText('\u{1D122}', 6, yb - gap * 1.2); else ctx.fillText('\u{1D11E}', 4, yb + gap * 0.8);
+        ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.font = `${gap * 5.4}px 'Noto Music','Apple Symbols','Segoe UI Symbol',serif`;
+        if (two) { ctx.fillText('\u{1D11E}', 4, ybT + gap * 0.7); ctx.fillText('\u{1D122}', 6, ybB - gap * 1.0); } else if (bass) ctx.fillText('\u{1D122}', 6, yb - gap * 1.0); else ctx.fillText('\u{1D11E}', 4, yb + gap * 0.7);
         ctx.fillStyle = '#ffd23faa'; ctx.fillRect(hitX - 2, 0, 4, H);
       } else { // "play now" line: a note is played when it touches this line (right above the keys)
         const gl = ctx.createLinearGradient(0, H - 34, 0, H); gl.addColorStop(0, '#ffd23f00'); gl.addColorStop(1, '#ffd23f55');
@@ -178,7 +179,7 @@ export function runConcert(song: Concert) {
       if (demo) return menu();
       const pct = Math.round((hits / notes.length) * 100), st = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
       recordResult(song.id, st);
-      panel(ctlBar(finishButtons(song), `<span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span> ${pct}%<small>${hits} of ${notes.length} notes on time. ${st === 3 ? 'Standing ovation! 👏' : 'Practise a bit more and try again!'}</small>`));
+      panel(`<div class="side">${finishButtons(song)}<span class="stat" title="${hits} of ${notes.length} notes on time"><span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span> ${pct}%</span></div>`);
       $('#nextItem').onclick = () => nav.next(song); $('#again').onclick = restart; enterForNext(() => nav.next(song));
       $('#skill').onclick = () => (song.unit ? nav.openSkill(song.unit.id) : nav.home());
     }

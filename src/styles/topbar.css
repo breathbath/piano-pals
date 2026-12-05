@@ -49,3 +49,8 @@ body:not([data-view=home]) #panel:has(.ctlbar){padding-top:0;padding-bottom:4px}
   .stat .stars{font-size:19px}
   body:not([data-view=home]) #panel .setup button{padding:3px 10px}
 }
+
+/* concert: all controls are in the top bar and the panel stays empty, so the stage keeps its size in the menu, while playing and on the result screen */
+body[data-view=concert] #panel{padding:0!important;max-height:none;overflow:visible}
+#actions .stat{margin:0 0 0 4px;font-size:16px;white-space:nowrap}
+#actions .stat .stars{font-size:18px;letter-spacing:2px}
