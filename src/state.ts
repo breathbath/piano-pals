@@ -23,7 +23,7 @@ export const state = {
   hands: raw.hands ?? true,
   labels: raw.labels ?? true,
   earHints: raw.earHints ?? true, // ear exercises: show the tune on the staff
-  speed: raw.speed ?? 0.8, // playback speed for concerts and demos (1 = the song's own bpm)
+  speed: raw.speed !== undefined && raw.speed > 0 && raw.speed <= 1.5 ? raw.speed : 1, // playback speed for concerts and demos: 100% = the song's own bpm (a stale 200% from before is reset)
   stars: raw.stars || ({} as Record<string, number>),
   seen: raw.seen || ({} as Record<string, boolean>),
   doneAt: raw.doneAt || ({} as Record<string, number>),
