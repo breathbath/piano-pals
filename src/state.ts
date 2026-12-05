@@ -7,7 +7,7 @@ export type ConcertView = 'drops' | 'staff';
 export interface HandView { side: HandSpec['side']; wpos: number; active: number | null; tip: string }
 
 interface Saved {
-  input: InputMode; midiSound: boolean; concertView: ConcertView; hands: boolean; labels: boolean; speed: number; earHints: boolean;
+  input: InputMode; midiSound: boolean; concertView: ConcertView; hands: boolean; labels: boolean; twoStaves: boolean; speed: number; earHints: boolean;
   stars: Record<string, number>;   // best stars per item id
   seen: Record<string, boolean>;   // item ids the player has finished at least once (even with 0 stars)
   doneAt: Record<string, number>;  // when each item was last finished (ms); local only, used to offer a review
@@ -22,6 +22,7 @@ export const state = {
   concertView: (raw.concertView || 'drops') as ConcertView,
   hands: raw.hands ?? true,
   labels: raw.labels ?? true,
+  twoStaves: raw.twoStaves ?? true, // concert sheet music: a second (bass) staff under the first, for the two-hand pieces to come
   earHints: raw.earHints ?? true, // ear exercises: show the tune on the staff
   speed: raw.speed !== undefined && raw.speed > 0 && raw.speed <= 1.5 ? raw.speed : 1, // playback speed for concerts and demos: 100% = the song's own bpm (a stale 200% from before is reset)
   stars: raw.stars || ({} as Record<string, number>),
@@ -36,7 +37,7 @@ export const state = {
 };
 
 export function persist() {
-  const s: Saved = { input: state.input, midiSound: state.midiSound, concertView: state.concertView, hands: state.hands, labels: state.labels, speed: state.speed, earHints: state.earHints, stars: state.stars, seen: state.seen, doneAt: state.doneAt, lastPlay: state.lastPlay };
+  const s: Saved = { input: state.input, midiSound: state.midiSound, concertView: state.concertView, hands: state.hands, labels: state.labels, twoStaves: state.twoStaves, speed: state.speed, earHints: state.earHints, stars: state.stars, seen: state.seen, doneAt: state.doneAt, lastPlay: state.lastPlay };
   localStorage.setItem(KEY, JSON.stringify(s));
 }
 

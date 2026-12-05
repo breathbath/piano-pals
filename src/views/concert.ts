@@ -24,10 +24,11 @@ export function runConcert(song: Concert) {
     cancelAnimationFrame(raf); state.handler = null; state.ignore = false; setTargets([]); ctx.clearRect(0, 0, cv.width, cv.height);
     panel(`<div class="row"><div class="grow"><h2>${song.title}</h2><p>${state.concertView === 'staff' ? 'Play each note when it reaches the yellow line.' : 'Play each note when it reaches the keyboard.'}</p>
       <div class="setup">${speedControl()}
-        <button class="${state.concertView !== 'staff' ? 'sel' : 'alt'}" data-v="drops">💧 Falling notes</button><button class="${state.concertView === 'staff' ? 'sel' : 'alt'}" data-v="staff">🎼 Sheet music</button></div></div>
+        <button class="${state.concertView !== 'staff' ? 'sel' : 'alt'}" data-v="drops">💧 Falling notes</button><button class="${state.concertView === 'staff' ? 'sel' : 'alt'}" data-v="staff">🎼 Sheet music</button>${state.concertView === 'staff' ? `<button class="${state.twoStaves ? 'sel' : 'alt'}" id="two" title="Show a second staff (bass) under the first">🎼🎼 2 staves</button>` : ''}</div></div>
       <div class="side"><button id="play">▶ Play</button><button id="demo" class="alt">👂 Listen</button></div></div>`);
     bindSpeed();
     $('#panel').querySelectorAll<HTMLElement>('[data-v]').forEach((b) => (b.onclick = () => { state.concertView = b.dataset.v as 'drops' | 'staff'; persist(); menu(); }));
+    const two = document.getElementById('two'); if (two) two.onclick = () => { state.twoStaves = !state.twoStaves; persist(); menu(); };
     $('#play').onclick = () => start(false); $('#demo').onclick = () => start(true);
   };
 
@@ -90,10 +91,10 @@ export function runConcert(song: Concert) {
       const now = clock(), { W, H } = geo;
       ctx.clearRect(0, 0, W, H);
       const staffMode = state.concertView === 'staff', soon: number[] = [];
-      const staffMode0 = state.concertView === 'staff'; // sheet music is laid out as a grand staff (treble above bass) so the second hand will fit later; today the song uses one of the two
-      const gap = Math.min(H / (staffMode0 ? 15 : 10), 22), ybT = staffMode0 ? gap * 6.2 : H * 0.68, ybB = ybT + gap * 6.6, yb = bass && staffMode0 ? ybB : ybT, hitX = Math.max(gap * 9.5, W * 0.22), sx = W / 5 * state.speed, clefW = gap * 6;
+      const two = state.concertView === 'staff' && state.twoStaves; // sheet music as a grand staff (treble above bass) so the second hand fits later; the setting can switch it to one staff for more room
+      const gap = Math.min(H / (two ? 15 : 10), 22), ybT = two ? gap * 6.2 : H * 0.68, ybB = ybT + gap * 6.6, yb = bass && two ? ybB : ybT, hitX = Math.max(gap * 9.5, W * 0.22), sx = W / 5 * state.speed, clefW = gap * 6;
       const yP = (p: number) => yb - p * gap / 2;
-      const staffLines = (x1: number, x2: number) => { ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2; for (const y0 of [ybT, ybB]) for (let p = 0; p <= 8; p += 2) { ctx.beginPath(); ctx.moveTo(x1, y0 - p * gap / 2); ctx.lineTo(x2, y0 - p * gap / 2); ctx.stroke(); } };
+      const staffLines = (x1: number, x2: number) => { ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2; for (const y0 of two ? [ybT, ybB] : [yb]) for (let p = 0; p <= 8; p += 2) { ctx.beginPath(); ctx.moveTo(x1, y0 - p * gap / 2); ctx.lineTo(x2, y0 - p * gap / 2); ctx.stroke(); } };
       if (staffMode) { ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, W, H); staffLines(0, W); }
       else { ctx.fillStyle = '#ffffff10'; for (let m = LOW; m <= HIGH; m++) if (!isBlack(m) && geo.keys[m]) ctx.fillRect(geo.keys[m].x, 0, 1, H); }
       while (lo < notes.length && notes[lo].t + notes[lo].d < now - 8) lo++; // 8 s margin: a resume goes back two beats
@@ -138,7 +139,8 @@ export function runConcert(song: Concert) {
       }
       if (staffMode) { // clef area hides notes that already passed; then the "play now" line
         ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, clefW, H); staffLines(0, clefW);
-        ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.font = `${gap * (staffMode ? 5.4 : 6.6)}px 'Noto Music','Apple Symbols','Segoe UI Symbol',serif`; ctx.fillText('\u{1D11E}', 4, ybT + gap * 0.7); ctx.fillText('\u{1D122}', 6, ybB - gap * 1.0);
+        ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.font = `${gap * (two ? 5.4 : 6.6)}px 'Noto Music','Apple Symbols','Segoe UI Symbol',serif`;
+        if (two) { ctx.fillText('\u{1D11E}', 4, ybT + gap * 0.7); ctx.fillText('\u{1D122}', 6, ybB - gap * 1.0); } else if (bass) ctx.fillText('\u{1D122}', 6, yb - gap * 1.2); else ctx.fillText('\u{1D11E}', 4, yb + gap * 0.8);
         ctx.fillStyle = '#ffd23faa'; ctx.fillRect(hitX - 2, 0, 4, H);
       } else { // "play now" line: a note is played when it touches this line (right above the keys)
         const gl = ctx.createLinearGradient(0, H - 34, 0, H); gl.addColorStop(0, '#ffd23f00'); gl.addColorStop(1, '#ffd23f55');

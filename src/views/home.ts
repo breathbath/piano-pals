@@ -45,6 +45,7 @@ export function renderHome() {
           ${state.input === 'midi' ? sw('msnd', 'Play sound on this device', state.midiSound) : '<p class="hint">With a MIDI keyboard you can also play its sound here.</p>'}</section>
         <section class="card">${head('🖥️', 'Screen')}
           ${sw('lbl', 'Note names on the keys', state.labels)}
+          ${sw('two', 'Second staff in concert sheet music', state.twoStaves)}
           <div class="btns"><button class="alt" id="force">🔄 Force refresh</button></div>
           <p class="hint">Force refresh clears the saved copy of the app, in case an old version shows.</p></section>
         <section class="card wide">${head('📲', 'Take your progress to another device')}<div class="xfer"><div class="qr" id="qr">…</div>
@@ -132,6 +133,7 @@ export function bindHome() {
     if (b.id === 'testsnd') { tone(60, 1); setTimeout(() => tone(64, 1), 350); setTimeout(() => tone(67, 1.5), 700); return updateBadge(); }
     if (b.id === 'testsnd2') return basicBeep();
     if (b.id === 'force') return void forceRefresh();
+    if (b.id === 'two') { state.twoStaves = !state.twoStaves; persist(); return renderHome(); }
     if (b.id === 'lbl') { state.labels = !state.labels; persist(); return renderHome(); }
     if (b.id === 'msnd') { state.midiSound = !state.midiSound; persist(); return renderHome(); }
     if (b.id === 'savepic') return savePicture();
