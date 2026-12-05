@@ -34,3 +34,18 @@ body[data-view=home] #lblBtn{display:none}
 body:not([data-view=home]) #panel:has(.ctlbar){padding-top:0;padding-bottom:4px}
 
 .nextbig{padding:0 18px;height:40px;border-radius:12px;font:800 15px var(--head);white-space:nowrap;max-width:min(52vw,420px);overflow:hidden;text-overflow:ellipsis}
+
+/* landscape phones: every pixel of height goes to the notes, so the top bar and the control row get slimmer */
+@media (max-height:460px){
+  header{height:38px;padding:3px 10px;gap:8px}
+  header h1{font-size:18px}
+  .logo-mark{width:30px;height:30px;border-radius:10px}
+  #actions button,#handBtn,#lblBtn,#gearBtn{height:30px;padding:0 10px;font-size:14px;border-radius:11px;gap:4px}
+  .ibtn{width:32px;height:32px;font-size:17px;border-radius:10px}
+  .ibtns{gap:6px}
+  .nextbig{height:32px;font-size:14px;padding:0 14px}
+  .speed{height:32px}
+  .stat{font-size:16px}
+  .stat .stars{font-size:19px}
+  body:not([data-view=home]) #panel .setup button{padding:3px 10px}
+}

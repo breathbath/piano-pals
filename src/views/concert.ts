@@ -91,7 +91,7 @@ export function runConcert(song: Concert) {
       ctx.clearRect(0, 0, W, H);
       const staffMode = state.concertView === 'staff', soon: number[] = [];
       const staffMode0 = state.concertView === 'staff'; // sheet music is laid out as a grand staff (treble above bass) so the second hand will fit later; today the song uses one of the two
-      const gap = Math.min(H / (staffMode0 ? 16.5 : 10), 22), ybT = staffMode0 ? gap * 6.4 : H * 0.68, ybB = ybT + gap * 7.6, yb = bass && staffMode0 ? ybB : ybT, hitX = Math.max(gap * 9.5, W * 0.22), sx = W / 5 * state.speed, clefW = gap * 6;
+      const gap = Math.min(H / (staffMode0 ? 15 : 10), 22), ybT = staffMode0 ? gap * 6.2 : H * 0.68, ybB = ybT + gap * 6.6, yb = bass && staffMode0 ? ybB : ybT, hitX = Math.max(gap * 9.5, W * 0.22), sx = W / 5 * state.speed, clefW = gap * 6;
       const yP = (p: number) => yb - p * gap / 2;
       const staffLines = (x1: number, x2: number) => { ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2; for (const y0 of [ybT, ybB]) for (let p = 0; p <= 8; p += 2) { ctx.beginPath(); ctx.moveTo(x1, y0 - p * gap / 2); ctx.lineTo(x2, y0 - p * gap / 2); ctx.stroke(); } };
       if (staffMode) { ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, W, H); staffLines(0, W); }
@@ -138,7 +138,7 @@ export function runConcert(song: Concert) {
       }
       if (staffMode) { // clef area hides notes that already passed; then the "play now" line
         ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, clefW, H); staffLines(0, clefW);
-        ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.font = `${gap * 6.6}px 'Noto Music','Apple Symbols','Segoe UI Symbol',serif`; ctx.fillText('\u{1D11E}', 4, ybT + gap * 0.8); ctx.fillText('\u{1D122}', 6, ybB - gap * 1.2);
+        ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.font = `${gap * (staffMode ? 5.4 : 6.6)}px 'Noto Music','Apple Symbols','Segoe UI Symbol',serif`; ctx.fillText('\u{1D11E}', 4, ybT + gap * 0.7); ctx.fillText('\u{1D122}', 6, ybB - gap * 1.0);
         ctx.fillStyle = '#ffd23faa'; ctx.fillRect(hitX - 2, 0, 4, H);
       } else { // "play now" line: a note is played when it touches this line (right above the keys)
         const gl = ctx.createLinearGradient(0, H - 34, 0, H); gl.addColorStop(0, '#ffd23f00'); gl.addColorStop(1, '#ffd23f55');
