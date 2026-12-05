@@ -200,7 +200,7 @@ await page.click('#homeBtn');
 await page.locator('.skill[data-skill="s1"]').click();
 await page.locator('.node[data-id="e60"]').click();
 await page.click('#start');
-const spbMs = await page.evaluate(() => 60000 / (50 * JSON.parse(localStorage.pianoPals).speed));
+const spbMs = await page.evaluate(() => 60000 / 50);
 await page.waitForTimeout(4 * spbMs - 120);
 for (let i = 0; i < 5; i++) {
   const m = await page.evaluate(() => document.querySelector('.key.target')?.dataset.m ?? null);

@@ -10,7 +10,6 @@ import type { HandView } from '../state';
 import { markReviewed, persist, recordResult, state } from '../state';
 import { mountStaff } from '../staff';
 import type { Guided, Step } from '../types';
-import { bindSpeed, speedControl } from '../speed';
 import { later } from '../timers';
 import { autoAdvance, enterForNext, finishButtons, iconify, panel, setView } from '../ui';
 
@@ -111,12 +110,11 @@ export function runSteps(def: Guided) {
   function showBeat(s: Extract<Step, { type: 'beat' }>) {
     lastNotes = s.notes;
     panel(`<div class="row"><div class="grow"><h2>${s.title || 'In time!'}</h2><p>${s.text}</p><p class="handtip" id="handtip"></p><div class="big" id="cnt" style="font-size:42px">&nbsp;</div><div id="fb"></div></div>
-      <div class="side">${speedControl()}<button id="start">▶ Start</button></div></div><div class="staff" id="staff"></div>${dots()}`);
-    bindSpeed();
+      <div class="side"><button id="start">▶ Start</button></div></div><div class="staff" id="staff"></div>${dots()}`);
     mountStaff($('#staff'), s.notes, 0, 0); setHand(handFor(s, s.notes, 0));
     $('#start').onclick = () => {
       $('#start').setAttribute('disabled', 'true');
-      const spb = 60 / (s.bpm * state.speed), win = Math.max(0.2, spb * 0.3), t0 = performance.now() / 1000 + 4 * spb;
+      const spb = 60 / s.bpm, win = Math.max(0.2, spb * 0.3), t0 = performance.now() / 1000 + 4 * spb;
       let idx = 0, hits = 0, done = false;
       const cnt = (t: string) => { const c = document.getElementById('cnt'); if (c) c.textContent = t; };
       for (let k = 0; k < 4 + s.notes.length; k++) later(() => { tone(k % 4 === 0 ? 96 : 91, 0.08); if (k < 4) cnt(String(k + 1)); else cnt('♪'.repeat(1)); }, k * spb * 1000);
