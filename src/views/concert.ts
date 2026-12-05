@@ -44,7 +44,7 @@ export function runConcert(song: Concert) {
 
   function start(demo: boolean, preview = false) { // preview: draw one still frame of the song for the menu, nothing else
     resize();
-    const beat = 60 / (song.bpm * state.speed), lead = 2 * beat; // two beats of count-in: long waits before the first note are annoying
+    let beat = 60 / (song.bpm * state.speed), curSpeed = state.speed; const lead = 2 * beat; // two beats of count-in: long waits before the first note are annoying
     let b = 0; const notes: Ev[] = []; // R (rest, m = null) only advances time
     for (const [m, d] of song.notes) { if (m !== null) notes.push({ m, t: b * beat, d: d * beat, st: 0 }); b += d; }
     const midis = notes.map((n) => n.m); let lastK = -2;
@@ -64,14 +64,19 @@ export function runConcert(song: Concert) {
     };
     const onKey = (e: KeyboardEvent) => { if (e.code === 'Space') { e.preventDefault(); togglePause(); } };
     if (!preview) { addEventListener('keydown', onKey); state.cleanup = () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); removeEventListener('keydown', onKey); }; }
-    const pps = geo.H / 3 * state.speed; // falling speed follows the tempo: a faster setting also shortens the wait for notes to arrive
+    let pps = geo.H / 3 * state.speed; // falling speed follows the tempo: a faster setting also shortens the wait for notes to arrive
     let shownHits = 0, hits = 0, msg = '', msgT = 0, done = false;
     state.ignore = demo; setTargets([]);
     const a = preview ? null : audio();
     if (!preview) {
-    panel(ctlBar((demo ? '' : ibtn('pause', '⏸️', 'Pause') + ibtn('restart', '🔁', 'Restart')) + ibtn('stop', '⏹️', 'Stop'), demo ? 'Listen…' : `<span class="score" id="score">⭐ 0/${notes.length}</span>`));
+    panel(ctlBar((demo ? '' : ibtn('pause', '⏸️', 'Pause') + ibtn('restart', '🔁', 'Restart')) + ibtn('stop', '⏹️', 'Stop') + (demo ? '' : speedControl()), demo ? 'Listen…' : `<span class="score" id="score">⭐ 0/${notes.length}</span>`));
     if (state.concertView !== 'staff') $('#panel').insertAdjacentHTML('beforeend', '<div class="mini" id="mini" aria-label="The next notes"></div>'); // falling notes: the next notes are still shown on a small staff
     $('#stop').onclick = () => { done = true; removeEventListener('keydown', onKey); state.ignore = false; menu(); };
+    if (!demo) bindSpeed(() => { // speed change while playing: the notes' times are rescaled, the song position stays where it is
+      const cur = clock(), ratio = curSpeed / state.speed; curSpeed = state.speed; beat *= ratio; pps = geo.H / 3 * state.speed;
+      for (const n of notes) { n.t *= ratio; n.d *= ratio; }
+      t0 = (paused ? pauseAt : performance.now() / 1000) - cur * ratio;
+    });
     if (!demo) $('#pause').onclick = togglePause;
     if (!demo) $('#restart').onclick = restart;
     if (!demo) state.handler = (m) => {
