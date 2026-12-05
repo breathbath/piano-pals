@@ -20,7 +20,7 @@ export function panel(html: string) {
 /** Top-bar and setup buttons show only their icon (big, so the button can be small); the words stay as the tooltip and the screen-reader name. */
 export function iconify(root: ParentNode) {
   root.querySelectorAll<HTMLElement>('#actions button, #panel .setup button, #panel .side button').forEach((b) => {
-    if (b.classList.contains('ico')) return;
+    if (b.classList.contains('ico') || b.id === 'go') return; // the Next button of a lesson keeps its word, so it is clear how to go on
     const words = (b.textContent || '').trim().split(/\s+/), sym = (w: string) => !!w && !/[\p{L}\p{N}]/u.test(w);
     const at = sym(words[0]) ? 0 : sym(words[words.length - 1]) ? words.length - 1 : -1;
     if (at < 0 || words.length < 2) return; // already icon-only, or no icon to keep

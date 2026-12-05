@@ -58,11 +58,12 @@ export function runSteps(def: Guided) {
   }
 
   function showInfo(s: Extract<Step, { type: 'info' }>) {
-    setTargets(s.show || []);
-    panel(`<div class="row"><div class="grow"><h2>Let’s learn</h2><p>${s.text}</p><p class="handtip" id="handtip"></p></div>
+    // no glowing key here: a key lights up only while it is pressed (the staff and the hand show where it is)
+    panel(`<div class="row"><div class="grow"><h2>Let’s learn</h2><p>${s.text}</p><p class="handtip" id="handtip"></p><div id="fb"></div></div>
       <div class="side"><button id="go">Next ▶</button></div></div>
       ${s.show ? '<div class="staff" id="staff"></div>' : ''}${dots()}`);
     if (s.show) mountStaff($('#staff'), s.show, -1, 0);
+    if (s.show) state.handler = (m) => fb(s.show!.some((n) => sameNote(m, n)) ? '✓ That is it! Press the yellow Next ▶ button (top right) to go on.' : 'Try the glowing key.', s.show!.some((n) => sameNote(m, n)) ? 'good' : '');
     if (s.hand || s.show) setHand(handRest(s, s.show));
     $('#go').onclick = next;
   }
