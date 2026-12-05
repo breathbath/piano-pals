@@ -252,17 +252,29 @@ export function runSteps(def: Guided) {
     };
     $('#kb').classList.add('nolabels');
     ask();
-    state.handler = (m) => {
+    // Several keys pressed together do not count: a right key is confirmed only when no other key follows (or came just before) within CHORD ms.
+    const CHORD = 140;
+    let pending = 0, badAt = -1e9;
+    const handler = (m: number) => {
       if (locked) return;
       const ok = read ? sameNote(m, cur) : m % 12 === cur % 12;
       const tint = (c: string) => document.querySelectorAll('#staff ellipse, #staff line[stroke-width="1.6"]').forEach((e) => { e.setAttribute('fill', c); e.setAttribute('stroke', e.tagName === 'line' ? c : 'none'); });
-      if (ok) { locked = true; flash(m, 'good'); if (read) tint('#2fa56c'); else fb('Yes! ✓', 'good'); n++; later(ask, 600); }
-      else {
-        run.mistakes++; wrong++; flash(m, 'bad');
-        if (read) { tint('#e0443e'); later(() => { if (!locked) tint('#222'); }, 500); } else fb(`That was ${noteName(m)}, try again.`, 'bad');
-        if (wrong >= 2) setTargets(read ? [cur] : pcKeys(cur));
+      const now = performance.now();
+      if (ok) {
+        if (now - badAt < CHORD || pending) return; // part of a chord with a wrong key
+        pending = window.setTimeout(() => {
+          pending = 0; if (state.handler !== handler || locked) return;
+          locked = true; flash(m, 'good'); tint('#2fa56c'); n++; later(ask, 600);
+        }, CHORD);
+        return;
       }
+      if (pending) { clearTimeout(pending); pending = 0; }
+      badAt = now;
+      run.mistakes++; wrong++; flash(m, 'bad');
+      tint('#e0443e'); later(() => { if (!locked) tint('#222'); }, 500);
+      if (wrong >= 2) setTargets(read ? [cur] : pcKeys(cur));
     };
+    state.handler = handler;
   }
 
   // ear: a short random tune is played, the learner plays it back
