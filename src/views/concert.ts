@@ -12,7 +12,7 @@ import { persist, recordResult, state } from '../state';
 import type { Concert } from '../types';
 import { enterForNext, finishButtons, ibtn, panel, setView } from '../ui';
 
-interface Ev { m: number; t: number; d: number; st: number; played?: boolean }
+interface Ev { m: number; t: number; d: number; st: number; played?: boolean; sounded?: boolean }
 
 export function runConcert(song: Concert) {
   let raf = 0;
@@ -70,10 +70,10 @@ export function runConcert(song: Concert) {
     state.ignore = demo; setTargets([]);
     const a = preview ? null : audio();
     if (!preview) {
-    panel(`<div class="side">${demo ? '' : ibtn('pause', '⏸️', 'Pause') + ibtn('restart', '🔁', 'Restart')}${ibtn('stop', '⏹️', 'Stop')}${demo ? '' : speedControl()}<span class="stat">${demo ? 'Listen…' : `<span class="score" id="score">⭐ 0/${notes.length}</span>`}</span></div>`);
+    panel(`<div class="side">${demo ? '' : ibtn('pause', '⏸️', 'Pause') + ibtn('restart', '🔁', 'Restart')}${ibtn('stop', '⏹️', 'Stop')}${speedControl()}<span class="stat">${demo ? 'Listen…' : `<span class="score" id="score">⭐ 0/${notes.length}</span>`}</span></div>`);
     if (state.concertView !== 'staff') $('#panel').insertAdjacentHTML('beforeend', '<div class="mini" id="mini" aria-label="The next notes"></div>'); // falling notes: the next notes are still shown on a small staff
     $('#stop').onclick = () => { done = true; removeEventListener('keydown', onKey); state.ignore = false; menu(); };
-    if (!demo) bindSpeed(() => { // speed change while playing: the notes' times are rescaled, the song position stays where it is
+    bindSpeed(() => { // speed change while playing: the notes' times are rescaled, the song position stays where it is
       const cur = clock(), ratio = curSpeed / state.speed; curSpeed = state.speed; beat *= ratio; pps = geo.H / 3 * state.speed;
       for (const n of notes) { n.t *= ratio; n.d *= ratio; }
       t0 = (paused ? pauseAt : performance.now() / 1000) - cur * ratio;
@@ -91,7 +91,6 @@ export function runConcert(song: Concert) {
       } else { flash(m, 'bad'); msg = 'Oops'; msgT = now; }
     };
     }
-    if (demo) notes.forEach((n) => tone(n.m, n.d * 0.95, a!.currentTime + lead + n.t));
 
     const frame = () => {
       if (done) return;
@@ -111,6 +110,7 @@ export function runConcert(song: Concert) {
         const n = notes[i];
         if (n.t - now > 6) break; // too far ahead to be visible or playable
         if (!n.st && now > n.t + win) n.st = 2;
+        if (demo && !n.sounded && n.t - now < 0.2) { n.sounded = true; tone(n.m, n.d * 0.95, a!.currentTime + Math.max(0, n.t - now)); } // the demo sounds each note just before its time, so a speed change applies to the notes still to come
         if (demo && !n.played && now >= n.t) { n.played = true; flash(n.m, 'good', n.d * 1000); }
         if (!n.st && n.t - now < 1 && n.t - now > -win) soon.push(n.m);
         if (staffMode) {
