@@ -175,7 +175,7 @@ ok(octDone >= 12 && (await page.locator('#nextItem').count()) === 1, `octave gam
 await page.click('#homeBtn');
 
 // neighbour drill: play the white key 1-2 steps right/left of the shown note
-await page.locator('.skill[data-skill="s1"]').click();
+await page.locator('.skill[data-skill="s4"]').click();
 await page.locator('.node[data-id="e58"]').click();
 await page.waitForSelector('.bigarrow');
 await page.screenshot({ path: `${SHOTS}/8-near.png` });

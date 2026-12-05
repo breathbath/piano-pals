@@ -148,8 +148,8 @@ export function runSteps(def: Guided) {
       last = cur; wrong = 0; locked = false; setTargets([]); setHand(null);
       up = s.dir === 'up' ? true : s.dir === 'down' ? false : Math.random() < 0.5;
       panel(`<div class="row"><div class="grow"><h2>Neighbour ${n + 1}/${s.count}</h2><p>${s.text}</p>
-        <p>Play the white key <b>${word} ${up ? 'to the right ➡' : 'to the left ⬅'}</b> of this note.</p><div id="fb"></div></div></div>
-        <div class="arrowrow"><div class="staff" id="staff"></div><div class="bigarrow" aria-hidden="true">${up ? '' : '<b>⬅</b>'}<span>${s.steps}</span>${up ? '<b>➡</b>' : ''}</div></div>${dots()}`);
+        <p>Play the white key <b>${word} ${up ? 'to the right ➡' : 'to the left ⬅'}</b> of this note.</p><div id="fb"></div></div><div class="bigarrow" aria-hidden="true">${up ? '' : '<b>⬅</b>'}<span>${s.steps}</span>${up ? '<b>➡</b>' : ''}</div></div>
+        <div class="staff" id="staff"></div>${dots()}`);
       mountStaff($('#staff'), [cur], -1, 0, true);
       flash(cur, 'good', 900);
     };
@@ -172,8 +172,8 @@ export function runSteps(def: Guided) {
       last = cur; wrong = 0; locked = false; setTargets([]); setHand(null);
       up = s.dir === 'up' ? true : s.dir === 'down' ? false : Math.random() < 0.5;
       panel(`<div class="row"><div class="grow"><h2>Octave ${n + 1}/${s.count}</h2><p>${s.text}</p>
-        <p>Play <b>the same note</b>, one octave <b>${up ? 'higher ⬆' : 'lower ⬇'}</b>.</p><div id="fb"></div></div></div>
-        <div class="arrowrow"><div class="staff" id="staff"></div><div class="bigarrow" aria-hidden="true"><b>${up ? '⬆' : '⬇'}</b><span>8</span></div></div>${dots()}`);
+        <p>Play <b>the same note</b>, one octave <b>${up ? 'higher ⬆' : 'lower ⬇'}</b>.</p><div id="fb"></div></div><div class="bigarrow" aria-hidden="true"><b>${up ? '⬆' : '⬇'}</b><span>8</span></div></div>
+        <div class="staff" id="staff"></div>${dots()}`);
       mountStaff($('#staff'), [cur], -1, 0, true);
       flash(cur, 'good', 900);
     };

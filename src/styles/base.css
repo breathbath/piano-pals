@@ -62,6 +62,6 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 /* drills with a direction: a big arrow beside the staff says where to look */
 .arrowrow{display:flex;align-items:center;gap:14px}
 .arrowrow .staff{flex:1;min-width:0}
-.bigarrow{flex:none;display:flex;align-items:center;gap:8px;padding:8px 18px;border-radius:18px;background:#ffd23f;color:#2b2d6e;box-shadow:0 4px 0 #b88a00,0 6px 12px #0004}
-.bigarrow b{font-size:54px;line-height:1}
-.bigarrow span{font:900 30px var(--head)}
+.bigarrow{flex:none;display:flex;align-items:center;gap:8px;padding:2px 12px;border-radius:14px;background:#ffd23f;color:#2b2d6e;align-self:flex-start}
+.bigarrow b{font-size:30px;line-height:1}
+.bigarrow span{font:900 22px var(--head)}
