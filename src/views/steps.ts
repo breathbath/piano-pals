@@ -14,7 +14,7 @@ import { later } from '../timers';
 import { autoAdvance, enterForNext, finishButtons, iconify, panel, setView } from '../ui';
 
 /** Play notes as a demo; handOf(i) gives the hand for the i-th note, restore() puts the hand back afterwards. */
-export function listen(notes: number[], step = 0.55 / state.speed, handOf?: (i: number) => ReturnType<typeof handFor>, restore?: () => void) {
+export function listen(notes: number[], step = 0.42 / state.speed, handOf?: (i: number) => ReturnType<typeof handFor>, restore?: () => void) {
   const a = audio(); state.ignore = true;
   notes.forEach((m, i) => {
     tone(m, step * 0.9, a.currentTime + 0.05 + i * step);
@@ -284,7 +284,7 @@ export function runSteps(def: Guided) {
     const drawStaff = (reveal: number) => { const el = document.getElementById('staff'); if (el && state.earHints) mountStaff(el, mel, idx, idx, true, reveal); else if (el) el.innerHTML = ''; };
     const hear = () => {
       drawStaff(0);
-      listen(mel, 0.6 / state.speed, (i) => { drawStaff(i + 1); return null; }, () => drawStaff(mel.length));
+      listen(mel, 0.46 / state.speed, (i) => { drawStaff(i + 1); return null; }, () => drawStaff(mel.length));
     };
     const draw = () => {
       const f = document.getElementById('prog'); if (f) f.textContent = mel.map((_, k) => (k < idx ? '●' : '○')).join(' ');
