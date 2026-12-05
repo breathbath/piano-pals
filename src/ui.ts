@@ -13,6 +13,7 @@ export function panel(html: string) {
   const a = $('#actions'); a.innerHTML = '';
   const side = p.querySelector('.side');
   if (side) { while (side.firstChild) a.appendChild(side.firstChild); side.remove(); }
+  const info = $('#info'); info.innerHTML = ''; a.querySelectorAll('.stat').forEach((x) => info.appendChild(x)); // score / result go to the second row (with the title)
   iconify(document);
 }
 

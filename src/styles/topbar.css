@@ -37,8 +37,11 @@ body:not([data-view=home]) #panel:has(.ctlbar){padding-top:0;padding-bottom:4px}
 
 /* landscape phones: every pixel of height goes to the notes, so the top bar and the control row get slimmer */
 @media (max-height:460px), (orientation:landscape) and (pointer:coarse) and (max-height:620px){
-  header{height:42px;padding:6px 10px;gap:8px}
-  header h1{font-size:18px}
+  body[data-view=home] header{height:42px;padding:6px 10px;gap:8px}
+  body[data-view=home] header h1{font-size:18px}
+  #toolbar{height:42px;padding:6px 10px;gap:8px}
+  #titlebar h1{font-size:15px}
+  #titlebar{padding:0 12px 3px;min-height:20px}
   .logo-mark{width:30px;height:30px;border-radius:10px}
   #actions button,#handBtn,#lblBtn,#gearBtn{height:30px;padding:0 10px;font-size:14px;border-radius:11px;gap:4px}
   .ibtn{width:32px;height:32px;font-size:17px;border-radius:10px}
@@ -54,3 +57,21 @@ body:not([data-view=home]) #panel:has(.ctlbar){padding-top:0;padding-bottom:4px}
 body[data-view=concert] #panel{padding:0!important;max-height:none;overflow:visible}
 #actions .stat{margin:0 0 0 4px;font-size:16px;white-space:nowrap}
 #actions .stat .stars{font-size:18px;letter-spacing:2px}
+
+/* two rows: the toolbar (buttons) on top, under it the title and the information (score, result). The home page keeps one row. */
+header{display:block;height:auto;padding:0}
+#toolbar{display:flex;align-items:center;gap:8px;padding:6px 12px;height:50px}
+#toolbar #actions{margin-left:auto}
+#titlebar{display:flex;align-items:center;gap:10px;padding:0 14px 4px;min-height:24px}
+#titlebar h1{font-size:17px;flex:1;min-width:0}
+#info{display:flex;align-items:center;gap:8px;flex:none}
+#info .stat{margin:0;font-size:15px;white-space:nowrap}
+#info .stat .score{padding:1px 12px}
+#info .stat .stars{font-size:17px;letter-spacing:2px}
+body[data-view=home] header{display:flex;align-items:center;gap:10px;padding:6px 12px;height:50px}
+body[data-view=home] #toolbar,body[data-view=home] #titlebar{display:contents}
+body[data-view=home] #homeBtn{order:0}
+body[data-view=home] #title{order:1;font-size:21px;flex:1}
+body[data-view=home] #toolbar>:not(#homeBtn){order:2}
+body[data-view=home] #toolbar #actions{margin-left:0}
+body[data-view=home] #info{display:none}

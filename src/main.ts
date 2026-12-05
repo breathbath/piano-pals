@@ -31,7 +31,7 @@ nav.next = (item, skipBonus = false) => {
 
 // the page HTML can be an old cached copy: create the hands button if it is missing
 if (!document.getElementById('handBtn')) {
-  const b = document.createElement('button'); b.id = 'handBtn'; b.className = 'ico'; b.title = 'Show / hide hand hints'; b.textContent = '✋'; $('header').insertBefore(b, $('#badge'));
+  const b = document.createElement('button'); b.id = 'handBtn'; b.className = 'ico'; b.title = 'Show / hide hand hints'; b.textContent = '✋'; $('#toolbar').insertBefore(b, $('#badge'));
 }
 $('#lblBtn').onclick = () => { state.labels = !state.labels; persist(); $('#kb').classList.toggle('nolabels', !state.labels); $('#lblBtn').classList.toggle('sel', state.labels); };
 $('#lblBtn').classList.toggle('sel', state.labels);
