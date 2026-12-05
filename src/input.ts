@@ -11,6 +11,7 @@ import { toast } from './ui';
 export const input = { midiCount: 0, micOn: false, midiErr: '', micErr: '', micLevel: 0, micHeard: '' };
 
 export function noteOn(m: number, source: NoteSource) {
+  dispatchEvent(new Event('pp-note')); // a played note counts as activity (stops the automatic Next)
   const ac = audioContext();
   if (ac && ac.state !== 'running') void ac.resume().then(updateBadge);
   if (source === 'screen') tone(m);

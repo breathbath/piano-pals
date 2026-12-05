@@ -12,7 +12,7 @@ import { mountStaff } from '../staff';
 import type { Guided, Step } from '../types';
 import { bindSpeed, speedControl } from '../speed';
 import { later } from '../timers';
-import { ctlBar, enterForNext, finishButtons, iconify, panel, setView } from '../ui';
+import { autoAdvance, enterForNext, finishButtons, iconify, panel, setView } from '../ui';
 
 /** Play notes as a demo; handOf(i) gives the hand for the i-th note, restore() puts the hand back afterwards. */
 export function listen(notes: number[], step = 0.55 / state.speed, handOf?: (i: number) => ReturnType<typeof handFor>, restore?: () => void) {
@@ -30,6 +30,7 @@ export function runSteps(def: Guided) {
   const run = { i: 0, mistakes: 0 };
   const dots = () => `<div class="dots">${def.steps.map((_, k) => (k < run.i ? '●' : k === run.i ? '◉' : '○')).join(' ')}</div>${def.optional && run.i === 0 ? '<button id="skipBonus" class="alt skipbonus">Skip this bonus ▶▶</button>' : ''}`;
   const next = () => { run.i++; show(); };
+  let lastNotes: number[] | null = null; // the last tune of the lesson: it stays on the staff on the finish screen
   const fb = (t: string, cls?: string) => { const f = document.getElementById('fb'); if (f) { f.textContent = t; f.className = cls || ''; } };
   const pcKeys = (n: number) => Object.keys(keyEls).map(Number).filter((k) => k % 12 === n % 12);
 
@@ -69,7 +70,7 @@ export function runSteps(def: Guided) {
   }
 
   function showPlay(s: Extract<Step, { type: 'play' }>) {
-    let idx = 0;
+    let idx = 0; lastNotes = s.notes;
     panel(`<div class="row"><div class="grow"><h2>${s.title || 'Your turn!'}</h2><p>${s.text}</p><p class="handtip" id="handtip"></p><div id="fb"></div></div>
       <div class="side"><button id="listen" class="alt">🔊 Listen</button></div></div>
       <div class="staff" id="staff"></div>${dots()}`);
@@ -108,6 +109,7 @@ export function runSteps(def: Guided) {
 
   // beat: a metronome counts in, then every note must be pressed on its beat (right key AND right moment)
   function showBeat(s: Extract<Step, { type: 'beat' }>) {
+    lastNotes = s.notes;
     panel(`<div class="row"><div class="grow"><h2>${s.title || 'In time!'}</h2><p>${s.text}</p><p class="handtip" id="handtip"></p><div class="big" id="cnt" style="font-size:42px">&nbsp;</div><div id="fb"></div></div>
       <div class="side">${speedControl()}<button id="start">▶ Start</button></div></div><div class="staff" id="staff"></div>${dots()}`);
     bindSpeed();
@@ -305,9 +307,10 @@ export function runSteps(def: Guided) {
     const st = stars(run.mistakes);
     if (def.reviewOf) markReviewed(def.reviewOf); else recordResult(def.id, st);
     setView('lesson', def.title);
-    panel(ctlBar(finishButtons(def.reviewOf ? undefined : def), `All done! <span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span><small>${run.mistakes} mistake${run.mistakes === 1 ? '' : 's'}. ${st === 3 ? 'Perfect!' : 'Try again for more stars.'}</small>`));
+    panel(`<div class="side">${finishButtons(def.reviewOf ? undefined : def)}<span class="stat" title="${run.mistakes} mistake${run.mistakes === 1 ? '' : 's'}">All done! <span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span> · ${run.mistakes} mistake${run.mistakes === 1 ? '' : 's'}</span></div>`);
+    if (lastNotes) { $('#panel').insertAdjacentHTML('beforeend', '<div class="staff" id="staff"></div>'); mountStaff($('#staff'), lastNotes, -1, lastNotes.length); } // the tune stays on the staff, all green
     $('#nextItem').onclick = () => nav.next(def); $('#again').onclick = () => runSteps(def);
-    if (!def.reviewOf) enterForNext(() => nav.next(def));
+    if (!def.reviewOf) { enterForNext(() => nav.next(def)); autoAdvance(() => nav.next(def)); }
     $('#skill').onclick = () => (def.unit ? nav.openSkill(def.unit.id) : nav.home());
   }
   show();

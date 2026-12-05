@@ -60,3 +60,22 @@ export function enterForNext(go: () => void) {
   const h = (e: KeyboardEvent) => { if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) go(); };
   const prev = state.cleanup; addEventListener('keydown', h); state.cleanup = () => { removeEventListener('keydown', h); prev?.(); };
 }
+
+/** After a finished item the Next button turns into a Pause button with a ring that runs down; at the end it goes on by itself.
+ *  Pressing it (or touching anything else, a key, a played note) cancels: the button becomes Next again and you stay here. */
+export function autoAdvance(go: () => void, seconds = 5) {
+  const next = document.getElementById('nextItem'); if (!next) return;
+  const html = next.innerHTML, title = next.title, label = next.getAttribute('aria-label'), orig = next.onclick;
+  next.classList.add('autonext'); next.title = 'Stay here (pause the automatic next)'; next.setAttribute('aria-label', 'Stay here');
+  next.innerHTML = `⏸<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" pathLength="100" style="animation-duration:${seconds}s"/></svg>`;
+  next.onclick = () => stop(true);
+  const timer = window.setTimeout(() => { stop(false); go(); }, seconds * 1000);
+  const onAct = (e: Event) => { if (!(e.target instanceof Element) || !e.target.closest('#nextItem')) stop(true); };
+  function stop(back: boolean) {
+    clearTimeout(timer); removeEventListener('pointerdown', onAct, true); removeEventListener('keydown', onAct, true); removeEventListener('pp-note', onAct);
+    if (!back) return;
+    next!.classList.remove('autonext'); next!.innerHTML = html; next!.title = title; label ? next!.setAttribute('aria-label', label) : next!.removeAttribute('aria-label'); next!.onclick = orig;
+  }
+  addEventListener('pointerdown', onAct, true); addEventListener('keydown', onAct, true); addEventListener('pp-note', onAct);
+  const prev = state.cleanup; state.cleanup = () => { stop(false); prev?.(); };
+}

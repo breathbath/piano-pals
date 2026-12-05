@@ -10,7 +10,7 @@ import { BOTTOM_LINE, isBass, mountStaff } from '../staff';
 import { HIGH, LOW, diatonic, isBlack, isSharp, noteName } from '../music';
 import { persist, recordResult, state } from '../state';
 import type { Concert } from '../types';
-import { enterForNext, finishButtons, ibtn, panel, setView } from '../ui';
+import { autoAdvance, enterForNext, finishButtons, ibtn, panel, setView } from '../ui';
 
 interface Ev { m: number; t: number; d: number; st: number; played?: boolean; sounded?: boolean }
 
@@ -180,7 +180,8 @@ export function runConcert(song: Concert) {
       const pct = Math.round((hits / notes.length) * 100), st = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
       recordResult(song.id, st);
       panel(`<div class="side">${finishButtons(song)}<span class="stat" title="${hits} of ${notes.length} notes on time"><span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span> ${pct}%</span></div>`);
-      $('#nextItem').onclick = () => nav.next(song); $('#again').onclick = restart; enterForNext(() => nav.next(song));
+      if (state.concertView === 'staff') start(false, true); // the song stays on the staff on the result screen
+      $('#nextItem').onclick = () => nav.next(song); $('#again').onclick = restart; enterForNext(() => nav.next(song)); autoAdvance(() => nav.next(song));
       $('#skill').onclick = () => (song.unit ? nav.openSkill(song.unit.id) : nav.home());
     }
     if (preview) { paused = true; pauseAt = t0; frame(); } else raf = requestAnimationFrame(frame);
