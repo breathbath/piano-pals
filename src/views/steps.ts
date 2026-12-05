@@ -70,9 +70,8 @@ export function runSteps(def: Guided) {
   function showPlay(s: Extract<Step, { type: 'play' }>) {
     let idx = 0;
     panel(`<div class="row"><div class="grow"><h2>${s.title || 'Your turn!'}</h2><p>${s.text}</p><p class="handtip" id="handtip"></p><div id="fb"></div></div>
-      <div class="side">${speedControl()}<button id="listen" class="alt">🔊 Listen</button></div></div>
+      <div class="side"><button id="listen" class="alt">🔊 Listen</button></div></div>
       <div class="staff" id="staff"></div>${dots()}`);
-    bindSpeed();
     $('#listen').onclick = () => listen(s.notes, undefined, (i) => handFor(s, s.notes, i), () => setHand(handFor(s, s.notes, idx)));
     mountStaff($('#staff'), s.notes, 0, 0);
     setTargets([s.notes[0]]); setHand(handFor(s, s.notes, 0));
@@ -282,9 +281,8 @@ export function runSteps(def: Guided) {
       mel = []; for (let k = 0; k < s.len; k++) { let m: number; do { m = pick(s.pool); } while (k && m === mel[k - 1] && s.pool.length > 1); mel.push(m); }
       idx = 0; wrong = 0; locked = false; setTargets([]); setHand(null);
       panel(`<div class="row"><div class="grow"><h2>Listen ${n + 1}/${s.count}</h2><p>${s.text}</p><p>Play the tune back.</p><div class="big" id="prog" style="font-size:32px"></div><div id="fb"></div></div>
-        <div class="side">${speedControl()}<button id="hints" class="alt">${hintsLabel()}</button><button id="listen" class="alt">🔊 Hear again</button></div></div>
+        <div class="side"><button id="hints" class="alt">${hintsLabel()}</button><button id="listen" class="alt">🔊 Hear again</button></div></div>
         <div class="staff" id="staff"></div>${dots()}`);
-      bindSpeed();
       $('#listen').onclick = hear;
       $('#hints').onclick = () => { state.earHints = !state.earHints; persist(); $('#hints').classList.remove('ico'); $('#hints').title = ''; $('#hints').textContent = hintsLabel(); iconify(document); drawStaff(mel.length); };
       draw(); later(hear, 350);
