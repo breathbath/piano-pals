@@ -65,3 +65,4 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .bigarrow{flex:none;display:flex;align-items:center;gap:8px;padding:2px 12px;border-radius:14px;background:#ffd23f;color:#2b2d6e;align-self:flex-start}
 .bigarrow b{font-size:30px;line-height:1}
 .bigarrow span{font:900 22px var(--head)}
+.praise{color:#ffd23f;font-size:1.15em}

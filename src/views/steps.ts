@@ -307,7 +307,10 @@ export function runSteps(def: Guided) {
     const st = stars(run.mistakes);
     if (def.reviewOf) markReviewed(def.reviewOf); else recordResult(def.id, st);
     setView('lesson', def.title);
-    panel(`<div class="side">${finishButtons(def.reviewOf ? undefined : def)}<span class="stat" title="${run.mistakes} mistake${run.mistakes === 1 ? '' : 's'}">All done! <span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span> · ${run.mistakes} mistake${run.mistakes === 1 ? '' : 's'}</span></div>`);
+    const task = document.querySelector('#panel .grow p')?.innerHTML ?? ''; // the task text stays, so nothing jumps
+    const praise = [['Wonderful! 🎉', 'Great job! 🌟', 'You did it! 🎶'], ['Good work! 👍', 'Nice playing! 🎵', 'Well done! 😊'], ['Good try! 💪', 'Keep going, it gets easier! 🌱', 'Practice makes perfect! 🎹']][3 - st >= 2 ? 2 : 3 - st][Math.floor(Math.random() * 3)];
+    const grow = `<div class="row"><div class="grow"><p><b class="praise">${praise}</b></p>${task ? `<p>${task}</p>` : ''}<p>${st === 3 ? 'No mistakes at all!' : `${run.mistakes} mistake${run.mistakes === 1 ? '' : 's'}. Play it again for more stars.`}</p></div></div>`;
+    panel(`${grow}<div class="side">${finishButtons(def.reviewOf ? undefined : def)}<span class="stat" title="${run.mistakes} mistake${run.mistakes === 1 ? '' : 's'}">All done! <span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span> · ${run.mistakes} mistake${run.mistakes === 1 ? '' : 's'}</span></div>`);
     if (lastNotes) { $('#panel').insertAdjacentHTML('beforeend', '<div class="staff" id="staff"></div>'); mountStaff($('#staff'), lastNotes, -1, lastNotes.length); } // the tune stays on the staff, all green
     $('#nextItem').onclick = () => nav.next(def); $('#again').onclick = () => runSteps(def);
     if (!def.reviewOf) { enterForNext(() => nav.next(def)); autoAdvance(() => nav.next(def)); }
