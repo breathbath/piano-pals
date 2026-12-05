@@ -22,13 +22,13 @@ export function runConcert(song: Concert) {
 
   const menu = () => {
     cancelAnimationFrame(raf); state.handler = null; state.ignore = false; setTargets([]); ctx.clearRect(0, 0, cv.width, cv.height);
-    panel(`<div class="row"><div class="grow"><h2>${song.title}</h2><p>${state.concertView === 'staff' ? 'Play each note when it reaches the yellow line.' : 'Play each note when it reaches the keyboard.'}</p>
-      <div class="setup">${speedControl()}
+    panel(`<div class="row"><div class="grow"><h2>${song.title}</h2><div class="setup">${speedControl()}
         <button class="${state.concertView !== 'staff' ? 'sel' : 'alt'}" data-v="drops">💧 Falling notes</button><button class="${state.concertView === 'staff' ? 'sel' : 'alt'}" data-v="staff">🎼 Sheet music</button>${state.concertView === 'staff' ? `<button class="${state.twoStaves ? 'sel' : 'alt'}" id="two" title="Show a second staff (bass) under the first">🎼🎼 2 staves</button>` : ''}</div></div>
       <div class="side"><button id="play">▶ Play</button><button id="demo" class="alt">👂 Listen</button></div></div>`);
     bindSpeed();
     $('#panel').querySelectorAll<HTMLElement>('[data-v]').forEach((b) => (b.onclick = () => { state.concertView = b.dataset.v as 'drops' | 'staff'; persist(); menu(); }));
     const two = document.getElementById('two'); if (two) two.onclick = () => { state.twoStaves = !state.twoStaves; persist(); menu(); };
+    if (state.concertView === 'staff') start(false, true); // the sheet music is shown already in the menu
     $('#play').onclick = () => start(false); $('#demo').onclick = () => start(true);
   };
 
@@ -42,7 +42,7 @@ export function runConcert(song: Concert) {
   addEventListener('resize', resize);
   state.cleanup = () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); };
 
-  function start(demo: boolean) {
+  function start(demo: boolean, preview = false) { // preview: draw one still frame of the song for the menu, nothing else
     resize();
     const beat = 60 / (song.bpm * state.speed), lead = 2 * beat; // two beats of count-in: long waits before the first note are annoying
     let b = 0; const notes: Ev[] = []; // R (rest, m = null) only advances time
@@ -63,12 +63,12 @@ export function runConcert(song: Concert) {
       const b = document.getElementById('pause'); if (b) { b.textContent = paused ? '▶️' : '⏸️'; b.title = b.ariaLabel = paused ? 'Resume' : 'Pause'; }
     };
     const onKey = (e: KeyboardEvent) => { if (e.code === 'Space') { e.preventDefault(); togglePause(); } };
-    addEventListener('keydown', onKey);
-    state.cleanup = () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); removeEventListener('keydown', onKey); };
+    if (!preview) { addEventListener('keydown', onKey); state.cleanup = () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); removeEventListener('keydown', onKey); }; }
     const pps = geo.H / 3 * state.speed; // falling speed follows the tempo: a faster setting also shortens the wait for notes to arrive
     let shownHits = 0, hits = 0, msg = '', msgT = 0, done = false;
     state.ignore = demo; setTargets([]);
-    const a = audio();
+    const a = preview ? null : audio();
+    if (!preview) {
     panel(ctlBar((demo ? '' : ibtn('pause', '⏸️', 'Pause') + ibtn('restart', '🔁', 'Restart')) + ibtn('stop', '⏹️', 'Stop'), demo ? 'Listen…' : `<span class="score" id="score">⭐ 0/${notes.length}</span>`));
     if (state.concertView !== 'staff') $('#panel').insertAdjacentHTML('beforeend', '<div class="mini" id="mini" aria-label="The next notes"></div>'); // falling notes: the next notes are still shown on a small staff
     $('#stop').onclick = () => { done = true; removeEventListener('keydown', onKey); state.ignore = false; menu(); };
@@ -84,7 +84,8 @@ export function runConcert(song: Concert) {
         msg = Math.abs(dt) < 0.12 ? 'Perfect!' : dt < 0 ? 'A bit early' : 'A bit late'; msgT = now;
       } else { flash(m, 'bad'); msg = 'Oops'; msgT = now; }
     };
-    if (demo) notes.forEach((n) => tone(n.m, n.d * 0.95, a.currentTime + lead + n.t));
+    }
+    if (demo) notes.forEach((n) => tone(n.m, n.d * 0.95, a!.currentTime + lead + n.t));
 
     const frame = () => {
       if (done) return;
@@ -148,18 +149,19 @@ export function runConcert(song: Concert) {
         ctx.fillStyle = '#ffd23f44'; ctx.fillRect(0, H - 8, W, 10); ctx.fillStyle = '#ffd23f'; ctx.fillRect(0, H - 5, W, 4); // glow without shadowBlur (which is slow every frame)
         ctx.fillStyle = '#ffd23f'; ctx.font = '800 12px system-ui'; ctx.textAlign = 'right'; ctx.fillText('▼ PLAY HERE ▼', W - 10, H - 12);
       }
-      if (!demo) setTargets(soon);
+      if (!demo && !preview) setTargets(soon);
       let k = open < notes.length ? open : -1;
       if (demo) { k = -1; for (let i = lo; i < notes.length && notes[i].t <= now; i++) if (now < notes[i].t + notes[i].d) { k = i; break; } }
-      if (k !== lastK && !(demo && k < 0)) { lastK = k; setHand(k < 0 ? null : handFor(song, midis, k)); const mini = document.getElementById('mini'); if (mini) { if (k < 0) mini.innerHTML = ''; else mountStaff(mini, midis.slice(k, k + 3), 0, 0); } } // the hand shows the finger for the next note; the keyboard shows what was pressed
+      if (!preview && k !== lastK && !(demo && k < 0)) { lastK = k; setHand(k < 0 ? null : handFor(song, midis, k)); const mini = document.getElementById('mini'); if (mini) { if (k < 0) mini.innerHTML = ''; else mountStaff(mini, midis.slice(k, k + 3), 0, 0); } } // the hand shows the finger for the next note; the keyboard shows what was pressed
       ctx.fillStyle = staffMode ? '#333' : '#fff'; ctx.textAlign = 'center';
       if (now < 0) { ctx.font = '700 64px system-ui'; ctx.fillText(String(Math.ceil(-now / beat)), W / 2, H / 2); }
       else if (msg && now - msgT < 0.8) { ctx.font = '700 28px system-ui'; ctx.fillText(msg, W / 2, 40); }
       ctx.font = '600 14px system-ui'; ctx.textAlign = 'left';
       if (!demo && hits !== shownHits) { shownHits = hits; const sc = document.getElementById('score'); if (sc) sc.textContent = `⭐ ${hits}/${notes.length}`; } // the score is real page text (readable on any background)
-      if (paused) { ctx.fillStyle = '#0008'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = '800 34px system-ui'; ctx.fillText('⏸ Paused', W / 2, H / 2); ctx.font = '600 15px system-ui'; ctx.fillText('Resume (or press Space) to continue', W / 2, H / 2 + 30); }
+      if (paused && !preview) { ctx.fillStyle = '#0008'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = '800 34px system-ui'; ctx.fillText('⏸ Paused', W / 2, H / 2); ctx.font = '600 15px system-ui'; ctx.fillText('Resume (or press Space) to continue', W / 2, H / 2 + 30); }
       const lastN = notes[notes.length - 1];
       if (open >= notes.length && now > lastN.t + lastN.d + 0.5) return end();
+      if (preview) return;
       raf = requestAnimationFrame(frame);
     };
 
@@ -175,7 +177,7 @@ export function runConcert(song: Concert) {
       $('#nextItem').onclick = () => nav.next(song); $('#again').onclick = restart; enterForNext(() => nav.next(song));
       $('#skill').onclick = () => (song.unit ? nav.openSkill(song.unit.id) : nav.home());
     }
-    raf = requestAnimationFrame(frame);
+    if (preview) { paused = true; pauseAt = t0; frame(); } else raf = requestAnimationFrame(frame);
   }
   menu();
 }

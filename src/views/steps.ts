@@ -12,7 +12,7 @@ import { mountStaff } from '../staff';
 import type { Guided, Step } from '../types';
 import { bindSpeed, speedControl } from '../speed';
 import { later } from '../timers';
-import { ctlBar, enterForNext, finishButtons, panel, setView } from '../ui';
+import { ctlBar, enterForNext, finishButtons, iconify, panel, setView } from '../ui';
 
 /** Play notes as a demo; handOf(i) gives the hand for the i-th note, restore() puts the hand back afterwards. */
 export function listen(notes: number[], step = 0.55 / state.speed, handOf?: (i: number) => ReturnType<typeof handFor>, restore?: () => void) {
@@ -286,7 +286,7 @@ export function runSteps(def: Guided) {
         <div class="staff" id="staff"></div>${dots()}`);
       bindSpeed();
       $('#listen').onclick = hear;
-      $('#hints').onclick = () => { state.earHints = !state.earHints; persist(); $('#hints').textContent = hintsLabel(); drawStaff(mel.length); };
+      $('#hints').onclick = () => { state.earHints = !state.earHints; persist(); $('#hints').classList.remove('ico'); $('#hints').title = ''; $('#hints').textContent = hintsLabel(); iconify(document); drawStaff(mel.length); };
       draw(); later(hear, 350);
     };
     ask();

@@ -13,6 +13,19 @@ export function panel(html: string) {
   const a = $('#actions'); a.innerHTML = '';
   const side = p.querySelector('.side');
   if (side) { while (side.firstChild) a.appendChild(side.firstChild); side.remove(); }
+  iconify(document);
+}
+
+/** Top-bar and setup buttons show only their icon (big, so the button can be small); the words stay as the tooltip and the screen-reader name. */
+export function iconify(root: ParentNode) {
+  root.querySelectorAll<HTMLElement>('#actions button, #panel .setup button, #panel .side button').forEach((b) => {
+    if (b.classList.contains('ico')) return;
+    const words = (b.textContent || '').trim().split(/\s+/), sym = (w: string) => !!w && !/[\p{L}\p{N}]/u.test(w);
+    const at = sym(words[0]) ? 0 : sym(words[words.length - 1]) ? words.length - 1 : -1;
+    if (at < 0 || words.length < 2) return; // already icon-only, or no icon to keep
+    const label = words.filter((_, i) => i !== at).join(' ');
+    b.title = b.title || label; b.setAttribute('aria-label', label); b.textContent = words[at]; b.classList.add('ico');
+  });
 }
 
 export function setView(v: 'home' | 'lesson' | 'concert', title?: string) {
