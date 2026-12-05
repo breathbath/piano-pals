@@ -1,3 +1,4 @@
+import { flash } from './keyboard';
 // Staff drawing (SVG string) for lessons. Same look as the concert staff: a faint small clef, and a grand staff (treble above bass) when the "second staff" setting is on.
 import { diatonic, isSharp, noteLabel } from './music';
 import { state } from './state';
@@ -36,7 +37,7 @@ export function staffSVG(notes: number[], cur = -1, done = 0, dx = 30, Wmin = 0,
     for (let q = -2; q >= p; q -= 2) g += `<line x1="${x - 11}" x2="${x + 11}" y1="${y(q)}" y2="${y(q)}" stroke="#333" stroke-width="1.2"/>`;
     for (let q = 10; q <= p; q += 2) g += `<line x1="${x - 11}" x2="${x + 11}" y1="${y(q)}" y2="${y(q)}" stroke="#333" stroke-width="1.2"/>`;
     if (k === cur) g += `<circle cx="${x}" cy="${y(p)}" r="12" fill="#ffd23f55"/>`;
-    g += `<ellipse cx="${x}" cy="${y(p)}" rx="7.5" ry="5.2" transform="rotate(-20 ${x} ${y(p)})" fill="${col}"/>`;
+    g += `<ellipse data-m="${m}" cx="${x}" cy="${y(p)}" rx="7.5" ry="5.2" transform="rotate(-20 ${x} ${y(p)})" fill="${col}"/>`;
     g += p >= 4 ? `<line x1="${x - 7}" x2="${x - 7}" y1="${y(p)}" y2="${y(p) + 30}" stroke="${col}" stroke-width="1.6"/>`
                 : `<line x1="${x + 7}" x2="${x + 7}" y1="${y(p)}" y2="${y(p) - 30}" stroke="${col}" stroke-width="1.6"/>`;
     if (isSharp(m)) g += `<text x="${x - 20}" y="${y(p) + 5}" font-size="16" fill="${col}">♯</text>`;
@@ -62,3 +63,19 @@ export function mountStaff(el: HTMLElement, notes: number[], cur: number, done: 
   el.innerHTML = staffSVG(notes, cur, done, dx, vw, sc, names, reveal, grand);
   el.scrollLeft = Math.max(0, (52 + dx * (Math.max(cur, 0) + 0.5)) * sc - cw / 2);
 }
+
+/** One feedback rule for every exercise: the note being asked for turns green when the right key was pressed, red (briefly) when a wrong one was.
+ *  `target` (a midi note) picks the note on the staff when the staff has no "current" note (chords, single-note questions). */
+export function markStaff(ok: boolean, target?: number) {
+  const els = [...document.querySelectorAll<SVGElement>('#staff ellipse')]; if (!els.length) return;
+  const cur = els.find((e) => e.getAttribute('fill') === '#e6a800') ?? (target !== undefined ? els.find((e) => e.getAttribute('data-m') === String(target) && e.getAttribute('fill') === '#222') : undefined) ?? (els.length === 1 ? els[0] : undefined);
+  if (!cur) return;
+  const was = cur.getAttribute('fill') ?? '#222', col = ok ? '#2fa56c' : '#e0443e';
+  const stems = [...document.querySelectorAll<SVGElement>('#staff line[stroke-width="1.6"]')].filter((l) => l.getAttribute('stroke') === was && Math.abs(+(l.getAttribute('x1') ?? 0) - +(cur.getAttribute('cx') ?? 0)) < 9);
+  const paint = (c: string) => { cur.setAttribute('fill', c); stems.forEach((l) => l.setAttribute('stroke', c)); };
+  paint(col);
+  if (!ok) setTimeout(() => { if (cur.isConnected && cur.getAttribute('fill') === col) paint(was); }, 500);
+}
+
+/** Key + staff feedback in one call: the key lights green/red and so does the note on the staff. */
+export function judge(m: number, ok: boolean, target?: number) { flash(m, ok ? 'good' : 'bad'); markStaff(ok, target); }

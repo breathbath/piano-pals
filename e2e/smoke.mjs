@@ -75,10 +75,10 @@ ok(seen === 3, `progress saved (${seen} visited)`);
 
 // concert: open directly, change speed, play a few seconds
 await page.locator('.node[data-kind="concert"]').first().click();
-await page.waitForSelector('#play');
+await page.waitForSelector('#bigplay');
 await page.locator('.speed input').evaluate((el) => { el.value = '0.75'; el.dispatchEvent(new Event('input', { bubbles: true })); });
 ok((await page.locator('.sval').first().innerText()) === '75%', 'speed slider shows 75%');
-await page.click('#play');
+await page.click('#bigplay');
 await page.waitForTimeout(5500);
 await page.screenshot({ path: `${SHOTS}/4-concert.png` });
 await page.click('#pause');
@@ -165,7 +165,7 @@ let octDone = 0;
 for (let i = 0; i < 40 && !(await page.locator('#nextItem').count()); i++) {
   const info = await page.evaluate(() => {
     const t = document.querySelector('#staff svg text:last-of-type')?.textContent ?? '';
-    return { label: t, up: /higher/.test(document.querySelector('#panel')?.textContent ?? '') };
+    return { label: t, up: /higher/.test(document.querySelector('#desc')?.textContent ?? '') };
   });
   const m = /^([A-G])(\d)$/.exec(info.label);
   if (m) { const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + 12 * (+m[2] + 1); await page.locator(`.key[data-m="${base + (info.up ? 12 : -12)}"]`).click({ force: true }); octDone++; }
@@ -183,7 +183,7 @@ let nearDone = 0;
 const WH = [0, 2, 4, 5, 7, 9, 11];
 for (let i = 0; i < 40 && !(await page.locator('#nextItem').count()); i++) {
   const info = await page.evaluate(() => {
-    const txt = document.querySelector('#panel')?.textContent ?? '';
+    const txt = document.querySelector('#desc')?.textContent ?? '';
     return { label: document.querySelector('#staff svg text:last-of-type')?.textContent ?? '', right: /to the right/.test(txt), two: /2 keys/.test(txt) };
   });
   const m = /^([A-G])(\d)$/.exec(info.label);

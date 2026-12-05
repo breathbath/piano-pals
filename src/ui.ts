@@ -13,6 +13,10 @@ export function panel(html: string) {
   const a = $('#actions'); a.innerHTML = '';
   const side = p.querySelector('.side');
   if (side) { while (side.firstChild) a.appendChild(side.firstChild); side.remove(); }
+  // the template: row 1 title + buttons (top bar), row 2 text and progress, row 3 staff (the panel), row 4 keyboard
+  const d = $('#desc'); d.innerHTML = '';
+  const g = document.body.dataset.view === 'home' ? null : p.querySelector('.row > .grow');
+  if (g) { while (g.firstChild) d.appendChild(g.firstChild); g.remove(); }
   const info = $('#info'); info.innerHTML = ''; a.querySelectorAll('.stat').forEach((x) => info.appendChild(x)); // score / result go to the second row (with the title)
   iconify(document);
 }

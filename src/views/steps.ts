@@ -8,7 +8,7 @@ import { nav } from '../nav';
 import { noteLabel, noteName, pick } from '../music';
 import type { HandView } from '../state';
 import { markReviewed, persist, recordResult, state } from '../state';
-import { mountStaff } from '../staff';
+import { judge, mountStaff } from '../staff';
 import type { Guided, Step } from '../types';
 import { later } from '../timers';
 import { autoAdvance, enterForNext, finishButtons, iconify, panel, setView } from '../ui';
@@ -63,7 +63,7 @@ export function runSteps(def: Guided) {
       <div class="side"><button id="go">Next ▶</button></div></div>
       ${s.show ? '<div class="staff" id="staff"></div>' : ''}${dots()}`);
     if (s.show) mountStaff($('#staff'), s.show, -1, 0);
-    if (s.show) state.handler = (m) => fb(s.show!.some((n) => sameNote(m, n)) ? '✓ That is it! Press the yellow Next ▶ button (top right) to go on.' : 'Try the glowing key.', s.show!.some((n) => sameNote(m, n)) ? 'good' : '');
+    if (s.show) state.handler = (m) => { judge(m, s.show!.some((n) => sameNote(m, n)), s.show!.length === 1 ? s.show![0] : undefined); fb(s.show!.some((n) => sameNote(m, n)) ? '✓ That is it! Press the yellow Next ▶ button (top right) to go on.' : 'Try the glowing key.', s.show!.some((n) => sameNote(m, n)) ? 'good' : ''); };
     if (s.hand || s.show) setHand(handRest(s, s.show));
     $('#go').onclick = next;
   }
@@ -79,10 +79,10 @@ export function runSteps(def: Guided) {
     state.handler = (m) => {
       const t = s.notes[idx];
       if (sameNote(m, t)) {
-        flash(t, 'good'); idx++; mountStaff($('#staff'), s.notes, idx, idx);
+        judge(t, true); idx++; mountStaff($('#staff'), s.notes, idx, idx);
         if (idx >= s.notes.length) { setTargets([]); state.handler = null; fb('Great job! ⭐', 'good'); later(next, 900); }
         else { setTargets([s.notes[idx]]); setHand(handFor(s, s.notes, idx)); }
-      } else { run.mistakes++; flash(m, 'bad'); fb(`That was ${noteName(m)}. Look for the glowing ${noteName(t)}.`, 'bad'); }
+      } else { run.mistakes++; judge(m, false); fb(`That was ${noteName(m)}. Look for the glowing ${noteName(t)}.`, 'bad'); }
     };
   }
 
@@ -101,8 +101,8 @@ export function runSteps(def: Guided) {
     ask();
     state.handler = (m) => {
       if (locked) return;
-      if (sameNote(m, keyOf(f))) { locked = true; flash(m, 'good'); fb('Yes! ✓', 'good'); n++; later(ask, 500); }
-      else { run.mistakes++; wrong++; flash(m, 'bad'); fb(`That was ${noteName(m)}. Which finger is number ${f}?`, 'bad'); if (wrong >= 2) setTargets([keyOf(f)]); }
+      if (sameNote(m, keyOf(f))) { locked = true; judge(m, true); fb('Yes! ✓', 'good'); n++; later(ask, 500); }
+      else { run.mistakes++; wrong++; judge(m, false); fb(`That was ${noteName(m)}. Which finger is number ${f}?`, 'bad'); if (wrong >= 2) setTargets([keyOf(f)]); }
     };
   }
 
@@ -128,9 +128,9 @@ export function runSteps(def: Guided) {
       state.handler = (m) => {
         if (done) return;
         const d = performance.now() / 1000 - (t0 + idx * spb);
-        if (d < -win) { run.mistakes++; flash(m, 'bad'); fb(d < -spb ? 'Wait for the count-in…' : 'Too early! Wait for the beat.', 'bad'); return; }
-        if (!sameNote(m, s.notes[idx])) { run.mistakes++; flash(m, 'bad'); fb(`That was ${noteName(m)}. Look for the glowing ${noteName(s.notes[idx])}.`, 'bad'); return; }
-        flash(m, 'good'); hits++; fb(Math.abs(d) < win / 2 ? 'Perfect timing! ✓' : d < 0 ? 'A little early ✓' : 'A little late ✓', 'good'); advance();
+        if (d < -win) { run.mistakes++; judge(m, false); fb(d < -spb ? 'Wait for the count-in…' : 'Too early! Wait for the beat.', 'bad'); return; }
+        if (!sameNote(m, s.notes[idx])) { run.mistakes++; judge(m, false); fb(`That was ${noteName(m)}. Look for the glowing ${noteName(s.notes[idx])}.`, 'bad'); return; }
+        judge(m, true); hits++; fb(Math.abs(d) < win / 2 ? 'Perfect timing! ✓' : d < 0 ? 'A little early ✓' : 'A little late ✓', 'good'); advance();
       };
     };
   }
@@ -155,8 +155,8 @@ export function runSteps(def: Guided) {
     ask();
     state.handler = (m) => {
       if (locked) return;
-      if (sameNote(m, aim())) { locked = true; flash(m, 'good'); fb(`Yes! That is ${noteName(m)} ✓`, 'good'); n++; later(ask, 700); return; }
-      run.mistakes++; wrong++; flash(m, 'bad'); fb(`That was ${noteName(m)}. Start from the note on the staff and move ${word} ${up ? 'right' : 'left'}.`, 'bad');
+      if (sameNote(m, aim())) { locked = true; judge(m, true, cur); fb(`Yes! That is ${noteName(m)} ✓`, 'good'); n++; later(ask, 700); return; }
+      run.mistakes++; wrong++; judge(m, false, cur); fb(`That was ${noteName(m)}. Start from the note on the staff and move ${word} ${up ? 'right' : 'left'}.`, 'bad');
       if (wrong >= 2) setTargets([aim()]);
     };
   }
@@ -180,8 +180,8 @@ export function runSteps(def: Guided) {
     state.handler = (m) => {
       if (locked) return;
       const target = cur + (up ? 12 : -12);
-      if (sameNote(m, target)) { locked = true; flash(m, 'good'); fb('Yes! Same name, new octave ✓', 'good'); n++; later(ask, 700); return; }
-      run.mistakes++; wrong++; flash(m, 'bad');
+      if (sameNote(m, target)) { locked = true; judge(m, true, cur); fb('Yes! Same name, new octave ✓', 'good'); n++; later(ask, 700); return; }
+      run.mistakes++; wrong++; judge(m, false, cur);
       fb(m % 12 === cur % 12 ? `Right name, wrong octave. Go ${up ? 'up' : 'down'} to the next ${noteName(cur)}: seven white keys away.` : `That was ${noteName(m)}. Look for another ${noteName(cur)}, ${up ? 'higher' : 'lower'}.`, 'bad');
       if (wrong >= 2) setTargets([target]);
     };
@@ -230,11 +230,11 @@ export function runSteps(def: Guided) {
     state.handler = (m) => {
       const t = s.notes.find((n) => sameNote(m, n) && !got.has(n));
       if (t !== undefined) {
-        got.add(t); flash(t, 'good');
+        got.add(t); judge(t, true, t);
         setTargets(s.notes.filter((n) => !got.has(n)));
         if (got.size >= s.notes.length) { state.handler = null; fb('Lovely chord! ⭐', 'good'); later(next, 900); }
         else fb(`${got.size} of ${s.notes.length}…`, 'good');
-      } else if (!s.notes.some((n) => sameNote(m, n))) { run.mistakes++; flash(m, 'bad'); fb(`That was ${noteName(m)}. Press the glowing keys.`, 'bad'); }
+      } else if (!s.notes.some((n) => sameNote(m, n))) { run.mistakes++; judge(m, false); fb(`That was ${noteName(m)}. Press the glowing keys.`, 'bad'); }
     };
   }
 
@@ -258,20 +258,18 @@ export function runSteps(def: Guided) {
     const handler = (m: number) => {
       if (locked) return;
       const ok = read ? sameNote(m, cur) : m % 12 === cur % 12;
-      const tint = (c: string) => document.querySelectorAll('#staff ellipse, #staff line[stroke-width="1.6"]').forEach((e) => { e.setAttribute('fill', c); e.setAttribute('stroke', e.tagName === 'line' ? c : 'none'); });
       const now = performance.now();
       if (ok) {
         if (now - badAt < CHORD || pending) return; // part of a chord with a wrong key
         pending = window.setTimeout(() => {
           pending = 0; if (state.handler !== handler || locked) return;
-          locked = true; flash(m, 'good'); tint('#2fa56c'); n++; later(ask, 600);
+          locked = true; judge(m, true, cur); n++; later(ask, 600);
         }, CHORD);
         return;
       }
       if (pending) { clearTimeout(pending); pending = 0; }
       badAt = now;
-      run.mistakes++; wrong++; flash(m, 'bad');
-      tint('#e0443e'); later(() => { if (!locked) tint('#222'); }, 500);
+      run.mistakes++; wrong++; judge(m, false, cur);
       if (wrong >= 2) setTargets(read ? [cur] : pcKeys(cur));
     };
     state.handler = handler;
@@ -306,10 +304,10 @@ export function runSteps(def: Guided) {
     state.handler = (m) => {
       if (locked) return;
       if (sameNote(m, mel[idx])) {
-        flash(m, 'good'); idx++; draw(); setTargets([]);
+        judge(m, true); idx++; draw(); setTargets([]);
         if (idx >= mel.length) { locked = true; fb('Great ears! ✓', 'good'); n++; later(ask, 800); }
       } else {
-        run.mistakes++; wrong++; flash(m, 'bad'); fb(`That was ${noteName(m)}. Listen again!`, 'bad');
+        run.mistakes++; wrong++; judge(m, false); fb(`That was ${noteName(m)}. Listen again!`, 'bad');
         if (wrong >= 2) setTargets([mel[idx]]);
       }
     };
