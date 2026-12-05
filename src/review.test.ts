@@ -46,7 +46,7 @@ describe('warm-up', () => {
   });
   it('skips a skill whose lesson was never finished', () => {
     expect(buildReview({ skills, seen: (id) => id === 'ea', doneAt: {}, now })).toBeNull();               // practice done, lesson not
-    expect(buildReview({ skills, seen: (id) => id === 'ea' || id === 'la', doneAt: {}, now })!.from.map((x) => x.id)).toEqual(['ea']);
+    expect(buildReview({ skills, seen: (id) => id === 'ea' || id === 'la', doneAt: { la: now - 5 * DAY, ea: now - DAY }, now })!.from.map((x) => x.id)).toEqual(['la']);
   });
   it('counts days away', () => {
     expect(daysAway(0, now)).toBeNull(); expect(daysAway(now - 3 * DAY - 5, now)).toBe(3); expect(daysAway(now - 1000, now)).toBe(0);
