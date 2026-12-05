@@ -34,6 +34,7 @@ export function runConcert(song: Concert) {
     document.querySelectorAll<HTMLElement>('#actions [data-v]').forEach((b) => (b.onclick = () => { state.concertView = b.dataset.v as 'drops' | 'staff'; persist(); menu(); }));
     if (state.concertView === 'staff') start(false, true); // the sheet music is shown already in the menu
     $('#play').onclick = () => start(false); $('#demo').onclick = () => start(true);
+    state.handler = () => start(false); // any key (screen, MIDI or mic) starts the concert
   };
 
   const resize = () => {
