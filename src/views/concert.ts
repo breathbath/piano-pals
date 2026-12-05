@@ -68,10 +68,11 @@ export function runConcert(song: Concert) {
     let shownHits = 0, hits = 0, msg = '', msgT = 0, done = false;
     state.ignore = demo; setTargets([]);
     const a = audio();
-    panel(ctlBar((demo ? '' : ibtn('pause', '⏸️', 'Pause')) + ibtn('stop', '⏹️', 'Stop'), demo ? 'Listen…' : `<span class="score" id="score">⭐ 0/${notes.length}</span>`));
+    panel(ctlBar((demo ? '' : ibtn('pause', '⏸️', 'Pause') + ibtn('restart', '🔁', 'Restart')) + ibtn('stop', '⏹️', 'Stop'), demo ? 'Listen…' : `<span class="score" id="score">⭐ 0/${notes.length}</span>`));
     if (state.concertView !== 'staff') $('#panel').insertAdjacentHTML('beforeend', '<div class="mini" id="mini" aria-label="The next notes"></div>'); // falling notes: the next notes are still shown on a small staff
     $('#stop').onclick = () => { done = true; removeEventListener('keydown', onKey); state.ignore = false; menu(); };
     if (!demo) $('#pause').onclick = togglePause;
+    if (!demo) $('#restart').onclick = restart;
     if (!demo) state.handler = (m) => {
       if (paused) return;
       const now = clock();
@@ -89,9 +90,10 @@ export function runConcert(song: Concert) {
       const now = clock(), { W, H } = geo;
       ctx.clearRect(0, 0, W, H);
       const staffMode = state.concertView === 'staff', soon: number[] = [];
-      const gap = Math.min(H / 10, 22), yb = H * 0.68, hitX = Math.max(gap * 9.5, W * 0.22), sx = W / 5 * state.speed, clefW = gap * 6;
+      const staffMode0 = state.concertView === 'staff'; // sheet music is laid out as a grand staff (treble above bass) so the second hand will fit later; today the song uses one of the two
+      const gap = Math.min(H / (staffMode0 ? 18 : 10), 22), ybT = staffMode0 ? gap * 7.5 : H * 0.68, ybB = ybT + gap * 8, yb = bass && staffMode0 ? ybB : ybT, hitX = Math.max(gap * 9.5, W * 0.22), sx = W / 5 * state.speed, clefW = gap * 6;
       const yP = (p: number) => yb - p * gap / 2;
-      const staffLines = (x1: number, x2: number) => { ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2; for (let p = 0; p <= 8; p += 2) { ctx.beginPath(); ctx.moveTo(x1, yP(p)); ctx.lineTo(x2, yP(p)); ctx.stroke(); } };
+      const staffLines = (x1: number, x2: number) => { ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2; for (const y0 of [ybT, ybB]) for (let p = 0; p <= 8; p += 2) { ctx.beginPath(); ctx.moveTo(x1, y0 - p * gap / 2); ctx.lineTo(x2, y0 - p * gap / 2); ctx.stroke(); } };
       if (staffMode) { ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, W, H); staffLines(0, W); }
       else { ctx.fillStyle = '#ffffff10'; for (let m = LOW; m <= HIGH; m++) if (!isBlack(m) && geo.keys[m]) ctx.fillRect(geo.keys[m].x, 0, 1, H); }
       while (lo < notes.length && notes[lo].t + notes[lo].d < now - 8) lo++; // 8 s margin: a resume goes back two beats
@@ -136,7 +138,7 @@ export function runConcert(song: Concert) {
       }
       if (staffMode) { // clef area hides notes that already passed; then the "play now" line
         ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, clefW, H); staffLines(0, clefW);
-        ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.font = `${gap * 6.6}px 'Noto Music','Apple Symbols','Segoe UI Symbol',serif`; if (bass) ctx.fillText('\u{1D122}', 6, yb - gap * 1.2); else ctx.fillText('\u{1D11E}', 4, yb + gap * 0.8);
+        ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.font = `${gap * 6.6}px 'Noto Music','Apple Symbols','Segoe UI Symbol',serif`; ctx.fillText('\u{1D11E}', 4, ybT + gap * 0.8); ctx.fillText('\u{1D122}', 6, ybB - gap * 1.2);
         ctx.fillStyle = '#ffd23faa'; ctx.fillRect(hitX - 2, 0, 4, H);
       } else { // "play now" line: a note is played when it touches this line (right above the keys)
         const gl = ctx.createLinearGradient(0, H - 34, 0, H); gl.addColorStop(0, '#ffd23f00'); gl.addColorStop(1, '#ffd23f55');
@@ -159,6 +161,8 @@ export function runConcert(song: Concert) {
       raf = requestAnimationFrame(frame);
     };
 
+    function restart() { done = true; cancelAnimationFrame(raf); removeEventListener('keydown', onKey); state.ignore = false; setHand(null); start(false); } // same song again from the count-in
+
     function end() {
       removeEventListener('keydown', onKey);
       state.handler = null; state.ignore = false; setTargets([]);
@@ -166,7 +170,7 @@ export function runConcert(song: Concert) {
       const pct = Math.round((hits / notes.length) * 100), st = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
       recordResult(song.id, st);
       panel(ctlBar(finishButtons(song), `<span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span> ${pct}%<small>${hits} of ${notes.length} notes on time. ${st === 3 ? 'Standing ovation! 👏' : 'Practise a bit more and try again!'}</small>`));
-      $('#nextItem').onclick = () => nav.next(song); $('#again').onclick = menu; enterForNext(() => nav.next(song));
+      $('#nextItem').onclick = () => nav.next(song); $('#again').onclick = restart; enterForNext(() => nav.next(song));
       $('#skill').onclick = () => (song.unit ? nav.openSkill(song.unit.id) : nav.home());
     }
     raf = requestAnimationFrame(frame);
