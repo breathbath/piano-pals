@@ -44,6 +44,10 @@ describe('warm-up', () => {
     const r = buildReview({ skills, seen: (id) => id === 'ec', doneAt: {}, now })!;
     expect(r.from.map((x) => x.id)).toEqual(['ec']);
   });
+  it('skips a skill whose lesson was never finished', () => {
+    expect(buildReview({ skills, seen: (id) => id === 'ea', doneAt: {}, now })).toBeNull();               // practice done, lesson not
+    expect(buildReview({ skills, seen: (id) => id === 'ea' || id === 'la', doneAt: {}, now })!.from.map((x) => x.id)).toEqual(['ea']);
+  });
   it('counts days away', () => {
     expect(daysAway(0, now)).toBeNull(); expect(daysAway(now - 3 * DAY - 5, now)).toBe(3); expect(daysAway(now - 1000, now)).toBe(0);
   });

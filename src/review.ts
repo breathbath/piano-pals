@@ -31,6 +31,8 @@ export function buildReview(inp: ReviewInput): ReviewPlan | null {
   const max = inp.maxItems ?? 3, picks: { item: Guided; age: number }[] = [];
   for (const sk of inp.skills) {
     if (inp.onlySkill && sk.id !== inp.onlySkill) continue;
+    // everything is open, so a player may have tried a practice item without its lesson: don't quiz on a skill that was never taught
+    const lesson = sk.items.find((x) => x.kind === 'lesson'); if (lesson && !inp.seen(lesson.id)) continue;
     // per skill: its stalest finished item that has something to ask
     let best: { item: Guided; age: number } | null = null;
     for (const x of sk.items) {
