@@ -1,0 +1,2 @@
+# Files the app loads, in order (paths relative to this folder). Add your own file here.
+skills.txt
