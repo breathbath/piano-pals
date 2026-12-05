@@ -255,9 +255,11 @@ export function runSteps(def: Guided) {
     state.handler = (m) => {
       if (locked) return;
       const ok = read ? sameNote(m, cur) : m % 12 === cur % 12;
-      if (ok) { locked = true; flash(m, 'good'); fb('Yes! ✓', 'good'); n++; later(ask, 600); }
+      const tint = (c: string) => document.querySelectorAll('#staff ellipse, #staff line[stroke-width="1.6"]').forEach((e) => { e.setAttribute('fill', c); e.setAttribute('stroke', e.tagName === 'line' ? c : 'none'); });
+      if (ok) { locked = true; flash(m, 'good'); if (read) tint('#2fa56c'); else fb('Yes! ✓', 'good'); n++; later(ask, 600); }
       else {
-        run.mistakes++; wrong++; flash(m, 'bad'); fb(`That was ${noteName(m)}, try again.`, 'bad');
+        run.mistakes++; wrong++; flash(m, 'bad');
+        if (read) { tint('#e0443e'); later(() => { if (!locked) tint('#222'); }, 500); } else fb(`That was ${noteName(m)}, try again.`, 'bad');
         if (wrong >= 2) setTargets(read ? [cur] : pcKeys(cur));
       }
     };
