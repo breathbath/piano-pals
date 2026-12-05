@@ -56,7 +56,7 @@ export function mountStaff(el: HTMLElement, notes: number[], cur: number, done: 
   // the lesson staff must fit into what is left of the panel (below the text), otherwise the lower staff is cut off.
   // If the grand staff would have to be drawn too small to read, this staff falls back to one staff.
   const room = pan ? pan.getBoundingClientRect().bottom - el.getBoundingClientRect().top - 22 : Infinity;
-  const grand = state.twoStaves && room / 148 >= 0.62, H = staffBox(notes, grand, names).vh;
+  const grand = state.twoStaves && el.id !== 'mini' && room / 148 >= 0.62, H = staffBox(notes, grand, names).vh;
   const cw = el.clientWidth || 600, sc = Math.min(2.6, Math.max(pan ? 0.4 : 0.6, Math.min(cw / 380, pan ? Infinity : innerHeight * 0.3 / H, room / H))), vw = cw / sc;
   const dx = Math.max(32, Math.min(150, (vw - 62) / notes.length));
   el.innerHTML = staffSVG(notes, cur, done, dx, vw, sc, names, reveal, grand);

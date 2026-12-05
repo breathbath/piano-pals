@@ -10,7 +10,7 @@ import { BOTTOM_LINE, isBass, mountStaff, stavesListeners } from '../staff';
 import { HIGH, LOW, diatonic, isBlack, isSharp, noteName } from '../music';
 import { persist, recordResult, state } from '../state';
 import type { Concert } from '../types';
-import { applyKb, autoAdvance, enterForNext, finishButtons, ibtn, panel, setView } from '../ui';
+import { applyKb, autoAdvance, enterForNext, finishButtons, ibtn, ICON, panel, setView } from '../ui';
 
 interface Ev { m: number; t: number; d: number; st: number; played?: boolean; sounded?: boolean }
 
@@ -64,7 +64,7 @@ export function runConcert(song: Concert) {
       const t = performance.now() / 1000;
       if (!paused) { paused = true; pauseAt = t; state.ignore = true; }
       else { t0 += t - pauseAt + 2 * beat; paused = false; state.ignore = false; }
-      const b = document.getElementById('pause'); if (b) { b.textContent = paused ? '▶️' : '⏸️'; b.title = b.ariaLabel = paused ? 'Resume' : 'Pause'; }
+      const b = document.getElementById('pause'); if (b) { b.innerHTML = paused ? ICON.play : ICON.pause; b.title = b.ariaLabel = paused ? 'Resume' : 'Pause'; }
     };
     const onKey = (e: KeyboardEvent) => { if (e.code === 'Space') { e.preventDefault(); togglePause(); } };
     if (!preview) { inMenu = false; onResult = false; addEventListener('keydown', onKey); state.cleanup = () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); removeEventListener('keydown', onKey); stavesListeners.delete(onStaves); }; }
@@ -73,7 +73,7 @@ export function runConcert(song: Concert) {
     state.ignore = demo; setTargets([]);
     const a = preview ? null : audio();
     if (!preview) {
-    panel(`<div class="side">${demo ? '' : ibtn('pause', '⏸️', 'Pause') + ibtn('restart', '🔁', 'Restart')}${ibtn('stop', '⏹️', 'Stop')}${speedControl()}<span class="stat">${demo ? 'Listen…' : `<span class="score" id="score">⭐ 0/${notes.length}</span>`}</span></div>`);
+    panel(`<div class="side">${demo ? '' : ibtn('pause', ICON.pause, 'Pause') + ibtn('restart', ICON.restart, 'Restart')}${ibtn('stop', ICON.stop, 'Stop')}${speedControl()}<span class="stat">${demo ? 'Listen…' : `<span class="score" id="score">⭐ 0/${notes.length}</span>`}</span></div>`);
     if (state.concertView !== 'staff') $('#panel').insertAdjacentHTML('beforeend', '<div class="mini" id="mini" aria-label="The next notes"></div>'); // falling notes: the next notes are still shown on a small staff
     $('#stop').onclick = () => { done = true; removeEventListener('keydown', onKey); state.ignore = false; menu(); };
     bindSpeed(() => { // speed change while playing: the notes' times are rescaled, the song position stays where it is
@@ -97,11 +97,11 @@ export function runConcert(song: Concert) {
 
     const frame = () => {
       if (done) return;
-      const now = clock(), { W, H } = geo;
+      const now = clock() - (preview ? 1.3 : 0), { W, H } = geo; // the still preview shows the tune waiting to the right of the line, not already on it
       ctx.clearRect(0, 0, W, H);
       const staffMode = state.concertView === 'staff', soon: number[] = [];
       const two = state.concertView === 'staff' && state.twoStaves; // sheet music as a grand staff (treble above bass) so the second hand fits later; the setting can switch it to one staff for more room
-      const stv = state.concertView === 'staff', gap = Math.min(H / (two ? 15 : stv ? 9.4 : 10), stv ? 24 : 22), ybT = two ? gap * 6.2 : stv ? gap * 6.4 : H * 0.68, ybB = ybT + gap * 6.6, yb = bass && two ? ybB : ybT, hitX = Math.max(gap * 9.5, W * 0.22), sx = W / 5 * state.speed, clefW = gap * 6;
+      const stv = state.concertView === 'staff', gap = Math.min(H / (two ? 15 : stv ? 9.4 : 10), stv ? 24 : 22), ybT = two ? gap * 6.2 : stv ? gap * 6.4 : H * 0.68, ybB = ybT + gap * 6.6, yb = bass && two ? ybB : ybT, hitX = Math.max(gap * 7.2, W * 0.13), sx = W / 5 * state.speed, clefW = gap * 6;
       const yP = (p: number) => yb - p * gap / 2;
       const staffLines = (x1: number, x2: number) => { ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2; for (const y0 of two ? [ybT, ybB] : [yb]) for (let p = 0; p <= 8; p += 2) { ctx.beginPath(); ctx.moveTo(x1, y0 - p * gap / 2); ctx.lineTo(x2, y0 - p * gap / 2); ctx.stroke(); } };
       if (staffMode) { ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, W, H); staffLines(0, W); }

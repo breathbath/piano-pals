@@ -50,6 +50,13 @@ export function toast(message: string, ms = 4500) {
 }
 
 /** Icon-only round button (the label is the tooltip and the screen-reader name). */
+/** Line icons for the round control buttons (emoji glyphs were yellow-on-yellow and unreadable). */
+const svg = (d: string) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+export const ICON = {
+  pause: svg('<path d="M8 5v14M16 5v14"/>'), play: svg('<path d="M7 4.5v15l12-7.5z"/>'), stop: svg('<rect x="6" y="6" width="12" height="12" rx="1.5"/>'),
+  restart: svg('<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/>'), next: svg('<path d="M5 5l9 7-9 7z"/><path d="M18 5v14"/>'),
+  map: svg('<path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'),
+};
 export const ibtn = (id: string, icon: string, label: string, primary = false) =>
   `<button id="${id}" class="ibtn${primary ? '' : ' alt'}" title="${label}" aria-label="${label}">${icon}</button>`;
 /** One row: control buttons on the left, text (score / result) on the right. */
@@ -58,8 +65,8 @@ export const ctlBar = (buttons: string, stat: string) => `<div class="ctlbar"><d
 export function finishButtons(item?: Item) {
   const sk = item && skillOf(item), nxt = item && sk ? sk.items[sk.items.indexOf(item) + 1] : undefined;
   const label = nxt ? `Next: ${nxt.title.replace(/^Lesson \d+: /, '')}` : 'Back to the skill';
-  const big = item ? `<button id="nextItem" class="nextbig" title="Next (Enter)">${escapeHtml(label)} ▶</button>` : ibtn('nextItem', '⏭️', 'Next', true);
-  return big + ibtn('again', '🔁', 'Again') + ibtn('skill', '🗺️', 'Skill map');
+  const big = item ? `<button id="nextItem" class="nextbig" title="Next (Enter)">${escapeHtml(label)} ▶</button>` : ibtn('nextItem', ICON.next, 'Next', true);
+  return big + ibtn('again', ICON.restart, 'Again') + ibtn('skill', ICON.map, 'Skill map');
 }
 /** Enter = Next on a finish screen (removed when the view changes). */
 export function enterForNext(go: () => void) {
@@ -73,7 +80,7 @@ export function autoAdvance(go: () => void, seconds = 5) {
   const next = document.getElementById('nextItem'); if (!next) return;
   const html = next.innerHTML, title = next.title, label = next.getAttribute('aria-label'), orig = next.onclick;
   next.classList.add('autonext'); next.title = 'Stay here (pause the automatic next)'; next.setAttribute('aria-label', 'Stay here');
-  next.innerHTML = `⏸<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" pathLength="100" style="animation-duration:${seconds}s"/></svg>`;
+  next.innerHTML = `${ICON.pause}<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" pathLength="100" style="animation-duration:${seconds}s"/></svg>`;
   next.onclick = () => stop(true);
   const timer = window.setTimeout(() => { stop(false); go(); }, seconds * 1000);
   const onAct = (e: Event) => { if (!(e.target instanceof Element) || !e.target.closest('#nextItem')) stop(true); };
