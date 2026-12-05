@@ -146,8 +146,8 @@ export function runConcert(song: Concert) {
       }
       if (staffMode) { // clef area hides notes that already passed; then the "play now" line
         ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, clefW, H); staffLines(0, clefW);
-        ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.font = `${gap * 5.4}px 'Noto Music','Apple Symbols','Segoe UI Symbol',serif`;
-        if (two) { ctx.fillText('\u{1D11E}', 4, ybT + gap * 0.7); ctx.fillText('\u{1D122}', 6, ybB - gap * 1.0); } else if (bass) ctx.fillText('\u{1D122}', 6, yb - gap * 1.0); else ctx.fillText('\u{1D11E}', 4, yb + gap * 0.7);
+        ctx.fillStyle = '#2222222e'; ctx.textAlign = 'left'; ctx.font = `${gap * 4}px 'Noto Music','Apple Symbols','Segoe UI Symbol',serif`;
+        if (two) { ctx.fillText('\u{1D11E}', 6, ybT - gap * 0.7); ctx.fillText('\u{1D122}', 8, ybB - gap * 0.8); } else if (bass) ctx.fillText('\u{1D122}', 8, yb - gap * 0.8); else ctx.fillText('\u{1D11E}', 6, yb - gap * 0.7);
         ctx.fillStyle = '#ffd23faa'; ctx.fillRect(hitX - 2, 0, 4, H);
       } else { // "play now" line: a note is played when it touches this line (right above the keys)
         const gl = ctx.createLinearGradient(0, H - 34, 0, H); gl.addColorStop(0, '#ffd23f00'); gl.addColorStop(1, '#ffd23f55');

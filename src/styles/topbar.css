@@ -37,7 +37,7 @@ body:not([data-view=home]) #panel:has(.ctlbar){padding-top:0;padding-bottom:4px}
 
 /* landscape phones: every pixel of height goes to the notes, so the top bar and the control row get slimmer */
 @media (max-height:460px), (orientation:landscape) and (pointer:coarse) and (max-height:620px){
-  header{height:38px;padding:3px 10px;gap:8px}
+  header{height:42px;padding:6px 10px;gap:8px}
   header h1{font-size:18px}
   .logo-mark{width:30px;height:30px;border-radius:10px}
   #actions button,#handBtn,#lblBtn,#gearBtn{height:30px;padding:0 10px;font-size:14px;border-radius:11px;gap:4px}
