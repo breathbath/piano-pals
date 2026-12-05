@@ -37,7 +37,7 @@ body[data-view=concert] #panel{flex:none;max-height:34%}
 #hand{position:absolute;left:0;right:0;top:0;height:100%;pointer-events:none;z-index:5}
 #hand .fon{filter:drop-shadow(0 0 6px #ffd23f)}
 
-@media (max-height:460px){
+@media (max-height:460px), (orientation:landscape) and (pointer:coarse) and (max-height:620px){
   #panel{padding:2px 16px 6px}
   #panel h2{font-size:20px;margin:0 0 2px}
   #panel p{margin:2px 0;font-size:15px}

@@ -36,7 +36,7 @@ body:not([data-view=home]) #panel:has(.ctlbar){padding-top:0;padding-bottom:4px}
 .nextbig{padding:0 18px;height:40px;border-radius:12px;font:800 15px var(--head);white-space:nowrap;max-width:min(52vw,420px);overflow:hidden;text-overflow:ellipsis}
 
 /* landscape phones: every pixel of height goes to the notes, so the top bar and the control row get slimmer */
-@media (max-height:460px){
+@media (max-height:460px), (orientation:landscape) and (pointer:coarse) and (max-height:620px){
   header{height:38px;padding:3px 10px;gap:8px}
   header h1{font-size:18px}
   .logo-mark{width:30px;height:30px;border-radius:10px}
