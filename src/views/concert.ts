@@ -6,7 +6,7 @@ import { sameNote } from '../input';
 import { flash, keyEls, setTargets } from '../keyboard';
 import { nav } from '../nav';
 import { bindSpeed, speedControl } from '../speed';
-import { BOTTOM_LINE, isBass, mountStaff } from '../staff';
+import { BOTTOM_LINE, isBass, mountStaff, stavesListeners } from '../staff';
 import { HIGH, LOW, diatonic, isBlack, isSharp, noteName } from '../music';
 import { persist, recordResult, state } from '../state';
 import type { Concert } from '../types';
@@ -20,15 +20,18 @@ export function runConcert(song: Concert) {
   const cv = $<HTMLCanvasElement>('#fall'), ctx = cv.getContext('2d')!;
   setView('concert', 'Concert: ' + song.title);
 
+  let inMenu = false, onResult = false; // the second-staff button in the top bar redraws the preview in the menu and on the result screen
+  const onStaves = () => { if (inMenu) menu(); else if (onResult) start(false, true); };
+  stavesListeners.add(onStaves);
   const menu = () => {
+    inMenu = true; onResult = false;
     cancelAnimationFrame(raf); state.handler = null; state.ignore = false; setTargets([]); ctx.clearRect(0, 0, cv.width, cv.height); applyKb();
     // every control lives in the top bar (the panel stays empty), so the stage never changes size between menu, play and result
     panel(`<div class="side">${speedControl()}
-        <button class="${state.concertView !== 'staff' ? 'sel' : 'alt'}" data-v="drops">💧 Falling notes</button><button class="${state.concertView === 'staff' ? 'sel' : 'alt'}" data-v="staff">🎼 Sheet music</button>${state.concertView === 'staff' ? `<button class="${state.twoStaves ? 'sel' : 'alt'}" id="two" title="Show a second staff (bass) under the first">🎼🎼 2 staves</button>` : ''}
+        <button class="${state.concertView !== 'staff' ? 'sel' : 'alt'}" data-v="drops">💧 Falling notes</button><button class="${state.concertView === 'staff' ? 'sel' : 'alt'}" data-v="staff">🎼 Sheet music</button>
         <button id="demo" class="alt">👂 Listen</button><button id="play">▶ Play</button></div>`);
     bindSpeed();
     document.querySelectorAll<HTMLElement>('#actions [data-v]').forEach((b) => (b.onclick = () => { state.concertView = b.dataset.v as 'drops' | 'staff'; persist(); menu(); }));
-    const two = document.getElementById('two'); if (two) two.onclick = () => { state.twoStaves = !state.twoStaves; persist(); menu(); };
     if (state.concertView === 'staff') start(false, true); // the sheet music is shown already in the menu
     $('#play').onclick = () => start(false); $('#demo').onclick = () => start(true);
   };
@@ -41,7 +44,7 @@ export function runConcert(song: Concert) {
     for (const m in keyEls) { const r = keyEls[m].getBoundingClientRect(); geo.keys[+m] = { x: r.left - o, w: r.width }; }
   };
   addEventListener('resize', resize);
-  state.cleanup = () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); };
+  state.cleanup = () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); stavesListeners.delete(onStaves); };
 
   function start(demo: boolean, preview = false) { // preview: draw one still frame of the song for the menu, nothing else
     resize();
@@ -64,7 +67,7 @@ export function runConcert(song: Concert) {
       const b = document.getElementById('pause'); if (b) { b.textContent = paused ? '▶️' : '⏸️'; b.title = b.ariaLabel = paused ? 'Resume' : 'Pause'; }
     };
     const onKey = (e: KeyboardEvent) => { if (e.code === 'Space') { e.preventDefault(); togglePause(); } };
-    if (!preview) { addEventListener('keydown', onKey); state.cleanup = () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); removeEventListener('keydown', onKey); }; }
+    if (!preview) { inMenu = false; onResult = false; addEventListener('keydown', onKey); state.cleanup = () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); removeEventListener('keydown', onKey); stavesListeners.delete(onStaves); }; }
     let pps = geo.H / 3 * state.speed; // falling speed follows the tempo: a faster setting also shortens the wait for notes to arrive
     let shownHits = 0, hits = 0, msg = '', msgT = 0, done = false;
     state.ignore = demo; setTargets([]);
@@ -180,7 +183,7 @@ export function runConcert(song: Concert) {
       const pct = Math.round((hits / notes.length) * 100), st = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
       recordResult(song.id, st);
       panel(`<div class="side">${finishButtons(song)}<span class="stat" title="${hits} of ${notes.length} notes on time"><span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span> ${pct}%</span></div>`);
-      if (state.concertView === 'staff') start(false, true); // the song stays on the staff on the result screen
+      onResult = true; if (state.concertView === 'staff') start(false, true); // the song stays on the staff on the result screen
       $('#nextItem').onclick = () => nav.next(song); $('#again').onclick = restart; enterForNext(() => nav.next(song)); autoAdvance(() => nav.next(song));
       $('#skill').onclick = () => (song.unit ? nav.openSkill(song.unit.id) : nav.home());
     }

@@ -13,6 +13,7 @@ import { startSavedInput, noteOn, updateBadge } from './input';
 import { addKeyHints, bindKeyboardInput, buildKeyboard } from './keyboard';
 import { nav } from './nav';
 import { persist, state } from './state';
+import { remountStaves } from './staff';
 import { importFromLocation } from './sync';
 import { toast } from './ui';
 import { bindHome, goHome, openSkill, renderHome } from './views/home';
@@ -35,6 +36,8 @@ if (!document.getElementById('handBtn')) {
 }
 $('#lblBtn').onclick = () => { state.labels = !state.labels; persist(); $('#kb').classList.toggle('nolabels', !state.labels); $('#lblBtn').classList.toggle('sel', state.labels); };
 $('#lblBtn').classList.toggle('sel', state.labels);
+$('#stavesBtn').onclick = () => { state.twoStaves = !state.twoStaves; persist(); $('#stavesBtn').classList.toggle('sel', state.twoStaves); remountStaves(); };
+$('#stavesBtn').classList.toggle('sel', state.twoStaves);
 $('#handBtn').onclick = () => { state.hands = !state.hands; persist(); $('#handBtn').classList.toggle('sel', state.hands); applyHand(); };
 $('#handBtn').classList.toggle('sel', state.hands);
 document.addEventListener('pointerdown', () => audio(), { once: true }); // unlock audio on the first tap

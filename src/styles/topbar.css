@@ -81,3 +81,9 @@ body[data-view=home] #info{display:none}
 .autonext .ring{position:absolute;inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px);pointer-events:none}
 .autonext .ring circle{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;stroke-dasharray:100;stroke-dashoffset:0;animation:ringrun linear forwards}
 @keyframes ringrun{to{stroke-dashoffset:100}}
+
+/* the second-staff button: in lessons and concerts (the home page has it in the settings) */
+body[data-view=home] #stavesBtn{display:none}
+#stavesBtn{background:var(--soft);color:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
+#stavesBtn.sel{background:var(--mint);color:var(--navy);box-shadow:none}
+#stavesBtn,#lblBtn,#handBtn{height:40px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center}

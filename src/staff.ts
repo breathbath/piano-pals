@@ -33,7 +33,12 @@ export function staffSVG(notes: number[], cur = -1, done = 0, dx = 30, Wmin = 0,
 }
 
 /** Fill the full width: scale the drawing up and spread the notes out; very long songs scroll sideways. `reveal` = how many notes to draw (default all). */
+const mounts = new Map<HTMLElement, [number[], number, number, boolean, number]>();
+/** Redraw every staff that is on the page (the second-staff setting changed). */
+export function remountStaves() { mounts.forEach((a, el) => { if (el.isConnected) mountStaff(el, ...a); else mounts.delete(el); }); stavesListeners.forEach((f) => f()); }
+export const stavesListeners = new Set<() => void>();
 export function mountStaff(el: HTMLElement, notes: number[], cur: number, done: number, names = true, reveal = Infinity) {
+  mounts.set(el, [notes, cur, done, names, reveal]);
   const pan = el.id === 'staff' ? document.getElementById('panel') : null;
   // the lesson staff must fit into what is left of the panel (below the text), otherwise the lower staff is cut off.
   // If the grand staff would have to be drawn too small to read, this staff falls back to one staff.
