@@ -2,7 +2,7 @@
 import { basicBeep, tone } from '../audio';
 import { allItems, content, findItem, findSkill } from '../content';
 import { $, escapeHtml } from '../dom';
-import { input, setInput, updateBadge } from '../input';
+import { input, midiReport, setInput, updateBadge } from '../input';
 import { nav } from '../nav';
 import { KIND_ICON, KIND_LABEL, byKind, firstUnfinishedSkill, progressOf, skillProgress } from '../progress';
 import { isSeen, persist, state } from '../state';
@@ -39,7 +39,7 @@ export function renderHome() {
       <div class="settings">
         <section class="card wide">${head('🎹', 'How will you play?')}
           <div class="opts">${opt('midi', '🎹', 'Keyboard', 'USB / MIDI')}${opt('mic', '🎤', 'Real piano', 'microphone')}${opt('screen', '👆', 'Screen keys', 'tap or type')}</div>
-          <p class="hint">${status}</p></section>
+          <p class="hint">${status}</p>${state.input === 'midi' ? `<pre class="midilog">${escapeHtml(midiReport())}</pre><div class="btns"><button class="alt" id="mlog">↻ Refresh log</button></div>` : ''}</section>
         <section class="card">${head('🔊', 'Sound')}
           <div class="btns"><button class="alt" id="testsnd">🔊 Test sound</button><button class="alt" id="testsnd2">🔔 Basic beep</button></div>
           ${state.input === 'midi' ? sw('msnd', 'Play sound on this device', state.midiSound) : '<p class="hint">With a MIDI keyboard you can also play its sound here.</p>'}</section>
@@ -137,6 +137,7 @@ export function bindHome() {
     if (b.id === 'two') { state.twoStaves = !state.twoStaves; persist(); return renderHome(); }
     if (b.id === 'kbd') { state.showKb = !state.showKb; persist(); return renderHome(); }
     if (b.id === 'lbl') { state.labels = !state.labels; persist(); return renderHome(); }
+    if (b.id === 'mlog') return renderHome();
     if (b.id === 'msnd') { state.midiSound = !state.midiSound; persist(); return renderHome(); }
     if (b.id === 'savepic') return savePicture();
     if (b.id === 'copylink') return void navigator.clipboard.writeText(currentLink).then(() => toast('Link copied'), () => toast('Could not copy: select the link by hand'));

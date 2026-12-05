@@ -24,22 +24,43 @@ export function noteOn(m: number, source: NoteSource) {
 export const sameNote = (a: number, b: number) => a === b || (state.input === 'mic' && a % 12 === b % 12);
 
 /* ---------- MIDI ---------- */
+// Chrome stops delivering MIDI messages when the MIDIAccess object is garbage collected, so it lives in a module variable.
+// The inputs are re-hooked on a timer and whenever the page comes back, and everything that happens is kept in a small log (Settings shows it).
+let midiAccess: MIDIAccess | null = null;
+const midiLog: string[] = [];
+let lastMidiAt = 0, midiMsgs = 0;
+const logMidi = (t: string) => { midiLog.push(`${new Date().toLocaleTimeString()}  ${t}`); if (midiLog.length > 40) midiLog.shift(); };
+export const midiReport = () => `${midiAccess ? 'MIDI access: open' : 'MIDI access: none'} · messages: ${midiMsgs} · last: ${lastMidiAt ? Math.round((Date.now() - lastMidiAt) / 1000) + 's ago' : 'never'}\n${midiLog.slice(-14).join('\n') || '(no events yet)'}`;
+function hookMidi() {
+  if (!midiAccess) return;
+  let n = 0;
+  midiAccess.inputs.forEach((inp) => {
+    n++;
+    if (inp.onmidimessage !== onMidi) { inp.onmidimessage = onMidi; logMidi(`hooked ${inp.name} (${inp.state}/${inp.connection})`); }
+    if (inp.connection === 'closed' && inp.state === 'connected') void inp.open().then(() => logMidi(`reopened ${inp.name}`)).catch((e) => logMidi(`reopen failed: ${e}`));
+  });
+  if (n !== input.midiCount) { input.midiCount = n; updateBadge(); if (document.body.dataset.view === 'home') nav.renderHome(); }
+}
 async function initMidi() {
   input.midiErr = '';
   try {
     if (!navigator.requestMIDIAccess) throw new Error('This browser has no Web MIDI');
-    const acc = await navigator.requestMIDIAccess();
-    const hook = () => {
-      input.midiCount = 0;
-      acc.inputs.forEach((inp) => { inp.onmidimessage = onMidi; input.midiCount++; });
-      updateBadge(); if (document.body.dataset.view === 'home') nav.renderHome();
-    };
-    acc.onstatechange = hook; hook();
-  } catch (e) { input.midiErr = (e as Error).message; updateBadge(); nav.renderHome(); }
+    if (!midiAccess) {
+      midiAccess = await navigator.requestMIDIAccess();
+      logMidi('MIDI access granted');
+      midiAccess.onstatechange = (e) => { const p = e.port; logMidi(`port ${p?.name}: ${p?.state}/${p?.connection}`); hookMidi(); };
+      setInterval(hookMidi, 2000);
+      addEventListener('visibilitychange', () => { logMidi(`page ${document.visibilityState}`); if (document.visibilityState === 'visible') hookMidi(); });
+      addEventListener('focus', hookMidi);
+    }
+    hookMidi();
+  } catch (e) { input.midiErr = (e as Error).message; logMidi(`error: ${input.midiErr}`); updateBadge(); nav.renderHome(); }
 }
 function onMidi(e: MIDIMessageEvent) {
   const d = e.data; if (!d) return;
   const [st, n, v] = d;
+  lastMidiAt = Date.now(); midiMsgs++;
+  if (st !== 0xf8 && st !== 0xfe) logMidi([...d].map((b) => b.toString(16).padStart(2, '0')).join(' ')); // ignore clock / active-sensing noise in the log
   if ((st & 0xf0) === 0x90 && v > 0) noteOn(n, 'midi');
 }
 
