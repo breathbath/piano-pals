@@ -91,7 +91,7 @@ export function runConcert(song: Concert) {
       ctx.clearRect(0, 0, W, H);
       const staffMode = state.concertView === 'staff', soon: number[] = [];
       const staffMode0 = state.concertView === 'staff'; // sheet music is laid out as a grand staff (treble above bass) so the second hand will fit later; today the song uses one of the two
-      const gap = Math.min(H / (staffMode0 ? 18 : 10), 22), ybT = staffMode0 ? gap * 7.5 : H * 0.68, ybB = ybT + gap * 8, yb = bass && staffMode0 ? ybB : ybT, hitX = Math.max(gap * 9.5, W * 0.22), sx = W / 5 * state.speed, clefW = gap * 6;
+      const gap = Math.min(H / (staffMode0 ? 16.5 : 10), 22), ybT = staffMode0 ? gap * 6.4 : H * 0.68, ybB = ybT + gap * 7.6, yb = bass && staffMode0 ? ybB : ybT, hitX = Math.max(gap * 9.5, W * 0.22), sx = W / 5 * state.speed, clefW = gap * 6;
       const yP = (p: number) => yb - p * gap / 2;
       const staffLines = (x1: number, x2: number) => { ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2; for (const y0 of [ybT, ybB]) for (let p = 0; p <= 8; p += 2) { ctx.beginPath(); ctx.moveTo(x1, y0 - p * gap / 2); ctx.lineTo(x2, y0 - p * gap / 2); ctx.stroke(); } };
       if (staffMode) { ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, W, H); staffLines(0, W); }

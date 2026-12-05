@@ -19,7 +19,11 @@
 .flag{position:absolute;transform:translate(-50%,-26px);font-size:40px;display:flex;flex-direction:column;align-items:center;line-height:1}
 .flag small{font:800 12px var(--head);background:#ff6b8a;color:#fff;padding:2px 9px;border-radius:99px;margin-top:2px}
 .trail::-webkit-scrollbar{display:none}
-#panel:has(.trail){display:flex;flex-direction:column;justify-content:center}
+#panel:has(.trail){display:flex;flex-direction:column}
+/* flex:none: on a short (landscape phone) screen the path must keep its height and the panel scrolls, instead of the path being squeezed and clipped. Auto margins centre it only when there is spare room. */
+#panel:has(.trail)>*{flex:none}
+#panel:has(.trail)>:first-child{margin-top:auto}
+#panel:has(.trail)>:last-child{margin-bottom:auto}
 
 .unit{position:absolute;top:2px;height:34px;box-sizing:border-box;border-radius:14px;background:linear-gradient(165deg,var(--c1),var(--c2));box-shadow:0 4px 0 var(--c3),inset 0 0 0 2px #ffffff55;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;font:800 14px var(--head);white-space:nowrap;overflow:hidden}
 .unit b{background:#0003;border-radius:99px;padding:2px 9px;font-size:12px}
