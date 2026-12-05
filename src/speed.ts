@@ -1,7 +1,7 @@
 // Playback speed: one analog slider for concerts (tempo + how fast notes fall) and for the "Listen" demos. Saved, so it is remembered.
 import { persist, state } from './state';
 
-export const SPEED_MIN = 0.4, SPEED_MAX = 1.5, SPEED_STEP = 0.05;
+export const SPEED_MIN = 0.4, SPEED_MAX = 1, SPEED_STEP = 0.05;
 export const clampSpeed = (v: number) => Math.min(SPEED_MAX, Math.max(SPEED_MIN, Math.round(v / SPEED_STEP) * SPEED_STEP));
 export const speedLabel = () => `${Math.round(state.speed * 100)}%`;
 

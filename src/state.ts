@@ -24,7 +24,7 @@ export const state = {
   labels: raw.labels ?? true,
   twoStaves: raw.twoStaves ?? true, // concert sheet music: a second (bass) staff under the first, for the two-hand pieces to come
   earHints: raw.earHints ?? true, // ear exercises: show the tune on the staff
-  speed: raw.speed !== undefined && raw.speed > 0 && raw.speed <= 1.5 ? raw.speed : 1, // playback speed for concerts and demos: 100% = the song's own bpm (a stale 200% from before is reset)
+  speed: raw.speed !== undefined && raw.speed > 0 && raw.speed <= 1 ? raw.speed : 1, // playback speed for concerts and demos: 100% = the song's own bpm (anything above 100% is reset)
   stars: raw.stars || ({} as Record<string, number>),
   seen: raw.seen || ({} as Record<string, boolean>),
   doneAt: raw.doneAt || ({} as Record<string, number>),
