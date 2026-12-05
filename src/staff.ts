@@ -1,6 +1,7 @@
 import { flash } from './keyboard';
 // Staff drawing (SVG string) for lessons. Same look as the concert staff: a faint small clef, and a grand staff (treble above bass) when the "second staff" setting is on.
-import { diatonic, isSharp, noteLabel } from './music';
+import { diatonic, noteLabel } from './music';
+import { clefPrims, linesPrims, notePrims, toSVG, type Prim } from './staffdraw';
 import { state } from './state';
 
 /** A tune entirely below middle C is drawn on the bass clef (left hand). */
@@ -22,27 +23,15 @@ export function staffBox(notes: number[], two: boolean, names = true): { vy: num
 
 /** notes: midi list; cur = index of the note to play now (-1 none); done = how many are already played; names = print note names under the notes */
 export function staffSVG(notes: number[], cur = -1, done = 0, dx = 30, Wmin = 0, scale = 1, names = true, reveal = Infinity, grand = state.twoStaves): string {
-  const two = grand, yT = two ? 62 : 80, yB = two ? yT + 66 : 80, half = 5, x0 = 52, box = staffBox(notes, two, names), H = box.vh, W = Math.max(x0 + dx * notes.length + 10, Wmin), pad = Math.max(0, (W - x0 - 10 - dx * notes.length) / 2);
+  const two = grand, gap = 10, yT = two ? 62 : 80, yB = two ? yT + 66 : 80, x0 = 52, box = staffBox(notes, two, names), H = box.vh, W = Math.max(x0 + dx * notes.length + 10, Wmin), pad = Math.max(0, (W - x0 - 10 - dx * notes.length) / 2);
   const bass = isBass(notes), bottom = bass ? BOTTOM_LINE.bass : BOTTOM_LINE.treble, base = bass && two ? yB : yT; // the tune sits on the bass staff (left hand) or the treble staff
-  const y = (p: number) => base - p * half;
-  let g = '';
-  const clef = (c: string, x: number, yy: number) => `<text x="${x}" y="${yy}" font-size="40" fill="#2222222e" font-family="'Noto Music','Apple Symbols','Segoe UI Symbol',serif">${c}</text>`;
-  for (const b of two ? [yT, yB] : [base]) for (let p = 0; p <= 8; p += 2) g += `<line x1="4" x2="${W - 4}" y1="${b - p * half}" y2="${b - p * half}" stroke="#333" stroke-width="1.2"/>`;
-  if (two) g += clef('\u{1D11E}', 6, yT - 7) + clef('\u{1D122}', 8, yB - 8);
-  else g += bass ? clef('\u{1D122}', 8, base - 8) : clef('\u{1D11E}', 6, base - 7);
+  const prims: Prim[] = [...linesPrims(4, W - 4, two ? [yT, yB] : [base], gap), ...clefPrims(two ? { treble: yT, bass: yB } : bass ? { bass: base } : { treble: base }, gap)];
   notes.forEach((m, k) => {
     if (k >= reveal) return; // not heard yet: its place stays empty
-    const p = diatonic(m) - bottom, x = x0 + pad + dx * k + dx / 2; // 30 = E4, the bottom line
     const col = k < done ? '#2fa56c' : k === cur ? '#e6a800' : '#222';
-    for (let q = -2; q >= p; q -= 2) g += `<line x1="${x - 11}" x2="${x + 11}" y1="${y(q)}" y2="${y(q)}" stroke="#333" stroke-width="1.2"/>`;
-    for (let q = 10; q <= p; q += 2) g += `<line x1="${x - 11}" x2="${x + 11}" y1="${y(q)}" y2="${y(q)}" stroke="#333" stroke-width="1.2"/>`;
-    if (k === cur) g += `<circle cx="${x}" cy="${y(p)}" r="12" fill="#ffd23f55"/>`;
-    g += `<ellipse data-m="${m}" cx="${x}" cy="${y(p)}" rx="7.5" ry="5.2" transform="rotate(-20 ${x} ${y(p)})" fill="${col}"/>`;
-    g += p >= 4 ? `<line x1="${x - 7}" x2="${x - 7}" y1="${y(p)}" y2="${y(p) + 30}" stroke="${col}" stroke-width="1.6"/>`
-                : `<line x1="${x + 7}" x2="${x + 7}" y1="${y(p)}" y2="${y(p) - 30}" stroke="${col}" stroke-width="1.6"/>`;
-    if (isSharp(m)) g += `<text x="${x - 20}" y="${y(p) + 5}" font-size="16" fill="${col}">♯</text>`;
-    if (names) g += `<text x="${x}" y="${box.vy + box.vh - 4}" font-size="12" text-anchor="middle" font-weight="700" fill="${col}">${noteLabel(m)}</text>`;
+    prims.push(...notePrims({ m, x: x0 + pad + dx * k + dx / 2, base, bottom, gap, col, glow: k === cur, label: names ? { y: box.vy + box.vh - 4, s: noteLabel(m) } : undefined }));
   });
+  const g = toSVG(prims);
   return `<svg width="${W * scale}" height="${H * scale}" viewBox="0 ${box.vy} ${W} ${H}">${g}</svg>`;
 }
 
@@ -71,7 +60,7 @@ export function markStaff(ok: boolean, target?: number) {
   const cur = els.find((e) => e.getAttribute('fill') === '#e6a800') ?? (target !== undefined ? els.find((e) => e.getAttribute('data-m') === String(target) && e.getAttribute('fill') === '#222') : undefined) ?? (els.length === 1 ? els[0] : undefined);
   if (!cur) return;
   const was = cur.getAttribute('fill') ?? '#222', col = ok ? '#2fa56c' : '#e0443e';
-  const stems = [...document.querySelectorAll<SVGElement>('#staff line[stroke-width="1.6"]')].filter((l) => l.getAttribute('stroke') === was && Math.abs(+(l.getAttribute('x1') ?? 0) - +(cur.getAttribute('cx') ?? 0)) < 9);
+  const stems = [...document.querySelectorAll<SVGElement>('#staff .stem')].filter((l) => l.getAttribute('stroke') === was && Math.abs(+(l.getAttribute('x1') ?? l.getAttribute('d')?.slice(1).split(' ')[0] ?? 0) - +(cur.getAttribute('cx') ?? 0)) < 9);
   const paint = (c: string) => { cur.setAttribute('fill', c); stems.forEach((l) => l.setAttribute('stroke', c)); };
   paint(col);
   if (!ok) setTimeout(() => { if (cur.isConnected && cur.getAttribute('fill') === col) paint(was); }, 500);

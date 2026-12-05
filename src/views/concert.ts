@@ -6,8 +6,9 @@ import { sameNote } from '../input';
 import { flash, keyEls, setTargets } from '../keyboard';
 import { nav } from '../nav';
 import { bindSpeed, speedControl } from '../speed';
+import { drawCanvas, clefPrims, linesPrims, notePrims, PAPER } from '../staffdraw';
 import { BOTTOM_LINE, isBass, mountStaff, stavesListeners } from '../staff';
-import { HIGH, LOW, diatonic, isBlack, isSharp, noteName } from '../music';
+import { HIGH, LOW, isBlack, noteName } from '../music';
 import { persist, recordResult, state } from '../state';
 import type { Concert } from '../types';
 import { applyKb, autoAdvance, enterForNext, finishButtons, ibtn, ICON, panel, setView } from '../ui';
@@ -113,8 +114,7 @@ export function runConcert(song: Concert) {
       const staffMode = state.concertView === 'staff', soon: number[] = [];
       const two = state.concertView === 'staff' && state.twoStaves; // sheet music as a grand staff (treble above bass) so the second hand fits later; the setting can switch it to one staff for more room
       const stv = state.concertView === 'staff', gap = Math.min(H / (two ? 15 : stv ? 9.4 : 10), stv ? 24 : 22), ybT = two ? gap * 6.2 : stv ? gap * 6.4 : H * 0.68, ybB = ybT + gap * 6.6, yb = bass && two ? ybB : ybT, hitX = Math.max(gap * 7.2, W * 0.13), sx = W / 5 * state.speed, clefW = gap * 6;
-      const yP = (p: number) => yb - p * gap / 2;
-      const staffLines = (x1: number, x2: number) => { ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2; for (const y0 of two ? [ybT, ybB] : [yb]) for (let p = 0; p <= 8; p += 2) { ctx.beginPath(); ctx.moveTo(x1, y0 - p * gap / 2); ctx.lineTo(x2, y0 - p * gap / 2); ctx.stroke(); } };
+      const staffLines = (x1: number, x2: number) => drawCanvas(ctx, linesPrims(x1, x2, two ? [ybT, ybB] : [yb], gap));
       if (staffMode) { ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, W, H); staffLines(0, W); }
       else { ctx.fillStyle = '#ffffff10'; for (let m = LOW; m <= HIGH; m++) if (!isBlack(m) && geo.keys[m]) ctx.fillRect(geo.keys[m].x, 0, 1, H); }
       while (lo < notes.length && notes[lo].t + notes[lo].d < now - 8) lo++; // 8 s margin: a resume goes back two beats
@@ -129,26 +129,9 @@ export function runConcert(song: Concert) {
         if (!n.st && n.t - now < 1 && n.t - now > -win) soon.push(n.m);
         if (staffMode) {
           const x = hitX + (n.t - now) * sx; if (x < -30 || x > W + 30) continue;
-          const p = diatonic(n.m) - bottom, y = yP(p), col = n.st === 1 ? '#2fa56c' : n.st === 2 ? '#bbb' : n === badN && now - badT < 0.5 ? '#e0443e' : '#222';
-          ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2;
-          for (let q = -2; q >= p; q -= 2) { ctx.beginPath(); ctx.moveTo(x - gap, yP(q)); ctx.lineTo(x + gap, yP(q)); ctx.stroke(); }
-          for (let q = 10; q <= p; q += 2) { ctx.beginPath(); ctx.moveTo(x - gap, yP(q)); ctx.lineTo(x + gap, yP(q)); ctx.stroke(); }
           const hot = demo ? (now >= n.t && now < n.t + n.d) : n === nextN; // the note that is sounding now / the one to play next
-          if (hot) { ctx.fillStyle = '#ffd23f99'; ctx.beginPath(); ctx.arc(x, y, gap * 1.7, 0, 7); ctx.fill(); }
-          // note shape shows the length: whole (hollow, no stem), half (hollow + stem), quarter (filled + stem), eighth (+ flag), dot = +50%
-          const db = n.d / beat, whole = db >= 3.9, hollow = db >= 1.9, dotted = (db >= 2.9 && db < 3.9) || (db >= 1.4 && db < 1.9) || (db >= 0.7 && db < 0.9);
-          const flags = db >= 0.9 ? 0 : db >= 0.45 ? 1 : 2, stemUp = p < 4;
-          ctx.lineWidth = 1.8; ctx.strokeStyle = col; ctx.beginPath(); ctx.ellipse(x, y, gap * 0.78, gap * 0.54, whole ? 0 : -0.35, 0, 7);
-          if (hollow) { ctx.fillStyle = n.st === 1 ? '#d6f5e5' : '#fffdf5'; ctx.fill(); ctx.lineWidth = 2.2; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); }
-          if (!whole) {
-            const sxp = x + (stemUp ? 1 : -1) * gap * 0.74, ye = y + (stemUp ? -3 : 3) * gap;
-            ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(sxp, y); ctx.lineTo(sxp, ye); ctx.stroke();
-            for (let f = 0; f < flags; f++) { const o = f * gap * 0.7 * (stemUp ? 1 : -1); ctx.beginPath(); ctx.moveTo(sxp, ye + o); ctx.quadraticCurveTo(sxp + gap * 0.9, ye + o + (stemUp ? 1 : -1) * gap * 0.6, sxp + gap * 0.7, ye + o + (stemUp ? 1 : -1) * gap * 1.4); ctx.stroke(); }
-          }
-          if (dotted) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x + gap * 1.25, y + (p % 2 === 0 ? -gap * 0.5 : 0), gap * 0.18, 0, 7); ctx.fill(); }
-          ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.font = `700 ${Math.max(11, gap * 0.9)}px system-ui`;
-          if (isSharp(n.m)) ctx.fillText('♯', x - gap * 1.6, y + gap * 0.4);
-          ctx.fillText(noteName(n.m), x, H - 4);
+          const col = n.st === 1 ? '#2fa56c' : n.st === 2 ? '#bbb' : n === badN && now - badT < 0.5 ? '#e0443e' : '#222';
+          drawCanvas(ctx, notePrims({ m: n.m, x, base: yb, bottom, gap, col, beats: n.d / beat, hollowBg: n.st === 1 ? '#d6f5e5' : PAPER, glow: hot, label: { y: H - 4, s: noteName(n.m) } }));
           continue;
         }
         const g = geo.keys[n.m]; if (!g) continue;
@@ -160,8 +143,7 @@ export function runConcert(song: Concert) {
       }
       if (staffMode) { // clef area hides notes that already passed; then the "play now" line
         ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, clefW, H); staffLines(0, clefW);
-        ctx.fillStyle = '#2222222e'; ctx.textAlign = 'left'; ctx.font = `${gap * 4}px 'Noto Music','Apple Symbols','Segoe UI Symbol',serif`;
-        if (two) { ctx.fillText('\u{1D11E}', 6, ybT - gap * 0.7); ctx.fillText('\u{1D122}', 8, ybB - gap * 0.8); } else if (bass) ctx.fillText('\u{1D122}', 8, yb - gap * 0.8); else ctx.fillText('\u{1D11E}', 6, yb - gap * 0.7);
+        drawCanvas(ctx, clefPrims(two ? { treble: ybT, bass: ybB } : bass ? { bass: yb } : { treble: yb }, gap));
         ctx.fillStyle = '#ffd23faa'; ctx.fillRect(hitX - 2, 0, 4, H);
       } else { // "play now" line: a note is played when it touches this line (right above the keys)
         const gl = ctx.createLinearGradient(0, H - 34, 0, H); gl.addColorStop(0, '#ffd23f00'); gl.addColorStop(1, '#ffd23f55');
