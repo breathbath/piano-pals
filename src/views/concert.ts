@@ -13,6 +13,9 @@ import { persist, recordResult, state } from '../state';
 import type { Concert } from '../types';
 import { applyKb, autoAdvance, enterForNext, ibtn, ICON, panel, setView } from '../ui';
 
+let outsideBound = false; // one document listener for all concerts: a tap outside the drop-down closes it
+if (!outsideBound) { outsideBound = true; document.addEventListener('pointerdown', (e) => { const mm = document.getElementById('moremenu'); if (mm && !mm.hidden && !(e.target as Element).closest('#moremenu, #more')) { mm.hidden = true; document.getElementById('more')?.classList.remove('sel'); } }); }
+
 interface Ev { m: number; t: number; d: number; st: number; played?: boolean; sounded?: boolean }
 
 export function runConcert(song: Concert) {
@@ -34,12 +37,18 @@ export function runConcert(song: Concert) {
   let halt = () => {}; // stops whatever is running (set by start)
   const bar = (mode: 'idle' | 'play' | 'demo' | 'result', stat = '') => {
     const staff = state.concertView === 'staff';
-    panel(`<div class="side">${ibtn('cplay', mode === 'play' || mode === 'demo' ? ICON.pause : ICON.play, mode === 'result' ? 'Play again' : mode === 'idle' ? 'Play' : 'Pause')}${ibtn('restart', ICON.restart, 'Restart')}${speedControl()}
-      <button class="${!staff ? 'sel' : 'alt'}" data-v="drops">💧 Falling notes</button><button class="${staff ? 'sel' : 'alt'}" data-v="staff">🎼 Sheet music</button>
-      <button id="demo" class="alt">👂 Listen</button>${ibtn('nextItem', ICON.next, 'Next', mode === 'result')}${ibtn('skill', ICON.map, 'Skill map')}<span class="stat">${stat}</span></div>`);
+    document.getElementById('moremenu')?.remove();
+    panel(`<div class="side">${ibtn('cplay', mode === 'play' || mode === 'demo' ? ICON.pause : ICON.play, mode === 'result' ? 'Play again' : mode === 'idle' ? 'Play' : 'Pause')}${ibtn('restart', ICON.restart, 'Restart')}${ibtn('nextItem', ICON.next, 'Next', mode === 'result')}${ibtn('skill', ICON.map, 'Skill map')}${ibtn('more', ICON.more, 'Settings: speed, view, listen')}<span class="stat">${stat}</span></div>`);
+    // the less used controls live in a drop-down under the "more" button
+    document.body.insertAdjacentHTML('beforeend', `<div id="moremenu" hidden>${speedControl()}
+      <div class="mrow"><button class="${!staff ? 'sel' : 'alt'}" data-v="drops">💧 Falling notes</button><button class="${staff ? 'sel' : 'alt'}" data-v="staff">🎼 Sheet music</button></div>
+      <button id="demo" class="alt">👂 Listen to the tune</button></div>`);
+    const mm = $('#moremenu'), close = () => { mm.hidden = true; $('#more').classList.remove('sel'); };
+    $('#more').onclick = (e) => { e.stopPropagation(); mm.hidden = !mm.hidden; $('#more').classList.toggle('sel', !mm.hidden); };
+    mm.onclick = (e) => e.stopPropagation();
     $('#stavesBtn').classList.toggle('dis', !staff); // two staves only make sense for sheet music
-    document.querySelectorAll<HTMLElement>('#actions [data-v]').forEach((b) => (b.onclick = () => { halt(); state.concertView = b.dataset.v as 'drops' | 'staff'; persist(); menu(); }));
-    $('#demo').onclick = () => { halt(); start(true); };
+    mm.querySelectorAll<HTMLElement>('[data-v]').forEach((b) => (b.onclick = () => { halt(); close(); state.concertView = b.dataset.v as 'drops' | 'staff'; persist(); menu(); }));
+    $('#demo').onclick = () => { close(); halt(); start(true); };
     $('#nextItem').onclick = () => nav.next(song);
     $('#skill').onclick = () => (song.unit ? nav.openSkill(song.unit.id) : nav.home());
   };

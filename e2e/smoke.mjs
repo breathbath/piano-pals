@@ -78,6 +78,7 @@ await page.locator('.node[data-kind="concert"]').first().click();
 await page.waitForSelector('#bigplay');
 const barIds = () => page.evaluate(() => [...document.querySelectorAll('#actions button, #actions input')].map((b) => b.id || b.dataset.v || b.type).join(','));
 const idleBar = await barIds();
+await page.click('#more'); // speed lives in the drop-down
 await page.locator('.speed input').evaluate((el) => { el.value = '0.75'; el.dispatchEvent(new Event('input', { bubbles: true })); });
 ok((await page.locator('.sval').first().innerText()) === '75%', 'speed slider shows 75%');
 await page.click('#bigplay');

@@ -35,7 +35,7 @@ export function iconify(root: ParentNode) {
 
 export function setView(v: 'home' | 'lesson' | 'concert', title?: string) {
   state.cleanup?.(); state.cleanup = null; state.handler = null; state.ignore = false; cancelAllLater();
-  setTargets([]); setHand(null); document.getElementById('stavesBtn')?.classList.remove('dis'); document.body.dataset.view = v; $('#title').textContent = title || 'Piano Pals';
+  setTargets([]); setHand(null); document.getElementById('stavesBtn')?.classList.remove('dis'); document.getElementById('moremenu')?.remove(); document.body.dataset.view = v; $('#title').textContent = title || 'Piano Pals';
   $('#kb').classList.toggle('nolabels', !state.labels); applyKb();
 }
 
@@ -58,6 +58,7 @@ export function toast(message: string, ms = 4500) {
 const svg = (d: string) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 export const ICON = {
   pause: svg('<path d="M8 5v14M16 5v14"/>'), play: svg('<path d="M7 4.5v15l12-7.5z"/>'), stop: svg('<rect x="6" y="6" width="12" height="12" rx="1.5"/>'),
+  more: svg('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>'),
   restart: svg('<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/>'), next: svg('<path d="M5 5l9 7-9 7z"/><path d="M18 5v14"/>'),
   map: svg('<path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'),
 };
