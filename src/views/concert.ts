@@ -41,9 +41,9 @@ export function runConcert(song: Concert) {
     panel(`<div class="side">${ibtn('restart', ICON.restart, 'Restart')}${ibtn('nextItem', ICON.next, 'Next', mode === 'result')}${ibtn('skill', ICON.map, 'Skill map')}${ibtn('more', ICON.more, 'Settings: speed, view, listen')}<span class="stat">${stat}</span></div>`);
     // the less used controls live in a drop-down under the "more" button
     document.body.insertAdjacentHTML('beforeend', `<div id="moremenu" hidden>${speedControl()}
-      <div class="mrow"><button class="${!staff ? 'sel' : 'alt'}" data-v="drops">💧 Falling notes</button><button class="${staff ? 'sel' : 'alt'}" data-v="staff">🎼 Sheet music</button></div>
-      <button id="demo" class="alt">👂 Listen to the tune</button>
-      <div class="mrow"><button id="mstaves" class="${state.twoStaves ? 'sel' : 'alt'}">🎼🎼 Two staves</button><button id="mhand" class="${state.hands ? 'sel' : 'alt'}">✋ Hand hints</button><button id="mlbl" class="${state.labels ? 'sel' : 'alt'}">abc Key names</button></div></div>`);
+      <div class="mrow"><button class="${!staff ? 'sel' : 'alt'}" data-v="drops"><span class="mi">💧</span><span>Falling notes</span></button><button class="${staff ? 'sel' : 'alt'}" data-v="staff"><span class="mi">🎼</span><span>Sheet music</span></button></div>
+      <button id="demo" class="alt"><span class="mi">👂</span><span>Listen to the tune</span></button>
+      <div class="mrow"><button id="mstaves" class="${state.twoStaves ? 'sel' : 'alt'}"><span class="mi">🎼</span><span>Two staves</span></button><button id="mhand" class="${state.hands ? 'sel' : 'alt'}"><span class="mi">✋</span><span>Hand hints</span></button><button id="mlbl" class="${state.labels ? 'sel' : 'alt'}"><span class="mi mt">Aa</span><span>Key names</span></button></div></div>`);
     const mm = $('#moremenu'), close = () => { mm.hidden = true; $('#more').classList.remove('sel'); };
     $('#more').onclick = (e) => { e.stopPropagation(); mm.hidden = !mm.hidden; $('#more').classList.toggle('sel', !mm.hidden); };
     mm.onclick = (e) => e.stopPropagation();
