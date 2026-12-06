@@ -92,13 +92,13 @@ export function runConcert(song: Concert) {
     let lo = 0, open = 0; // lo: first note that may still be visible; open: first note not yet hit / missed / played
     let t0 = performance.now() / 1000 + lead; const win = state.input === 'mic' ? 0.6 : 0.35;
     // Pause: the song clock stands still. On resume it goes back two beats, so you get a run-up to the note where you stopped.
-    let paused = false, pauseAt = 0;
+    let paused = false, pauseAt = 0, pausedReal = 0;
     const clock = () => (paused ? pauseAt : performance.now() / 1000) - t0;
     const togglePause = () => {
       if (demo || done) return;
       const t = performance.now() / 1000;
-      if (!paused) { paused = true; pauseAt = t; state.ignore = true; }
-      else { t0 += t - pauseAt + 2 * beat; paused = false; state.ignore = false; }
+      if (!paused) { paused = true; pauseAt = t; pausedReal = performance.now(); }
+      else { t0 += t - pauseAt + 2 * beat; paused = false; }
       stageBtn(paused ? ICON.play : null, togglePause);
     };
     const onKey = (e: KeyboardEvent) => { if (e.code === 'Space') { e.preventDefault(); togglePause(); } };
@@ -119,7 +119,7 @@ export function runConcert(song: Concert) {
       t0 = (paused ? pauseAt : performance.now() / 1000) - cur * ratio;
     });
     if (!demo) state.handler = (m) => {
-      if (paused) return;
+      if (paused) { if (performance.now() - pausedReal > 400) togglePause(); return; } // any key goes on from the pause (not the one that was pressed to stop)
       const now = clock();
       let best: Ev | null = null;
       for (const n of notes) if (!n.st && sameNote(m, n.m) && Math.abs(n.t - now) <= win && (!best || Math.abs(n.t - now) < Math.abs(best.t - now))) best = n;
