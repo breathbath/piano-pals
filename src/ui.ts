@@ -35,7 +35,7 @@ export function iconify(root: ParentNode) {
 
 export function setView(v: 'home' | 'lesson' | 'concert', title?: string) {
   state.cleanup?.(); state.cleanup = null; state.handler = null; state.ignore = false; cancelAllLater();
-  setTargets([]); setHand(null); document.body.dataset.view = v; $('#title').textContent = title || 'Piano Pals';
+  setTargets([]); setHand(null); document.getElementById('stavesBtn')?.classList.remove('dis'); document.body.dataset.view = v; $('#title').textContent = title || 'Piano Pals';
   $('#kb').classList.toggle('nolabels', !state.labels); applyKb();
 }
 

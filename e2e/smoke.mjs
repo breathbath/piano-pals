@@ -76,18 +76,22 @@ ok(seen === 3, `progress saved (${seen} visited)`);
 // concert: open directly, change speed, play a few seconds
 await page.locator('.node[data-kind="concert"]').first().click();
 await page.waitForSelector('#bigplay');
+const barIds = () => page.evaluate(() => [...document.querySelectorAll('#actions button, #actions input')].map((b) => b.id || b.dataset.v || b.type).join(','));
+const idleBar = await barIds();
 await page.locator('.speed input').evaluate((el) => { el.value = '0.75'; el.dispatchEvent(new Event('input', { bubbles: true })); });
 ok((await page.locator('.sval').first().innerText()) === '75%', 'speed slider shows 75%');
 await page.click('#bigplay');
 await page.waitForTimeout(5500);
 await page.screenshot({ path: `${SHOTS}/4-concert.png` });
-await page.click('#pause');
-ok((await page.locator('#pause').getAttribute('title')) === 'Resume', 'concert: Pause button switches to Resume');
+ok((await barIds()) === idleBar, `concert: the same buttons while playing as while waiting (${idleBar})`);
+await page.click('#cplay');
+ok((await page.locator('#cplay').getAttribute('title')) === 'Resume', 'concert: Pause button switches to Resume');
 await page.waitForTimeout(300);
 await page.screenshot({ path: `${SHOTS}/4b-paused.png` });
 await page.keyboard.press('Space');
-ok((await page.locator('#pause').getAttribute('title')) === 'Pause', 'concert: Space resumes');
-await page.click('#stop');
+ok((await page.locator('#cplay').getAttribute('title')) === 'Pause', 'concert: Space resumes');
+await page.click('#restart'); // restart from the count-in, same bar
+await page.click('#skill');
 
 // reload: speed + progress are remembered
 await page.reload();
