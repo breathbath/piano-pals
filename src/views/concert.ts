@@ -11,7 +11,7 @@ import { BOTTOM_LINE, isBass, mountStaff, stavesListeners } from '../staff';
 import { HIGH, LOW, isBlack, noteName } from '../music';
 import { persist, recordResult, state } from '../state';
 import type { Concert } from '../types';
-import { applyKb, autoAdvance, enterForNext, ibtn, ICON, panel, setView } from '../ui';
+import { applyKb, enterForNext, ibtn, ICON, panel, setView } from '../ui';
 
 let outsideBound = false; // one document listener for all concerts: a tap outside the drop-down closes it
 if (!outsideBound) { outsideBound = true; document.addEventListener('pointerdown', (e) => { const mm = document.getElementById('moremenu'); if (mm && !mm.hidden && !(e.target as Element).closest('#moremenu, #more')) { mm.hidden = true; document.getElementById('more')?.classList.remove('sel'); } }); }
@@ -202,7 +202,7 @@ export function runConcert(song: Concert) {
       $('#restart').onclick = restart;
       stageBtn(ICON.restart, restart);
       onResult = true; if (state.concertView === 'staff') start(false, true); // the song stays on the staff on the result screen
-      enterForNext(() => nav.next(song)); if (nav.hasNext(song)) autoAdvance(() => nav.next(song));
+      enterForNext(() => nav.next(song)); // a concert is something to play again: no automatic jump to the next item
     }
     if (preview) { paused = true; pauseAt = t0; frame(); } else raf = requestAnimationFrame(frame);
   }
