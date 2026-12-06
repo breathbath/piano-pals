@@ -201,6 +201,7 @@ export function runConcert(song: Concert) {
       bar('result', `<span class="stars" title="${hits} of ${notes.length} notes on time">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span> ${pct}%`); bindSpeed(); halt = () => {};
       $('#restart').onclick = restart;
       stageBtn(ICON.restart, restart);
+      const shownAt = performance.now(); state.handler = () => { if (performance.now() - shownAt > 1000) restart(); }; // any key (screen, MIDI, mic) plays it again; the first second is ignored so the last note of the tune does not restart it
       onResult = true; if (state.concertView === 'staff') start(false, true); // the song stays on the staff on the result screen
       enterForNext(() => nav.next(song)); // a concert is something to play again: no automatic jump to the next item
     }
