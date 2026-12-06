@@ -93,6 +93,10 @@ concert c8 "Mary Had a Little Lamb" bpm=96 hand="right C4"
   notes E4 D4 C4 D4 | E4 E4 E4 R | D4 D4 D4 R | E4 G4 G4 R
   notes E4 D4 C4 D4 | E4 E4 E4 E4 | D4 D4 E4 D4 | C4 R/3
 
+concert c25 "Jingle Bells" bpm=100 hand="right C4"
+  notes E4 E4 E4 R | E4 E4 E4 R | E4 G4 C4 D4 | E4 R R R
+  notes F4 F4 F4 F4 | F4 E4 E4 E4 | E4 D4 D4 E4 | D4 G4 R R
+
 # ---------------------------------------------------------------- 1b
 unit s1b "2 · Slide your hand" blurb="Your hand covers five keys. Slide it to the right to reach higher notes."
 
