@@ -86,7 +86,7 @@ export function runConcert(song: Concert) {
     if (!preview) {
     panel(`<div class="side">${demo ? '' : ibtn('pause', ICON.pause, 'Pause') + ibtn('restart', ICON.restart, 'Restart')}${ibtn('stop', ICON.stop, 'Stop')}${speedControl()}<span class="stat">${demo ? 'Listen…' : `<span class="score" id="score">⭐ 0/${notes.length}</span>`}</span></div>`);
     if (state.concertView !== 'staff') $('#panel').insertAdjacentHTML('beforeend', '<div class="mini" id="mini" aria-label="The next notes"></div>'); // falling notes: the next notes are still shown on a small staff
-    stageBtn(null, demo ? null : togglePause);
+    if (!preview) stageBtn(null, demo ? null : togglePause); // a preview must not take over the button (menu: start, result: play again)
     $('#stop').onclick = () => { done = true; removeEventListener('keydown', onKey); state.ignore = false; menu(); };
     bindSpeed(() => { // speed change while playing: the notes' times are rescaled, the song position stays where it is
       const cur = clock(), ratio = curSpeed / state.speed; curSpeed = state.speed; beat *= ratio; pps = geo.H / 3 * state.speed;
@@ -156,8 +156,8 @@ export function runConcert(song: Concert) {
       if (demo) { k = -1; for (let i = lo; i < notes.length && notes[i].t <= now; i++) if (now < notes[i].t + notes[i].d) { k = i; break; } }
       if (!preview && k !== lastK && !(demo && k < 0)) { lastK = k; setHand(k < 0 ? null : handFor(song, midis, k)); const mini = document.getElementById('mini'); if (mini) { if (k < 0) mini.innerHTML = ''; else mountStaff(mini, [midis[k]], 0, 0); } } // the hand shows the finger for the next note; the keyboard shows what was pressed
       ctx.fillStyle = staffMode ? '#333' : '#fff'; ctx.textAlign = 'center';
-      if (now < 0) { ctx.font = '700 64px system-ui'; ctx.fillText(String(Math.ceil(-now / beat)), W / 2, H / 2); }
-      else if (msg && now - msgT < 0.8) { ctx.font = '700 28px system-ui'; ctx.fillText(msg, W / 2, 40); }
+      if (now < 0 && !preview) { ctx.font = '700 64px system-ui'; ctx.fillText(String(Math.ceil(-now / beat)), W / 2, H / 2); }
+      else if (!preview && msg && now - msgT < 0.8) { ctx.font = '700 28px system-ui'; ctx.fillText(msg, W / 2, 40); }
       ctx.font = '600 14px system-ui'; ctx.textAlign = 'left';
       if (!demo && hits !== shownHits) { shownHits = hits; const sc = document.getElementById('score'); if (sc) sc.textContent = `⭐ ${hits}/${notes.length}`; } // the score is real page text (readable on any background)
       if (paused && !preview) { ctx.fillStyle = '#0008'; ctx.fillRect(0, 0, W, H); } // the big play button in the middle says how to go on

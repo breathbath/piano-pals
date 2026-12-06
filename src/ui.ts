@@ -69,7 +69,7 @@ export const ctlBar = (buttons: string, stat: string) => `<div class="ctlbar"><d
 export function finishButtons(item?: Item) {
   const sk = item && skillOf(item), nxt = item && sk ? sk.items[sk.items.indexOf(item) + 1] : undefined;
   const label = nxt ? `Next: ${nxt.title.replace(/^Lesson \d+: /, '')}` : 'Back to the skill';
-  const big = item ? `<button id="nextItem" class="nextbig" title="Next (Enter)">${escapeHtml(label)} ▶</button>` : ibtn('nextItem', ICON.next, 'Next', true);
+  const big = item ? `<button id="nextItem" class="nextbig" title="${escapeHtml(label)} (Enter)" aria-label="${escapeHtml(label)}"><span class="lbl">${escapeHtml(label)}</span>${ICON.next}</button>` : ibtn('nextItem', ICON.next, 'Next', true);
   return big + ibtn('again', ICON.restart, 'Again') + ibtn('skill', ICON.map, 'Skill map');
 }
 /** Enter = Next on a finish screen (removed when the view changes). */

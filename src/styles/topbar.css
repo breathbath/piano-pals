@@ -32,7 +32,7 @@ body[data-view=home] #lblBtn{display:none}
 .stat .score{display:inline-block;background:#1d1650;color:var(--yellow);border-radius:99px;padding:3px 14px;box-shadow:inset 0 0 0 2px #ffffff40}
 body:not([data-view=home]) #panel:has(.ctlbar){padding-top:0;padding-bottom:4px}
 
-.nextbig{padding:0 18px;height:40px;border-radius:12px;font:800 15px var(--head);white-space:nowrap;max-width:min(52vw,420px);overflow:hidden;text-overflow:ellipsis}
+.nextbig{display:inline-flex;align-items:center;gap:8px;padding:0 18px;height:40px;border-radius:12px;font:800 15px var(--head);white-space:nowrap;max-width:min(52vw,420px);overflow:hidden;text-overflow:ellipsis}
 
 /* landscape phones: every pixel of height goes to the notes, so the top bar and the control row get slimmer */
 @media (max-height:460px), (orientation:landscape) and (pointer:coarse) and (max-height:620px){
@@ -95,3 +95,7 @@ body[data-view=home] #stavesBtn{display:none}
 .ibtn svg{display:block;width:22px;height:22px}
 @media (max-height:480px){.ibtn svg{width:18px;height:18px}}
 #nextItem.autonext{border-color:#ffd23f;color:#ffd23f}
+
+.nextbig svg{width:22px;height:22px;flex:none}
+.nextbig .lbl{overflow:hidden;text-overflow:ellipsis}
+@media (max-height:480px){.nextbig .lbl{display:none}.nextbig{padding:0 12px}}
