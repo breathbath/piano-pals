@@ -85,12 +85,12 @@ await page.click('#bigplay');
 await page.waitForTimeout(5500);
 await page.screenshot({ path: `${SHOTS}/4-concert.png` });
 ok((await barIds()) === idleBar, `concert: the same buttons while playing as while waiting (${idleBar})`);
-await page.click('#cplay');
-ok((await page.locator('#cplay').getAttribute('title')) === 'Resume', 'concert: Pause button switches to Resume');
+await page.click('#bigplay');
+ok((await page.locator('#bigplay.show').count()) === 1, 'concert: tapping the stage pauses (big play button shows)');
 await page.waitForTimeout(300);
 await page.screenshot({ path: `${SHOTS}/4b-paused.png` });
 await page.keyboard.press('Space');
-ok((await page.locator('#cplay').getAttribute('title')) === 'Pause', 'concert: Space resumes');
+ok((await page.locator('#bigplay.show').count()) === 0, 'concert: Space resumes');
 await page.click('#restart'); // restart from the count-in, same bar
 await page.click('#skill');
 

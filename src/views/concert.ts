@@ -38,7 +38,7 @@ export function runConcert(song: Concert) {
   const bar = (mode: 'idle' | 'play' | 'demo' | 'result', stat = '') => {
     const staff = state.concertView === 'staff';
     document.getElementById('moremenu')?.remove();
-    panel(`<div class="side">${ibtn('cplay', mode === 'play' || mode === 'demo' ? ICON.pause : ICON.play, mode === 'result' ? 'Play again' : mode === 'idle' ? 'Play' : 'Pause')}${ibtn('restart', ICON.restart, 'Restart')}${ibtn('nextItem', ICON.next, 'Next', mode === 'result')}${ibtn('skill', ICON.map, 'Skill map')}${ibtn('more', ICON.more, 'Settings: speed, view, listen')}<span class="stat">${stat}</span></div>`);
+    panel(`<div class="side">${ibtn('restart', ICON.restart, 'Restart')}${ibtn('nextItem', ICON.next, 'Next', mode === 'result')}${ibtn('skill', ICON.map, 'Skill map')}${ibtn('more', ICON.more, 'Settings: speed, view, listen')}<span class="stat">${stat}</span></div>`);
     // the less used controls live in a drop-down under the "more" button
     document.body.insertAdjacentHTML('beforeend', `<div id="moremenu" hidden>${speedControl()}
       <div class="mrow"><button class="${!staff ? 'sel' : 'alt'}" data-v="drops">💧 Falling notes</button><button class="${staff ? 'sel' : 'alt'}" data-v="staff">🎼 Sheet music</button></div>
@@ -65,7 +65,7 @@ export function runConcert(song: Concert) {
     bar('idle'); bindSpeed();
     if (state.concertView === 'staff') start(false, true); // the sheet music is shown already in the menu
     const go = () => { if (inMenu) start(false); };
-    $('#cplay').onclick = $('#restart').onclick = go; stageBtn(ICON.play, go); state.handler = go; // a tap on the stage or any key (screen, MIDI or mic) starts the concert
+    $('#restart').onclick = go; stageBtn(ICON.play, go); state.handler = go; // a tap on the stage or any key (screen, MIDI or mic) starts the concert
   };
 
   const resize = () => {
@@ -98,7 +98,6 @@ export function runConcert(song: Concert) {
       if (!paused) { paused = true; pauseAt = t; state.ignore = true; }
       else { t0 += t - pauseAt + 2 * beat; paused = false; state.ignore = false; }
       stageBtn(paused ? ICON.play : null, togglePause);
-      const b = document.getElementById('cplay'); if (b) { b.innerHTML = paused ? ICON.play : ICON.pause; b.title = b.ariaLabel = paused ? 'Resume' : 'Pause'; }
     };
     const onKey = (e: KeyboardEvent) => { if (e.code === 'Space') { e.preventDefault(); togglePause(); } };
     if (!preview) { inMenu = false; onResult = false; addEventListener('keydown', onKey); state.cleanup = () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); removeEventListener('keydown', onKey); stavesListeners.delete(onStaves); }; }
@@ -110,8 +109,7 @@ export function runConcert(song: Concert) {
     bar(demo ? 'demo' : 'play', demo ? 'Listen…' : `<span class="score" id="score">⭐ 0/${notes.length}</span>`);
     halt = () => { done = true; cancelAnimationFrame(raf); removeEventListener('keydown', onKey); state.ignore = false; setTargets([]); };
     if (state.concertView !== 'staff') $('#panel').insertAdjacentHTML('beforeend', '<div class="mini" id="mini" aria-label="The next notes"></div>'); // falling notes: the next notes are still shown on a small staff
-    if (!preview) stageBtn(null, demo ? null : togglePause); // a preview must not take over the button (menu: start, result: play again)
-    $('#cplay').onclick = demo ? () => { halt(); menu(); } : togglePause;
+    if (!preview) stageBtn(null, demo ? () => { halt(); menu(); } : togglePause); // a tap on the stage: pause / resume, or stop the listening // a preview must not take over the button (menu: start, result: play again)
     $('#restart').onclick = () => { halt(); setHand(null); start(false); };
     bindSpeed(() => { // speed change while playing: the notes' times are rescaled, the song position stays where it is
       const cur = clock(), ratio = curSpeed / state.speed; curSpeed = state.speed; beat *= ratio; pps = geo.H / 3 * state.speed;
@@ -199,7 +197,7 @@ export function runConcert(song: Concert) {
       const pct = Math.round((hits / notes.length) * 100), st = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
       recordResult(song.id, st);
       bar('result', `<span class="stars" title="${hits} of ${notes.length} notes on time">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span> ${pct}%`); bindSpeed(); halt = () => {};
-      $('#cplay').onclick = $('#restart').onclick = restart;
+      $('#restart').onclick = restart;
       stageBtn(ICON.restart, restart);
       onResult = true; if (state.concertView === 'staff') start(false, true); // the song stays on the staff on the result screen
       enterForNext(() => nav.next(song)); if (nav.hasNext(song)) autoAdvance(() => nav.next(song));
