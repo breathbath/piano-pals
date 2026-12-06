@@ -42,11 +42,17 @@ export function runConcert(song: Concert) {
     // the less used controls live in a drop-down under the "more" button
     document.body.insertAdjacentHTML('beforeend', `<div id="moremenu" hidden>${speedControl()}
       <div class="mrow"><button class="${!staff ? 'sel' : 'alt'}" data-v="drops">💧 Falling notes</button><button class="${staff ? 'sel' : 'alt'}" data-v="staff">🎼 Sheet music</button></div>
-      <button id="demo" class="alt">👂 Listen to the tune</button></div>`);
+      <button id="demo" class="alt">👂 Listen to the tune</button>
+      <div class="mrow"><button id="mstaves" class="${state.twoStaves ? 'sel' : 'alt'}">🎼🎼 Two staves</button><button id="mhand" class="${state.hands ? 'sel' : 'alt'}">✋ Hand hints</button><button id="mlbl" class="${state.labels ? 'sel' : 'alt'}">abc Key names</button></div></div>`);
     const mm = $('#moremenu'), close = () => { mm.hidden = true; $('#more').classList.remove('sel'); };
     $('#more').onclick = (e) => { e.stopPropagation(); mm.hidden = !mm.hidden; $('#more').classList.toggle('sel', !mm.hidden); };
     mm.onclick = (e) => e.stopPropagation();
-    $('#stavesBtn').classList.toggle('dis', !staff); // two staves only make sense for sheet music
+    // the page-wide tool buttons are hidden in a concert; these ones press them (the logic stays where it was)
+    for (const [mid, oid] of [['mstaves', 'stavesBtn'], ['mhand', 'handBtn'], ['mlbl', 'lblBtn']]) {
+      const mb = $(mid === 'mstaves' ? '#mstaves' : mid === 'mhand' ? '#mhand' : '#mlbl');
+      mb.onclick = () => { $('#' + oid).click(); const on = $('#' + oid).classList.contains('sel'); mb.classList.toggle('sel', on); mb.classList.toggle('alt', !on); };
+    }
+    $('#mstaves').classList.toggle('dis', !staff); // two staves only make sense for sheet music
     mm.querySelectorAll<HTMLElement>('[data-v]').forEach((b) => (b.onclick = () => { halt(); close(); state.concertView = b.dataset.v as 'drops' | 'staff'; persist(); menu(); }));
     $('#demo').onclick = () => { close(); halt(); start(true); };
     $('#nextItem').onclick = () => nav.next(song);

@@ -109,3 +109,6 @@ body[data-view=home] #stavesBtn{display:none}
 #moremenu .speed input{width:150px}
 #moremenu button{height:40px;padding:0 14px;white-space:nowrap}
 #more.sel{background:var(--mint);color:var(--navy)}
+body[data-view=concert] #stavesBtn,body[data-view=concert] #lblBtn,body[data-view=concert] #handBtn{display:none}
+#moremenu .dis{opacity:.35;pointer-events:none}
+#moremenu .mrow button{flex:1}
