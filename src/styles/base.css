@@ -69,5 +69,7 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .bigarrow span{font:900 22px var(--head)}
 .praise{color:#ffd23f;font-size:1.15em}
 
-#updateBar{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:60;padding:10px 18px;border-radius:14px;border:0;background:var(--yellow);color:#1d1650;font:800 15px var(--head);box-shadow:0 6px 20px #0008;cursor:pointer}
+#updateBar{position:fixed;top:0;left:0;right:0;z-index:80;padding:10px 14px;border:0;border-radius:0 0 14px 14px;background:#ff8a1f;color:#fff;font:900 16px var(--head);text-shadow:0 1px 0 #0004;box-shadow:0 6px 20px #0008;cursor:pointer;animation:updpulse 1.6s ease-in-out infinite}
+@keyframes updpulse{50%{background:#ff6a00}}
 #errBox{position:fixed;left:8px;bottom:8px;max-width:70vw;z-index:70;margin:0;padding:8px 12px;border-radius:10px;background:#b3261e;color:#fff;font:600 12px/1.3 ui-monospace,monospace;white-space:pre-wrap;box-shadow:0 4px 16px #0008}
+.bigname{display:inline-block;margin-left:6px;padding:0 12px;border-radius:10px;background:var(--yellow);color:#1d1650;font:900 22px var(--head)}

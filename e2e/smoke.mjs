@@ -225,6 +225,7 @@ await page.click('#homeBtn');
 await page.click('.review [data-warm]');
 await page.waitForSelector('.dots');
 ok((await page.locator('#title').innerText()) === 'Warm-up', 'warm-up runs');
+ok((await page.locator('#desc #staff').count()) === 0 && (await page.locator('#panel > #staff').count()) === 1, 'page template: the staff sits in its own row, not inside the description');
 await page.click('#homeBtn');
 
 // progress transfer: settings show a QR code; its link brings the progress to a brand-new device (empty storage)

@@ -246,8 +246,8 @@ export function runSteps(def: Guided) {
       if (n >= s.count) return next();
       do { cur = pick(s.pool); } while (cur === last && s.pool.length > 1);
       last = cur; wrong = 0; locked = false; setTargets([]); setHand(handForQuiz(cur, s.pool));
-      panel(`<div class="row"><div class="grow"><h2>${read ? 'Read' : 'Check'} ${n + 1}/${s.count}</h2><p>${s.text}</p><p>${read ? 'Which key is this note?' : 'Play this note:'}</p>
-        ${read ? '<div class="staff" id="staff"></div>' : `<div class="qrow"><div class="big">${noteName(cur)}</div><div class="staff" id="staff"></div></div>`}<div id="fb"></div></div></div>${dots()}`);
+      panel(`<div class="row"><div class="grow"><h2>${read ? 'Read' : 'Check'} ${n + 1}/${s.count}</h2><p>${s.text}</p><p>${read ? 'Which key is this note?' : `Play this note: <b class="bigname">${noteName(cur)}</b>`}</p><div id="fb"></div></div></div>
+        <div class="staff" id="staff"></div>${dots()}`); // text in the description row, the staff in its own row like on every page
       mountStaff($('#staff'), [cur], -1, 0, false);
     };
     $('#kb').classList.add('nolabels');
