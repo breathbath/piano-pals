@@ -24,10 +24,12 @@ export function runConcert(song: Concert) {
   const cv = $<HTMLCanvasElement>('#fall'), ctx = cv.getContext('2d')!;
   setView('concert', 'Concert: ' + song.title);
 
-  const bp = $('#bigplay');
+  const bp = $('#bigplay'); let downX = 0, downY = 0;
+  bp.onpointerdown = (e) => { downX = e.clientX; downY = e.clientY; };
   /** The centre button of the stage: shows an icon (or nothing) and says what a tap on the stage does. */
   const stageBtn = (icon: string | null, tap: (() => void) | null) => {
-    bp.classList.toggle('show', !!icon); bp.classList.toggle('off', !tap); bp.querySelector('.ic')!.innerHTML = icon || ''; bp.onclick = tap ? () => tap() : null;
+    bp.classList.toggle('show', !!icon); bp.classList.toggle('off', !tap); bp.querySelector('.ic')!.innerHTML = icon || ''; bp.onpointerup = tap ? (e) => { if (Math.hypot(e.clientX - downX, e.clientY - downY) < 24) tap(); } : null; // a tap with a slightly sliding finger still counts (a plain click is dropped when the page starts to scroll)
+    bp.onclick = tap ? (e) => { if (e.detail === 0) tap(); } : null; // keyboard (Enter / Space) on the focused button
     bp.setAttribute('aria-label', icon === ICON.restart ? 'Play again' : icon ? 'Play' : 'Pause');
   };
   let inMenu = false, onResult = false; // the second-staff button in the top bar redraws the preview in the menu and on the result screen
