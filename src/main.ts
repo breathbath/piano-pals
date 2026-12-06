@@ -15,6 +15,7 @@ import { nav } from './nav';
 import { persist, state } from './state';
 import { remountStaves } from './staff';
 import { importFromLocation } from './sync';
+import { showErrors, watchForUpdates } from './update';
 import { toast } from './ui';
 import { bindHome, goHome, openSkill, renderHome } from './views/home';
 import { runConcert } from './views/concert';
@@ -44,6 +45,7 @@ $('#handBtn').onclick = () => { state.hands = !state.hands; persist(); $('#handB
 $('#handBtn').classList.toggle('sel', state.hands);
 document.addEventListener('pointerdown', () => audio(), { once: true }); // unlock audio on the first tap
 
+showErrors(); watchForUpdates();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((e) => console.warn('no service worker', e));
 
 buildKeyboard(); addKeyHints(); bindKeyboardInput(noteOn); bindHome();
