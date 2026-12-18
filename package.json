@@ -16,7 +16,7 @@
     "preview:prune": "node scripts/deploy.mjs prune"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
     "playwright-core": "^1.65.2",
     "sharp": "^0.35.6",
